@@ -12,7 +12,7 @@ import { changeEmail, sendEmailOtp, sendPhoneOtp, updateMe } from "@/lib/api/aut
 import { imageSizeError, uploadFile } from "@/lib/api/files";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Camera, Loader2, Mail, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -27,7 +27,7 @@ const RESEND_SECONDS = 60;
  * on its own, from a modal, with the code sent to it.
  */
 export default function EditProfilePage() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run, show } = useToast();
   const { user, setUser } = useAuth();
@@ -206,7 +206,7 @@ export default function EditProfilePage() {
       });
       setUser(next);
     }, t("common.saved"));
-    if (saved) router.replace("/profile");
+    if (saved) goBack("/profile");
     else setSaving(false);
   }
 

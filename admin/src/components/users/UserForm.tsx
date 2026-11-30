@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { createUser, updateUser, type User, type UserRole } from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -23,7 +23,7 @@ const MIN_PASSWORD = 6;
  * seller store. Editing leaves the password as is unless a new one is typed.
  */
 export default function UserForm({ user }: { user: User | null }) {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   // The request is in flight: the save button spins and ignores more taps.
@@ -82,7 +82,7 @@ export default function UserForm({ user }: { user: User | null }) {
       () => (user ? updateUser(user.id, input) : createUser(input)),
       user ? t("common.saved") : t("us.added")
     );
-    if (saved) router.replace("/users");
+    if (saved) goBack("/users");
     else setSaving(false);
   }
 

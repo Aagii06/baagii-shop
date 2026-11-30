@@ -17,7 +17,7 @@ import { MAX_ATTRS } from "@/lib/attributes";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -50,7 +50,7 @@ export default function CategoryForm({
   /** Every category, flattened — names the parent. */
   categories: (Category & { depth: number })[];
 }) {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   // The request is in flight: the save button spins and ignores more taps.
@@ -107,7 +107,7 @@ export default function CategoryForm({
       },
       category ? t("common.saved") : t("cf.added")
     );
-    if (saved) router.replace("/categories");
+    if (saved) goBack("/categories");
     else setSaving(false);
   }
 

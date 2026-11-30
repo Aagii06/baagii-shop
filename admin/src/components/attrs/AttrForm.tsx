@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { createAttr, sortedValues, updateAttr, type AttrInput, type AttrRecord } from "@/lib/api/attrs";
 import { valueKey } from "@/lib/attributes";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -31,7 +31,7 @@ function firstDuplicate(names: string[]) {
  * order products offer them.
  */
 export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   // The request is in flight: the save button spins and ignores more taps.
@@ -115,7 +115,7 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
       () => (attr ? updateAttr(attr, input) : createAttr(input)),
       attr ? t("common.saved") : t("af.added")
     );
-    if (saved) router.replace("/attrs");
+    if (saved) goBack("/attrs");
     else setSaving(false);
   }
 

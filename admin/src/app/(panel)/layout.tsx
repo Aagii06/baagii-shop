@@ -4,6 +4,8 @@ import { FullScreenLoader } from "@/components/common/States";
 import PanelShell from "@/components/layout/PanelShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { canAccess } from "@/lib/auth/roles";
+// Starts counting in-app navigations right away so "back" knows where the user came from.
+import "@/lib/nav/goBack";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 

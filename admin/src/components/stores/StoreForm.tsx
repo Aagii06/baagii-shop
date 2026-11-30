@@ -14,7 +14,8 @@ import { imageSizeError, uploadFile } from "@/lib/api/files";
 import Select from "@/components/common/Select";
 import { createStore, MAX_STORE_CONTACTS, STORE_TIERS, updateStore, type Store, type StoreTier } from "@/lib/api/stores";
 import { Loader2, X } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -27,7 +28,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * requests; products from the product form.
  */
 export default function StoreForm({ store }: { store: Store | null }) {
-  const router = useRouter();
+  const goBack = useGoBack();
   // Opened from the user form ("New store" link): go back there, not to the list.
   const from = useSearchParams().get("from");
   const backHref = from?.startsWith("/users/") ? from : "/stores";
@@ -99,7 +100,7 @@ export default function StoreForm({ store }: { store: Store | null }) {
       };
       await (store ? updateStore(store.id, input) : createStore(input));
     }, store ? t("common.saved") : t("st.added"));
-    if (saved) router.replace(backHref);
+    if (saved) goBack(backHref);
     else setSaving(false);
   }
 

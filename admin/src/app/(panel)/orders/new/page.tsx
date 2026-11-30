@@ -15,12 +15,12 @@ import { useApi } from "@/lib/useApi";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { formatMNT, toNumber } from "@/lib/utils";
 import { Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
 export default function NewOrderPage() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   // The request is in flight: the save button spins and ignores more taps.
@@ -74,7 +74,7 @@ export default function NewOrderPage() {
         }),
       t("on.created")
     );
-    if (saved) router.replace("/orders");
+    if (saved) goBack("/orders");
     else setSaving(false);
   }
 

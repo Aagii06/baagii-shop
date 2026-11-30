@@ -8,6 +8,7 @@ import { attrsSummary, valueKey } from "@/lib/attributes";
 import { cn, formatQty, toNumber } from "@/lib/utils";
 import { Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useEffect } from "react";
 import { AttrPicker, Swatch } from "./AttrPickers";
 import {
@@ -133,6 +134,7 @@ function VariantTable({ attrs }: { attrs: ProductAttr[] }) {
  */
 export default function ProductVariantsForm() {
   const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { form, basePath, attrs, inCategory, setAttrValues } = useProductEditor();
   const ready = hasProductBasics(form) && attrs.length > 0;
@@ -149,7 +151,8 @@ export default function ProductVariantsForm() {
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    router.push(basePath);
+    // Came from the form: pop back to it rather than stacking another copy.
+    goBack(basePath);
   }
 
   return (

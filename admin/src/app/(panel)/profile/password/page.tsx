@@ -10,7 +10,7 @@ import { changePassword, sendPasswordOtp } from "@/lib/api/auth";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDirty } from "@/lib/useDirty";
 
@@ -70,7 +70,7 @@ function PasswordInput({
  * only changes once it is entered.
  */
 export default function ChangePasswordPage() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   const { user } = useAuth();
@@ -153,7 +153,7 @@ export default function ChangePasswordPage() {
     setSaving(false);
     if (!changed) return;
     dialogRef.current?.close();
-    router.replace("/profile");
+    goBack("/profile");
   }
 
   return (

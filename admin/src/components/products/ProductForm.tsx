@@ -20,7 +20,7 @@ import { attrsSummary } from "@/lib/attributes";
 import { formatQty, toNumber } from "@/lib/utils";
 import { ChevronRight, Loader2, Lock, Palette, Tag } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
 import {
   hasDiscount,
@@ -49,7 +49,7 @@ function variantsTotal(variants: VariantRow[]) {
 
 /** Create or edit a product — the draft comes from `ProductEditorProvider`. */
 export default function ProductForm() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { t } = useLanguage();
   const { run } = useToast();
   const { role, user } = useAuth();
@@ -118,7 +118,7 @@ export default function ProductForm() {
       () => savePost(post?.id ?? null, toPostInput()),
       t("common.saved")
     );
-    if (saved && !post) router.replace("/products");
+    if (saved && !post) goBack("/products");
     // A new product leaves the page; keep the button off until it does.
     else {
       if (saved) markSaved(savedSnapshot);
@@ -138,7 +138,7 @@ export default function ProductForm() {
     if (!ok) return;
     setDeleting(true);
     try {
-      if (await run(() => deletePost(post.id), t("pf.deleted"))) router.replace("/products");
+      if (await run(() => deletePost(post.id), t("pf.deleted"))) goBack("/products");
     } finally {
       setDeleting(false);
     }
