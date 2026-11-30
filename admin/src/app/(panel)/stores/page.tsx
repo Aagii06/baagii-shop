@@ -61,7 +61,7 @@ function StoreRow({ store, onChanged }: { store: Store; onChanged: () => void })
         </span>
       </Link>
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/store-sales/detail?id=${store.id}`} aria-label={t("st.settleAria", { name: store.name })} title={t("nav.settlements")}>
+        <Link href={`/store-sales/detail?id=${store.id}&from=stores`} aria-label={t("st.settleAria", { name: store.name })} title={t("nav.settlements")}>
           <HandCoins />
         </Link>
       </Button>

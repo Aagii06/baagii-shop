@@ -24,7 +24,7 @@ function SettlementPage() {
   const params = useSearchParams();
   const storeId = Number(params.get("store"));
   const id = Number(params.get("id"));
-  const backHref = `/store-sales/detail?id=${storeId}&period=${readPeriod(params.get("period"))}`;
+  const backHref = `/store-sales/detail?id=${storeId}&period=${readPeriod(params.get("period"))}${params.get("from") === "stores" ? "&from=stores" : ""}`;
   const { data, error, loading, reload } = useApi(() => getStoreAccount(storeId), String(storeId));
   const settlement = data?.settlements.find((s) => s.id === id);
 

@@ -104,7 +104,9 @@ function StoreAccountPage() {
   // A shopper only has their own store (the list redirects here), so "back" goes to their products.
   const { role } = useAuth();
   const isAdmin = role === "admin";
-  const backHref = isAdmin ? `/store-sales?period=${readPeriod(params.get("period"))}` : "/products";
+  // Opened from the stores list (`from=stores`) → "back" returns there instead of the sales list.
+  const fromStores = params.get("from") === "stores";
+  const backHref = !isAdmin ? "/products" : fromStores ? "/stores" : `/store-sales?period=${readPeriod(params.get("period"))}`;
   const { data, error, loading, reload } = useApi(() => getStoreAccount(id), String(id));
   const { run } = useToast();
   const confirm = useConfirm();
@@ -288,7 +290,7 @@ function StoreAccountPage() {
             <SettlementRow
               key={s.id}
               s={s}
-              href={`/store-sales/settlement?store=${data.storeId}&id=${s.id}&period=${readPeriod(params.get("period"))}`}
+              href={`/store-sales/settlement?store=${data.storeId}&id=${s.id}&period=${readPeriod(params.get("period"))}${fromStores ? "&from=stores" : ""}`}
             />
           ))}
         </ul>
