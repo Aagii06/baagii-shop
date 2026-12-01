@@ -14,6 +14,7 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { getProduct } from "@/lib/api/products";
 import { cn, formatMNT } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
+import { useRecentlyViewedStore } from "@/store/recentlyViewedStore";
 import type { Product, ProductDetail, ProductVariant } from "@/types/product";
 import {
   Check,
@@ -58,6 +59,7 @@ const specKeys: { key: keyof Product; labelKey: string }[] = [
 export default function ProductPage() {
   const { t } = useLanguage();
   const addLine = useCartStore((s) => s.addLine);
+  const addViewed = useRecentlyViewedStore((s) => s.add);
   const productId = useRouteId("productId", 1);
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
@@ -78,6 +80,7 @@ export default function ProductPage() {
         if (!cancelled) {
           setProduct(p);
           trackViewItem({ id: p.id, name: p.name, price: p.price, category: p.category });
+          addViewed(p);
           setSelectedAttrs(p.variants[0]?.attrs ?? {});
           setActiveThumb(0);
         }
@@ -91,7 +94,7 @@ export default function ProductPage() {
     return () => {
       cancelled = true;
     };
-  }, [productId]);
+  }, [productId, addViewed]);
 
   const currentVariant = useMemo(
     () => (product ? findMatchingVariant(product.variants, selectedAttrs) : null),

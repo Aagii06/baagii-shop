@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import CategoryShowcase from "./CategoryShowcase";
 import ProductList from "./ProductList";
 import ProductListSkeleton from "./ProductListSkeleton";
+import RecentlyViewed from "./RecentlyViewed";
 import StoresGrid from "./StoresGrid";
 
 const HOME_LIST_SIZE = 40;
@@ -44,6 +45,7 @@ export default function AllProducts() {
 
   return (
     <>
+      {!loading && <RecentlyViewed products={products} />}
       <StoresGrid />
       {/* CategoryShowcase hides itself under 5 products; hide its title too. */}
       {(loading || products.length >= 5) && (

@@ -143,6 +143,9 @@ export const en: Dict = {
   "home.showcase.from": "From",
   "home.recommended.title": "Recommended items",
   "home.recommended.more": "See more",
+  "home.recentlyViewed.title": "Recently viewed",
+  "home.recentlyViewed.clear": "Clear",
+  "home.forYou.title": "Picked for you",
 
   "product.addToCartAria": "Add to cart",
   "product.sold": "{count} sold",

@@ -143,6 +143,9 @@ export const ru: Dict = {
   "home.showcase.from": "Цена от",
   "home.recommended.title": "Рекомендуем",
   "home.recommended.more": "Смотреть ещё",
+  "home.recentlyViewed.title": "Вы недавно смотрели",
+  "home.recentlyViewed.clear": "Очистить",
+  "home.forYou.title": "Для вас",
 
   "product.addToCartAria": "Добавить в корзину",
   "product.sold": "продано: {count}",

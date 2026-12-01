@@ -143,6 +143,9 @@ export const mn: Dict = {
   "home.showcase.from": "Үнэ",
   "home.recommended.title": "Санал болгох бараа",
   "home.recommended.more": "Цааш үзэх",
+  "home.recentlyViewed.title": "Сүүлд үзсэн",
+  "home.recentlyViewed.clear": "Цэвэрлэх",
+  "home.forYou.title": "Танд санал болгох",
 
   "product.addToCartAria": "Сагсанд нэмэх",
   "product.sold": "{count} зарагдсан",
