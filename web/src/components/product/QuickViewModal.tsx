@@ -6,6 +6,7 @@ import { getProduct } from "@/lib/api/products";
 import { cn, formatMNT } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import { useSavedStore } from "@/store/savedStore";
+import { useRecentlyViewedStore } from "@/store/recentlyViewedStore";
 import type { Product, ProductDetail, ProductVariant } from "@/types/product";
 import { ArrowRight, Check, Heart, Loader2, Minus, Plus, ShoppingCart, Star, X } from "lucide-react";
 import Link from "next/link";
@@ -46,6 +47,7 @@ export default function QuickViewModal({
   const { t } = useLanguage();
   const addLine = useCartStore((s) => s.addLine);
   const toggleSaved = useSavedStore((s) => s.toggle);
+  const addViewed = useRecentlyViewedStore((s) => s.add);
   const isSaved = useSavedStore((s) => s.items.some((p) => p.id === productId));
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
@@ -74,6 +76,7 @@ export default function QuickViewModal({
         if (cancelled) return;
         setProduct(p);
         setSelectedAttrs(p.variants[0]?.attrs ?? {});
+        addViewed(p);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -85,7 +88,7 @@ export default function QuickViewModal({
     return () => {
       cancelled = true;
     };
-  }, [open, productId]);
+  }, [open, productId, addViewed]);
 
   // Close on Escape and lock body scroll while open.
   useEffect(() => {
