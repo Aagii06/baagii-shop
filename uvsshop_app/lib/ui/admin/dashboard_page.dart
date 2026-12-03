@@ -172,8 +172,8 @@ class _DashboardPageState extends State<DashboardPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _StatTile(
-                tone: _TileTone.blue,
+              child: StatTile(
+                tone: TileTone.blue,
                 icon: Icons.shopping_bag_outlined,
                 label: tr('Захиалга'),
                 value: '${s.orders}',
@@ -182,8 +182,8 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _StatTile(
-                tone: _TileTone.brand,
+              child: StatTile(
+                tone: TileTone.brand,
                 icon: Icons.account_balance_wallet_outlined,
                 label: tr('Борлуулалт'),
                 value: mntCompact(s.revenue),
@@ -199,8 +199,8 @@ class _DashboardPageState extends State<DashboardPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _StatTile(
-                tone: _TileTone.mint,
+              child: StatTile(
+                tone: TileTone.mint,
                 icon: Icons.receipt_outlined,
                 label: tr('Дундаж дүн'),
                 value: mntDecimal(s.orders == 0 ? 0 : s.revenue / s.orders),
@@ -208,8 +208,8 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _StatTile(
-                tone: _TileTone.peach,
+              child: StatTile(
+                tone: TileTone.peach,
                 icon: Icons.schedule,
                 label: tr('Батлахыг хүлээж'),
                 value: _pending == null ? '—' : '$_pending',
@@ -381,17 +381,17 @@ class _DashboardPageState extends State<DashboardPage> {
   );
 }
 
-enum _TileTone { brand, blue, mint, peach }
+enum TileTone { brand, blue, mint, peach }
 
-class _StatTile extends StatelessWidget {
-  final _TileTone tone;
+class StatTile extends StatelessWidget {
+  final TileTone tone;
   final IconData icon;
   final String label;
   final String value;
   final ({String text, bool positive})? delta;
   final Widget? footer;
   final VoidCallback? onTap;
-  const _StatTile({
+  const StatTile({
     required this.tone,
     required this.icon,
     required this.label,
@@ -403,12 +403,12 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = tone == _TileTone.brand;
+    final brand = tone == TileTone.brand;
     final (Color bg, Color ink) = switch (tone) {
-      _TileTone.brand => (AdminColors.primary, Colors.white),
-      _TileTone.blue => (AdminColors.tintBlue, AdminColors.tintBlueInk),
-      _TileTone.mint => (AdminColors.tintMint, AdminColors.tintMintInk),
-      _TileTone.peach => (AdminColors.tintPeach, AdminColors.tintPeachInk),
+      TileTone.brand => (AdminColors.primary, Colors.white),
+      TileTone.blue => (AdminColors.tintBlue, AdminColors.tintBlueInk),
+      TileTone.mint => (AdminColors.tintMint, AdminColors.tintMintInk),
+      TileTone.peach => (AdminColors.tintPeach, AdminColors.tintPeachInk),
     };
     final blob = brand ? Colors.white.withValues(alpha: 0.15) : ink.withValues(alpha: 0.1);
     final d = delta;
