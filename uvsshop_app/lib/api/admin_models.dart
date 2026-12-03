@@ -212,3 +212,75 @@ class SalesData {
             .toList(),
       );
 }
+
+/// web-ийн /analytics: Google Analytics 4-ийн хандалт (backend `/analytics?range=`).
+class TrafficTotals {
+  final int users, newUsers, sessions, views;
+  /// Секундээр.
+  final double avgDuration;
+  TrafficTotals(this.users, this.newUsers, this.sessions, this.views, this.avgDuration);
+  factory TrafficTotals.fromJson(Map<String, dynamic>? j) => TrafficTotals(
+        toInt(j?['activeUsers']),
+        toInt(j?['newUsers']),
+        toInt(j?['sessions']),
+        toInt(j?['screenPageViews']),
+        toNum(j?['averageSessionDuration']),
+      );
+}
+
+class AnalyticsData {
+  final String unit;
+  final TrafficTotals current, previous;
+  /// Сүүлийн 30 минутад сайт дээр байсан; GA хариулаагүй бол null.
+  final int? realtime;
+  final List<({DateTime start, int users, int views})> series;
+  final List<(String, int)> channels, devices, cities;
+  final List<({String path, String title, int views})> pages;
+  final List<({String name, int viewed, int addedToCart, int purchased})> items;
+  AnalyticsData({
+    required this.unit,
+    required this.current,
+    required this.previous,
+    required this.realtime,
+    required this.series,
+    required this.channels,
+    required this.devices,
+    required this.cities,
+    required this.pages,
+    required this.items,
+  });
+
+  static List<Map<String, dynamic>> _list(dynamic v) => ((v as List?) ?? []).cast<Map<String, dynamic>>();
+  static List<(String, int)> _named(dynamic v) => [for (final r in _list(v)) (r['name'].toString(), toInt(r['value']))];
+
+  factory AnalyticsData.fromJson(Map<String, dynamic> j) => AnalyticsData(
+        unit: j['unit']?.toString() ?? 'day',
+        current: TrafficTotals.fromJson(j['current'] as Map<String, dynamic>?),
+        previous: TrafficTotals.fromJson(j['previous'] as Map<String, dynamic>?),
+        realtime: j['realtime'] == null ? null : toInt(j['realtime']),
+        series: [
+          for (final p in _list(j['series']))
+            (
+              start: DateTime.tryParse(p['start'].toString())?.toLocal() ?? DateTime.now(),
+              users: toInt(p['users']),
+              views: toInt(p['views']),
+            ),
+        ],
+        channels: _named(j['channels']),
+        devices: _named(j['devices']),
+        cities: _named(j['cities']),
+        pages: [
+          for (final p in _list(j['pages']))
+            (path: p['path'].toString(), title: p['title']?.toString() ?? '', views: toInt(p['views'])),
+        ],
+        items: [
+          for (final p in _list(j['items']))
+            (
+              name: p['name'].toString(),
+              viewed: toInt(p['viewed']),
+              addedToCart: toInt(p['addedToCart']),
+              purchased: toInt(p['purchased']),
+            ),
+        ],
+      );
+}

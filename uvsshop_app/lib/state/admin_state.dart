@@ -126,6 +126,13 @@ class AdminState extends ChangeNotifier {
     return SalesData.fromJson(res['data'] as Map<String, dynamic>);
   }
 
+  // ---------- хандалт (web /analytics, Google Analytics 4) ----------
+
+  Future<AnalyticsData> analytics(String range) async {
+    final res = await guard(() => api.get('/analytics?range=$range'));
+    return AnalyticsData.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
   // ---------- дэлгүүрийн тооцоо (web /store-sales) ----------
 
   /// [from]/[to] — YYYY-MM-DD (хоёулаа орно); null бол бүх хугацаа.
