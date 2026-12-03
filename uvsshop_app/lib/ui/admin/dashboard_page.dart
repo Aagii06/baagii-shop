@@ -8,6 +8,7 @@ import 'admin_design.dart';
 import 'admin_shell.dart';
 import 'admin_widgets.dart';
 import 'orders_page.dart';
+import 'out_of_stock_page.dart';
 import 'package:uvsshop_app/i18n.dart';
 
 /// Үлдэгдэл үүнээс бага бол "нөөц дуусч байна".
@@ -118,6 +119,10 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Column(
                 children: [
                   ..._salesSection(),
+                  if ((_products ?? []).any(isSoldOut)) ...[
+                    const SizedBox(height: 12),
+                    _soldOutCard(),
+                  ],
                   const SizedBox(height: 12),
                   _lowStockCard(),
                   if (_recent == null) ...[
@@ -250,8 +255,51 @@ class _DashboardPageState extends State<DashboardPage> {
     ),
   );
 
+  /// Нөөц дууссан барааны тоо; дарахад жагсаалт (нөөц нэмэх / нуух) нээгдэнэ.
+  Widget _soldOutCard() {
+    final count = _products!.where(isSoldOut).length;
+    return Material(
+      color: AdminColors.destructive.withValues(alpha: 0.05),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AdminColors.destructive.withValues(alpha: 0.2)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () async {
+          final changed = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const OutOfStockPage()));
+          if (changed == true) _loadProducts();
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.remove_shopping_cart_outlined, size: 20, color: AdminColors.destructive),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('Нөөц дууссан'),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AdminColors.destructive.withValues(alpha: 0.85))),
+                Text('$count',
+                    style: const TextStyle(fontFamily: mono, fontSize: 24, fontWeight: FontWeight.bold, color: AdminColors.destructive)),
+              ]),
+            ),
+            Text(tr('Харах'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AdminColors.destructive)),
+            const SizedBox(width: 4),
+            const Icon(Icons.arrow_forward, size: 14, color: AdminColors.destructive),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _lowStockCard() {
-    final low = (_products ?? []).where((p) => p.isActive && p.remain <= lowStockThreshold).toList()
+    // Дууссан нь дээрх тусдаа картад.
+    final low = (_products ?? []).where((p) => p.isActive && p.remain > 0 && p.remain <= lowStockThreshold).toList()
       ..sort((a, b) => a.remain.compareTo(b.remain));
     return AdminCard(
       child: Column(

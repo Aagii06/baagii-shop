@@ -1,6 +1,20 @@
 // Generated from baagii-shop web/admin locales (en.ts) plus app-only texts. Keys are the Mongolian text (see i18n.dart).
 
 const appEn = <String, String>{
+  "Нөөц дууссан бараа": "Out of stock",
+  "Нөөц дууссан": "Out of stock",
+  "Нөөц дууссан бараа алга": "Nothing is out of stock",
+  "Вэб дээр харагдаж буй бүх барааны нөөц байна.": "Every product on the website has stock.",
+  "Нэмэх тоо": "Quantity to add",
+  "Нөөц нэмэх": "Add stock",
+  "Нөөц нэмэгдлээ": "Stock added",
+  "Нэмэх тоо оруулна уу": "Enter a quantity to add",
+  "Вэб дээр харуулахгүй": "Hide on website",
+  "Барааг вэб дээр нуух уу?": "Hide this product on the website?",
+  "Бараа вэб дээр харагдахгүй болно. Барааны хуудаснаас \"Нийтлэх\"-ийг асааж буцаан харуулна.": "It won't show on the website. Turn \"Publish\" back on from the product page to show it again.",
+  "Барааг вэб дээр нууллаа": "Product hidden on the website",
+  "Барааг бүтнээр засах": "Edit the whole product",
+  "Хувилбар бүрт нэмэх тоогоо оруулна уу.": "Enter how many to add for each variant.",
   "Тооцоо": "Payouts",
   "Дэлгүүрийн борлуулалт": "Store sales",
   "Энэ сар": "This month",

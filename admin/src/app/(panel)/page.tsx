@@ -19,7 +19,7 @@ import {
   type SalesRange,
   type SalesSummary,
 } from "@/lib/api/orders";
-import { getPosts, isPublished, LOW_STOCK_THRESHOLD } from "@/lib/api/posts";
+import { getPosts, isPublished, isSoldOut, LOW_STOCK_THRESHOLD, type PostDetail } from "@/lib/api/posts";
 import { useApi } from "@/lib/useApi";
 import {
   cn,
@@ -34,6 +34,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Clock,
+  PackageX,
   Receipt,
   ShoppingBag,
   TrendingDown,
@@ -285,12 +286,36 @@ function RecentOrdersCard({ orders }: { orders: Order[] }) {
   );
 }
 
-function LowStockCard() {
+/** Published products with no stock left; opens /out-of-stock to restock or hide them. Hidden while there are none. */
+function SoldOutCard({ posts }: { posts?: PostDetail[] }) {
   const { t } = useLanguage();
-  const { data, error, reload } = useApi(getPosts);
+  const count = (posts ?? []).filter(isSoldOut).length;
+  if (count === 0) return null;
+  return (
+    <Link
+      href="/out-of-stock"
+      className="flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-destructive shadow-sm">
+        <PackageX className="size-5" strokeWidth={2.25} />
+      </span>
+      <span className="min-w-0 grow">
+        <span className="block text-sm font-medium text-destructive/85">{t("oos.tile")}</span>
+        <span className="block font-mono text-2xl font-bold leading-tight text-destructive">{formatQty(count)}</span>
+      </span>
+      <span className="shrink-0 text-xs font-semibold text-destructive">
+        {t("dash.view")}
+      </span>
+    </Link>
+  );
+}
 
+function LowStockCard({ data, error, reload }: { data?: PostDetail[]; error?: Error; reload: () => void }) {
+  const { t } = useLanguage();
+
+  // Sold-out ones have their own card above.
   const lowStock = (data ?? [])
-    .filter((post) => isPublished(post) && toNumber(post.remain) <= LOW_STOCK_THRESHOLD)
+    .filter((post) => isPublished(post) && toNumber(post.remain) > 0 && toNumber(post.remain) <= LOW_STOCK_THRESHOLD)
     .sort((a, b) => toNumber(a.remain) - toNumber(b.remain))
     .slice(0, 5);
 
@@ -338,6 +363,8 @@ export default function DashboardPage() {
   const [range, setRange] = useState<SalesRange>("today");
   // One fetch feeds both the "awaiting confirmation" tile and the recent list.
   const { data: orders, error: ordersError } = useApi(getOrders);
+  // One fetch feeds the sold-out tile and the running-low list.
+  const posts = useApi(getPosts);
 
   return (
     <>
@@ -353,7 +380,8 @@ export default function DashboardPage() {
           range={range}
           pending={orders?.filter((order) => order.status === "pending").length}
         />
-        <LowStockCard />
+        <SoldOutCard posts={posts.data} />
+        <LowStockCard data={posts.data} error={posts.error} reload={posts.reload} />
         {!orders && !ordersError && <ListCardSkeleton twoLine />}
         {orders && orders.length > 0 && <RecentOrdersCard orders={orders} />}
       </div>

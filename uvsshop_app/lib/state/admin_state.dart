@@ -547,6 +547,13 @@ class AdminState extends ChangeNotifier {
     await guard(() => id == null ? api.post('/product', body: body) : api.put('/product/$id', body: body));
   }
 
+  /// `PUT /product/{id}/stock`: хувилбар бүрийн үлдэгдэлд [add] (variantId → тоо)-г нэмж,
+  /// [isActive] өгвөл вэб дээр харуулах/нуух (нөөц дууссан барааны жагсаалт).
+  Future<void> updateStock(int id, {Map<int, int> add = const {}, bool? isActive}) => guard(() => api.put('/product/$id/stock', body: {
+        'add': [for (final e in add.entries) {'variantId': e.key, 'qty': e.value}],
+        'isActive': ?isActive,
+      }));
+
   Future<void> deleteProduct(int id) => guard(() => api.delete('/product/$id'));
 }
 

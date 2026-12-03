@@ -73,6 +73,55 @@ module.exports.update = handle("productUpdate", async (req, res) => {
   return ok(res, toAdminProduct(await findProduct({ id, shop_id: req.shopId })));
 });
 
+// PUT /product/:id/stock { add: [{ variantId, qty }], isActive? }
+// Хувилбар бүрийн үлдэгдэлд qty-г нэмнэ (бүтэн барааны маягтыг илгээхгүйгээр),
+// isActive өгвөл вэб дээр харуулах/нуух.
+module.exports.stock = handle("productStock", async (req, res) => {
+  const { by, at, add, isActive } = req.body;
+  const items = (Array.isArray(add) ? add : [])
+    .map((a) => ({ variantId: Number(a?.variantId), qty: Math.floor(Number(a?.qty)) }))
+    .filter((a) => a.variantId > 0 && a.qty > 0);
+  if (items.length === 0 && typeof isActive !== "boolean") return fail(res, "Нэмэх тоо оруулна уу");
+  if (items.some((a) => a.qty > 1_000_000)) return fail(res, "Тоо хэт их байна");
+
+  const scope = storeScope(await ownStoreId(req));
+  const product = await products.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active", ...scope } });
+  if (!product) return fail(res, "Бараа олдсонгүй");
+
+  const t = await sequelize.transaction();
+  try {
+    const variants = await productVariants.findAll({ where: { product_id: product.id, status: "active" }, transaction: t, lock: t.LOCK.UPDATE });
+    for (const { variantId, qty } of items) {
+      const variant = variants.find((v) => v.id === variantId);
+      if (!variant) throw "Барааны хувилбар олдсонгүй";
+      const remain = (variant.remain || 0) + qty;
+      await variant.update({ qty: remain, remain, updated_by: by, updated_at: at }, { transaction: t });
+    }
+    const total = variants.reduce((sum, v) => sum + (v.remain || 0), 0);
+    await product.update(
+      { qty: total, ...(typeof isActive === "boolean" && { is_active: isActive }), updated_by: by, updated_at: at },
+      { transaction: t },
+    );
+    await saveLog(
+      {
+        shop_id: req.shopId,
+        object_name: "products",
+        object_id: product.id,
+        log_action: "updated",
+        modify_data: JSON.stringify({ add: items, isActive }),
+        created_by: by,
+        created_at: at,
+      },
+      t,
+    );
+    await t.commit();
+  } catch (error) {
+    await t.rollback();
+    throw error;
+  }
+  return ok(res, toAdminProduct(await findProduct({ id: product.id, shop_id: req.shopId })));
+});
+
 // Зөөлөн устгал: хуучин захиалга дээрх нэр, үнэ хэвээр үлдэнэ
 module.exports.destroy = handle("productDestroy", async (req, res) => {
   const { by, at } = req.body;

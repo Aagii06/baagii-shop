@@ -199,6 +199,23 @@ export function isPublished(post: Post) {
   return post.isActive !== false;
 }
 
+/** Published, but nothing left to sell — the dashboard's "out of stock" list. */
+export function isSoldOut(post: Post) {
+  return isPublished(post) && Number(post.remain || 0) <= 0;
+}
+
+/**
+ * `PUT /product/{id}/stock`: adds `qty` to each listed variant's stock and,
+ * when `isActive` is given, shows or hides the product on the website —
+ * without sending the whole product form.
+ */
+export async function updateStock(
+  id: number,
+  { add = [], isActive }: { add?: { variantId: number; qty: number }[]; isActive?: boolean }
+): Promise<void> {
+  await apiFetch(`/product/${id}/stock`, { method: "PUT", body: { add, ...(isActive !== undefined && { isActive }) } });
+}
+
 export async function getPosts(): Promise<PostDetail[]> {
   const rows = await fetchAllRows<Product>("/product");
   return rows.map(toPostDetail);
