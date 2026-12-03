@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import Thumb from "@/components/common/Thumb";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { SHOP_URL } from "@/lib/api/config";
-import { ChevronRight, ExternalLink, Handshake, KeyRound, LogOut, MessageSquareText, NotebookPen, Pencil, Settings, Store, UserRound, Users, type LucideIcon } from "lucide-react";
+import { ChartLine, ChevronRight, ExternalLink, Handshake, KeyRound, LogOut, MessageSquareText, NotebookPen, Pencil, Settings, Store, UserRound, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 const MENU: { href: string; labelKey: string; descKey: string; icon: LucideIcon; tone: string }[] = [
@@ -30,6 +30,13 @@ const MENU: { href: string; labelKey: string; descKey: string; icon: LucideIcon;
     descKey: "profile.customers",
     icon: UserRound,
     tone: "bg-emerald-100 text-emerald-600 ring-emerald-200",
+  },
+  {
+    href: "/analytics",
+    labelKey: "profile.analytics",
+    descKey: "profile.analyticsDesc",
+    icon: ChartLine,
+    tone: "bg-amber-100 text-amber-600 ring-amber-200",
   },
   {
     href: "/settings",

@@ -43,9 +43,10 @@ function percentDelta(now: number, before: number) {
   return { text: `${diff > 0 ? "+" : "−"}${Math.abs((diff / before) * 100).toFixed(1)}%`, positive: diff > 0 };
 }
 
+/** "2:05" (minutes:seconds) */
 function formatDuration(seconds: number) {
   const s = Math.round(seconds);
-  return s < 60 ? `${s}с` : `${Math.floor(s / 60)}м ${String(s % 60).padStart(2, "0")}с`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function Tile({
@@ -68,7 +69,7 @@ function Tile({
   const c = TONES[tone];
   const delta = now != null && before != null ? percentDelta(now, before) : null;
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl border p-4 shadow-[var(--shadow-card)]", c.card)}>
+    <div className={cn("relative overflow-hidden rounded-2xl border p-4 shadow-card", c.card)}>
       <div className="flex items-start justify-between gap-2">
         <p className={cn("text-sm font-medium", c.label)}>{label}</p>
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl shadow-sm", c.icon)}>
