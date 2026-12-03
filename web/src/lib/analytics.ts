@@ -9,7 +9,7 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || GA_IDS[String(SHOP_ID)] ||
 
 // Google Tag Manager — Pixel, Ads гэх мэт нэмэлт tag-уудад. GA4 нь дээрх gtag.js-ээр кодонд
 // ачаалагддаг тул GTM дотор GA4 tag битгий нэм (хуудас үзэлт давхар тоологдоно).
-const GTM_IDS: Record<string, string> = { "1": "GTM-K6RWKJC7" };
+const GTM_IDS: Record<string, string> = { "1": "GTM-KCJFK9BT" };
 
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || GTM_IDS[String(SHOP_ID)] || "";
 
