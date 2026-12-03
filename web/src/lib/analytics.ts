@@ -3,7 +3,7 @@
 // ID нь дэлгүүр бүрт (NEXT_PUBLIC_SHOP_ID) тусдаа; NEXT_PUBLIC_GA_ID-ээр солиж болно.
 import { SHOP_ID } from "@/lib/api/config";
 
-const GA_IDS: Record<string, string> = { "1": "G-6HQB6ZE4DH" };
+const GA_IDS: Record<string, string> = { "1": "G-RV30LD4SYX" };
 
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || GA_IDS[String(SHOP_ID)] || "";
 
