@@ -38,6 +38,8 @@ const constant = {
   // freeAbove: дэд дүн үүнээс их бол тухайн хүргэлт үнэгүй
   shopSettings: {
     1: {
+      // Google Analytics 4 Property ID (админы "Хандалт" хуудас, helper/gaHelper.js)
+      gaPropertyId: "567052192",
       delivery: { standard: { fee: 0, freeAbove: null } },
       coupons: { UVS25: 13500 },
     },

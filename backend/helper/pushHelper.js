@@ -25,6 +25,8 @@ const loadAccount = () => {
 };
 
 module.exports.pushEnabled = () => loadAccount() != null;
+// GA4 Data API (helper/gaHelper.js) мөн энэ service account-аар нэвтэрнэ
+module.exports.loadAccount = loadAccount;
 
 // Google OAuth access token (1 цаг хүчинтэй) — дуусахаас өмнө шинэчилнэ
 let cached = { token: null, expires: 0 };
