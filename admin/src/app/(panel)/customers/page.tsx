@@ -164,12 +164,15 @@ function CustomerRow({ customer, onDelete }: { customer: Customer; onDelete: () 
   const { t } = useLanguage();
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3.5">
+    // Phone: who + order count on top, the buttons on a line of their own below.
+    // From `sm` up it's one line, as before.
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3.5 sm:flex-nowrap">
       <span className="min-w-0 grow">
         <span className="block truncate text-[15px] font-bold">{customer.name || t("cu.guest")}</span>
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-          <span className="font-mono">{formatPhone(customer.phone)}</span>
-          {` · ${t("cu.since", { date: formatDate(customer.createdAt) })}`}
+        {/* Phone and date on their own lines, so the date isn't cut off. */}
+        <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{formatPhone(customer.phone)}</span>
+        <span className="block whitespace-nowrap text-xs text-muted-foreground">
+          {t("cu.since", { date: formatDate(customer.createdAt) })}
         </span>
       </span>
       <span className="shrink-0 text-right">
@@ -178,25 +181,27 @@ function CustomerRow({ customer, onDelete }: { customer: Customer; onDelete: () 
           <span className="block text-xs text-muted-foreground">{formatDate(customer.lastOrderAt)}</span>
         )}
       </span>
-      <Link
-        href={`/orders?phone=${customer.phone}`}
-        aria-label={t("cu.viewOrdersAria", { name: customer.name || formatPhone(customer.phone) })}
-        className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-ink transition-colors hover:bg-primary/20"
-      >
-        {t("cu.viewOrders")}
-      </Link>
-      {/* A customer with orders can't be deleted (the backend refuses too). */}
-      <Button
-        variant="danger"
-        size="icon-sm"
-        className="shrink-0"
-        disabled={customer.orderCount > 0}
-        aria-label={t("cu.deleteAria", { name: customer.name || formatPhone(customer.phone) })}
-        title={customer.orderCount > 0 ? t("cu.hasOrders") : t("common.delete")}
-        onClick={onDelete}
-      >
-        <Trash2 />
-      </Button>
+      <span className="flex basis-full items-center gap-2 sm:basis-auto">
+        <Link
+          href={`/orders?phone=${customer.phone}`}
+          aria-label={t("cu.viewOrdersAria", { name: customer.name || formatPhone(customer.phone) })}
+          className="grow rounded-full bg-primary/10 px-2.5 py-2 text-center text-xs font-semibold text-primary-ink transition-colors hover:bg-primary/20 sm:grow-0 sm:py-1"
+        >
+          {t("cu.viewOrders")}
+        </Link>
+        {/* A customer with orders can't be deleted (the backend refuses too). */}
+        <Button
+          variant="danger"
+          size="icon-sm"
+          className="shrink-0"
+          disabled={customer.orderCount > 0}
+          aria-label={t("cu.deleteAria", { name: customer.name || formatPhone(customer.phone) })}
+          title={customer.orderCount > 0 ? t("cu.hasOrders") : t("common.delete")}
+          onClick={onDelete}
+        >
+          <Trash2 />
+        </Button>
+      </span>
     </li>
   );
 }
