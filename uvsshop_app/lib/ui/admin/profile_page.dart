@@ -6,6 +6,7 @@ import '../../state/app_state.dart';
 import '../common.dart';
 import 'admin_design.dart';
 import 'admin_widgets.dart';
+import 'analytics_page.dart';
 import 'customers_page.dart';
 import 'delivery_notes_page.dart';
 import 'feedbacks_page.dart';
@@ -44,6 +45,13 @@ class AdminProfilePage extends StatelessWidget {
         tr('Худалдан авагчид'),
         tr('Вэбээр нэвтэрч захиалга өгсөн хэрэглэгчид'),
         const CustomersPage(),
+      ),
+      (
+        Icons.show_chart,
+        Colors.amber.shade700,
+        tr('Хандалт'),
+        tr('Вэбийн зочид, хуудас үзэлт (Google Analytics)'),
+        const AnalyticsPage(),
       ),
       (
         Icons.settings_outlined,

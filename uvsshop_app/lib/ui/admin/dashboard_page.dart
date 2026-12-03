@@ -392,6 +392,7 @@ class StatTile extends StatelessWidget {
   final Widget? footer;
   final VoidCallback? onTap;
   const StatTile({
+    super.key,
     required this.tone,
     required this.icon,
     required this.label,
