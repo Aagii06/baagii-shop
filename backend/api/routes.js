@@ -24,6 +24,8 @@ Router.use("/storeReport", protect, require("./storeReport/router"));
 Router.use("/user", protect, require("./user/router"));
 // Вэбээр нэвтэрсэн худалдан авагчид (ADMIN, зөвхөн харах)
 Router.use("/customer", protect, require("./customer/router"));
+// Google Analytics 4-ийн хандалтын тойм (ADMIN)
+Router.use("/analytics", protect, require("./analytics/router"));
 // Дансаар шилжүүлэх, QPay-ийн тохиргоо (ADMIN)
 Router.use("/paymentSetting", protect, require("./paymentSetting/router"));
 // Аймаг/Нийслэл → Сум/Дүүрэг → Баг/Хороо (дэлгүүрийн хаяг сонгоход) — вэбийнхтэй ижил
