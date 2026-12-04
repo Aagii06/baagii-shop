@@ -1,14 +1,14 @@
-const { roles, phoneVerifyDays } = require("../config/constants");
-const { now, parseAt, toIso, FORMAT } = require("./helper");
+const { roles } = require("../config/constants");
+const { toIso } = require("./helper");
 
-// Админ самбарын хэрэглэгч (users) утасны дугаараа SMS кодоор баталгаажуулах ёстой.
-// phone_verify_deadline өнгөрөөд phone_verified_at хоосон хэвээр бол хаагдана (ADMIN-аас бусад).
+// Админ самбарын хэрэглэгч (users) утасны дугаараа SMS кодоор баталгаажуулахыг сануулна.
+// Баталгаажуулаагүй ч эрх нь ХААГДАХГҮЙ (2026-12-04-нөөс) — хугацаа (phone_verify_deadline) тавихгүй,
+// isPhoneBlocked үргэлж false. Хуучин хугацааг migration 20261204000050 хоосолсон.
 
-// at (эсвэл одоо)-оос phoneVerifyDays хоногийн дараах огноо
-module.exports.verifyDeadlineFrom = (at = now()) => parseAt(at).add(phoneVerifyDays, "days").format(FORMAT);
+// Хугацаа тавихгүй (null). Дахин хаах бол at-аас phoneVerifyDays хоногийн дараах огноог буцаана.
+module.exports.verifyDeadlineFrom = () => null;
 
-const isPhoneBlocked = (user) =>
-  user.role !== roles.admin && !user.phone_verified_at && Boolean(user.phone_verify_deadline) && now() > user.phone_verify_deadline;
+const isPhoneBlocked = () => false;
 module.exports.isPhoneBlocked = isPhoneBlocked;
 
 module.exports.PHONE_BLOCKED_MESSAGE = "Утасны дугаараа хугацаанд нь баталгаажуулаагүй тул таны эрх хаагдсан байна. Админд хандана уу";

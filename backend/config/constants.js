@@ -31,7 +31,8 @@ const constant = {
   // админд сануулга очиж, админ шийднэ.
   unpaidCancelHours: 3,
   // Админ самбарын хэрэглэгч утасны дугаараа энэ хэдэн хоногт (SMS кодоор) баталгаажуулахгүй бол
-  // эрх нь хаагдана (helper/phoneVerify.js). ADMIN-ийг хаахгүй — зөвхөн сануулна
+  // эрх нь хаагдана (helper/phoneVerify.js). ADMIN-ийг хаахгүй — зөвхөн сануулна.
+  // 2026-12-04-нөөс хаалт ИДЭВХГҮЙ — зөвхөн сануулна (verifyDeadlineFrom → null)
   phoneVerifyDays: 7,
   // Дэлгүүр бүрийн (shops.id) хүргэлтийн сонголт, хөнгөлөлтийн код — вэбийн
   // web/src/lib/pricing.ts (DELIVERY_OPTIONS / SHIPPING_FEE, VALID_COUPONS)-тэй ижил байна.
