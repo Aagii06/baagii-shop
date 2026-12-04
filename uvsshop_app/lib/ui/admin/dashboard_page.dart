@@ -9,6 +9,7 @@ import 'admin_shell.dart';
 import 'admin_widgets.dart';
 import 'orders_page.dart';
 import 'out_of_stock_page.dart';
+import 'store_visits_card.dart';
 import 'package:uvsshop_app/i18n.dart';
 
 /// Үлдэгдэл үүнээс бага бол "нөөц дуусч байна".
@@ -30,6 +31,8 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   String _range = 'today';
+  // Татаж шинэчлэхэд хандалтын картыг дахин ачаална.
+  int _refreshTick = 0;
   SalesData? _sales;
   Object? _salesError;
   List<AdminOrder>? _recent;
@@ -43,7 +46,10 @@ class _DashboardPageState extends State<DashboardPage> {
     _reloadAll();
   }
 
-  Future<void> _reloadAll() => Future.wait([_loadSales(), _loadOrders(), _loadProducts()]);
+  Future<void> _reloadAll() {
+    setState(() => _refreshTick++);
+    return Future.wait([_loadSales(), _loadOrders(), _loadProducts()]);
+  }
 
   Future<void> _loadSales() async {
     final range = _range;
@@ -108,7 +114,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   value: _range,
                   options: [for (final e in _ranges.entries) PillOption(e.key, e.value)],
                   onChanged: (v) {
-                    _range = v;
+                    setState(() => _range = v);
                     _loadSales();
                   },
                 ),
@@ -119,6 +125,7 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Column(
                 children: [
                   ..._salesSection(),
+                  StoreVisitsCard(key: ValueKey(_refreshTick), range: _range),
                   if ((_products ?? []).any(isSoldOut)) ...[
                     const SizedBox(height: 12),
                     _soldOutCard(),

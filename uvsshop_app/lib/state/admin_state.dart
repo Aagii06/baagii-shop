@@ -133,6 +133,13 @@ class AdminState extends ChangeNotifier {
     return AnalyticsData.fromJson(res['data'] as Map<String, dynamic>);
   }
 
+  /// Дэлгүүр бүрийн хандалт (backend өөрөө тоолно) — зочин ихтэй нь эхэндээ.
+  Future<List<StoreVisits>> storeVisits(String range) async {
+    final res = await guard(() => api.get('/analytics/stores?range=$range'));
+    final rows = ((res['data'] as Map<String, dynamic>?)?['rows'] as List?) ?? [];
+    return [for (final r in rows) StoreVisits.fromJson(r as Map<String, dynamic>)];
+  }
+
   // ---------- дэлгүүрийн тооцоо (web /store-sales) ----------
 
   /// [from]/[to] — YYYY-MM-DD (хоёулаа орно); null бол бүх хугацаа.

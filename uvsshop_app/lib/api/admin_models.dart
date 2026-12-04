@@ -284,3 +284,34 @@ class AnalyticsData {
         ],
       );
 }
+
+/// Дэлгүүр бүрийн хандалт (backend `/analytics/stores`, өөрийн тоолуур — вэб, апп хоёулаа).
+/// ADMIN бүх дэлгүүрийг, борлуулагч зөвхөн өөрийнхийгөө авна.
+class StoreVisits {
+  final int id;
+  final String name;
+  final String? logo;
+  /// Дэлгүүрийн хуудас эсвэл түүний барааг үзсэн ялгаатай зочин.
+  final int visitors, storeViews, productViews;
+  /// Өмнөх ижил хугацааны зочин.
+  final int previousVisitors;
+  StoreVisits({
+    required this.id,
+    required this.name,
+    required this.logo,
+    required this.visitors,
+    required this.storeViews,
+    required this.productViews,
+    required this.previousVisitors,
+  });
+
+  factory StoreVisits.fromJson(Map<String, dynamic> j) => StoreVisits(
+    id: toInt(j['id']),
+    name: (j['name'] ?? '').toString(),
+    logo: j['logo'] as String?,
+    visitors: toInt(j['visitors']),
+    storeViews: toInt(j['storeViews']),
+    productViews: toInt(j['productViews']),
+    previousVisitors: toInt(j['previousVisitors']),
+  );
+}
