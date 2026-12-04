@@ -8,6 +8,7 @@ import {
   ListRowsSkeleton,
   SalesSectionSkeleton,
 } from "@/components/dashboard/DashboardSkeleton";
+import StoreVisitsCard from "@/components/dashboard/StoreVisitsCard";
 import PageHeader from "@/components/layout/PageHeader";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import { Card } from "@/components/ui/card";
@@ -380,6 +381,7 @@ export default function DashboardPage() {
           range={range}
           pending={orders?.filter((order) => order.status === "pending").length}
         />
+        <StoreVisitsCard range={range} />
         <SoldOutCard posts={posts.data} />
         <LowStockCard data={posts.data} error={posts.error} reload={posts.reload} />
         {!orders && !ordersError && <ListCardSkeleton twoLine />}

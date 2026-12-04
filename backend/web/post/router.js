@@ -1,4 +1,5 @@
 const router = require("express").Router();
+const { recordStoreVisit } = require("../../helper/storeVisitHelper");
 const { products, categories, op, sequelize } = require("../../models");
 const { productInclude, variantOrder, toWebPost, findProduct } = require("../../helper/productHelper");
 const { ok, fail, handle } = require("../../helper/helper");
@@ -31,6 +32,8 @@ router.get(
   handle("postShow", async (req, res) => {
     const product = await findProduct({ id: req.params.id, shop_id: req.shopId, is_active: true });
     if (!product) return fail(res, "Бараа олдсонгүй");
+    // Дэлгүүрийн хандалт; сагсанд шууд нэмэхэд (?track=0) тоолохгүй
+    if (req.query.track !== "0") recordStoreVisit(req, product.store_id, "product");
     return ok(res, toWebPost(product, true));
   }),
 );

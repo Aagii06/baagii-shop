@@ -194,7 +194,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   quickAdd: async (postId) => {
     set({ syncing: true });
     try {
-      const product = await getProduct(postId);
+      const product = await getProduct(postId, { track: false });
       const needsChoice =
         product.attrs.length > 0 && product.variants.length > 1;
       if (needsChoice) {

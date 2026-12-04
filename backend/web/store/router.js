@@ -1,4 +1,5 @@
 const router = require("express").Router();
+const { recordStoreVisit } = require("../../helper/storeVisitHelper");
 const { stores, products, sequelize } = require("../../models");
 const { ok, fail, handle } = require("../../helper/helper");
 const { storeTiers } = require("../../config/constants");
@@ -49,6 +50,7 @@ router.get(
       ? await stores.findOne({ where: { id, shop_id: req.shopId, status: "active" }, raw: true })
       : null;
     if (!row) return fail(res, "Дэлгүүр олдсонгүй");
+    recordStoreVisit(req, row.id, "store");
     const productCount = await products.count({
       where: { shop_id: req.shopId, store_id: row.id, status: "active", is_active: true },
     });

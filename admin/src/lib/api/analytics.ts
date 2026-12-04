@@ -43,3 +43,26 @@ export async function getAnalytics(range: SalesRange): Promise<Analytics> {
   const res = await apiFetch<ApiItemResponse<Analytics>>(`/analytics?range=${range}`);
   return res.data;
 }
+
+// Visits per seller store, counted by the backend itself (web and app alike), not by GA.
+// An admin gets every store; a store user only their own.
+//   GET /analytics/stores?range=today|yesterday|week|month
+
+export interface StoreVisits {
+  id: number;
+  name: string;
+  logo: string | null;
+  /** Distinct visitors who opened the store page or one of its products. */
+  visitors: number;
+  storeViews: number;
+  productViews: number;
+  /** Visitors in the period before, for the trend. */
+  previousVisitors: number;
+}
+
+export async function getStoreVisits(range: SalesRange): Promise<{ range: SalesRange; rows: StoreVisits[] }> {
+  const res = await apiFetch<ApiItemResponse<{ range: SalesRange; rows: StoreVisits[] }>>(
+    `/analytics/stores?range=${range}`
+  );
+  return res.data;
+}

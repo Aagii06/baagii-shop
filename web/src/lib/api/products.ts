@@ -196,8 +196,9 @@ function mapApiProductDetail(p: ApiProductDetail): ProductDetail {
   return { ...base, variants, attrs };
 }
 
-export async function getProduct(id: number) {
-  const res = await apiFetch<ApiItemResponse<ApiProductDetail>>(`/post/${id}`);
+/** `track: false` — not a product view (e.g. quick add to cart), so the store's visit count skips it. */
+export async function getProduct(id: number, { track = true }: { track?: boolean } = {}) {
+  const res = await apiFetch<ApiItemResponse<ApiProductDetail>>(`/post/${id}${track ? "" : "?track=0"}`);
 
   return mapApiProductDetail(res.data);
 }
