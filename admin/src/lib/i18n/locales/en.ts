@@ -544,6 +544,8 @@ export const en: Dict = {
   "pv.reminder": "Verify it to keep your account secure.",
   "pv.verified": "Phone number verified",
   "us.pvPending": "Phone unverified",
+  "us.pvRemind": "Send a verification reminder SMS",
+  "us.pvReminded": "Reminder SMS sent",
   "us.pvBlocked": "Blocked",
   "us.pvUntil": "Must verify phone by {date}",
   "us.pvExtend": "Unblock (extend 7 days)",

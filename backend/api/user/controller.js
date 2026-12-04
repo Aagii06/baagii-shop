@@ -1,10 +1,11 @@
 const bcrypt = require("bcryptjs");
-const { users, stores, op } = require("../../models");
+const { users, stores, shops, op } = require("../../models");
 const { roles } = require("../../config/constants");
 const { findStore } = require("../../helper/storeHelper");
 const { saveLog } = require("../../utils/logHelper");
 const { ok, fail, handle, toIso, phoneDigits } = require("../../helper/helper");
 const { phoneVerifyFields, verifyDeadlineFrom } = require("../../helper/phoneVerify");
+const { isSmsConfigured, sendSms } = require("../../helper/smsHelper");
 
 // Админ самбарын хэрэглэгчид: ADMIN (бүгдийг удирдана) эсвэл SHOPPER (дэлгүүр — зөвхөн
 // өөрийн дэлгүүрийн бараа). admin/src/lib/api/users.ts-ийн User
@@ -87,6 +88,25 @@ module.exports.update = handle("userUpdate", async (req, res) => {
   });
   await saveLog({ shop_id: req.shopId, object_name: "users", object_id: user.id, log_action: "updated", created_by: by, created_at: at });
   return ok(res, toRecord(await findUser(req, user.id)));
+});
+
+// Утсаа баталгаажуулаагүй хэрэглэгчид "профайлдаа баталгаажуулна уу" гэсэн сануулга SMS илгээнэ.
+// Баталгаажуулалтыг хэрэглэгч өөрөө (admin профайл → утасны талбар дахь товч) хийнэ.
+module.exports.sendPhoneReminder = handle("userSendPhoneReminder", async (req, res) => {
+  const { by, at } = req.body;
+  const user = await findUser(req, req.params.id);
+  if (!user) return fail(res, "Хэрэглэгч олдсонгүй");
+  if (user.phone_verified_at) return fail(res, "Утасны дугаар нь баталгаажсан байна");
+  if (!isSmsConfigured()) return fail(res, "SMS үйлчилгээ одоогоор ажиллахгүй байна");
+  const shop = await shops.findOne({ where: { id: req.shopId }, attributes: ["name"], raw: true });
+  const text = `${shop?.name ? `${shop.name}: ` : ""}Утасны дугаараа админ самбарын Профайл хэсэгт SMS кодоор баталгаажуулна уу.`;
+  try {
+    await sendSms(user.phone, text);
+  } catch (error) {
+    return fail(res, error.message);
+  }
+  await saveLog({ shop_id: req.shopId, object_name: "users", object_id: user.id, log_action: "phoneVerifyReminded", created_by: by, created_at: at });
+  return ok(res, null, "Сануулга SMS илгээлээ");
 });
 
 // Утсаа баталгаажуулаагүйгээс хаагдсан (эсвэл хугацаа нь дуусах гэж буй) хэрэглэгчид дахин phoneVerifyDays хоног өгнө

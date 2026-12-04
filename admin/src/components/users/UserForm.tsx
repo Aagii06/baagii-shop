@@ -8,9 +8,10 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import StoreSelect from "@/components/stores/StoreSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createUser, updateUser, type User, type UserRole } from "@/lib/api/users";
+import { createUser, sendPhoneReminder, updateUser, type User, type UserRole } from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { TriangleAlert } from "lucide-react";
+import PhoneVerifyButton from "@/components/users/PhoneVerifyButton";
+import { Loader2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
@@ -52,8 +53,18 @@ export default function UserForm({ user }: { user: User | null }) {
   const { dirty } = useDirty({ name, phone, email, role, storeId, password });
   // Your own account stays an admin.
   const isMe = user != null && me?.id === user.id;
-  // Unverified phone: a warning sign inside the field, only while the number is the saved one.
+  // Unverified phone: a warning button inside the field, only while the number is the saved one.
+  // On your own account it texts you a code; for someone else it texts them a reminder.
   const phoneUnverified = user?.phoneVerified === false && phone === user.phone;
+  const [reminding, setReminding] = useState(false);
+
+  // Texts the user a reminder; they confirm the number themselves from their profile.
+  async function onRemind() {
+    if (!user) return;
+    setReminding(true);
+    await run(() => sendPhoneReminder(user.id), t("us.pvReminded"));
+    setReminding(false);
+  }
 
   const nameError = submitted && !name.trim() ? t("us.nameRequired") : undefined;
   const phoneError = submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
@@ -158,23 +169,28 @@ export default function UserForm({ user }: { user: User | null }) {
               type="tel"
               inputMode="numeric"
               maxLength={8}
-              className={phoneUnverified ? "pr-12 font-mono" : "font-mono"}
+              className={phoneUnverified ? "pr-14 font-mono" : "font-mono"}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               aria-invalid={Boolean(phoneError)}
               aria-describedby={phoneError ? phoneErrorId : undefined}
               required
             />
-            {phoneUnverified && (
-              <span
-                role="img"
-                aria-label={t("us.pvPending")}
-                title={t("us.pvPending")}
-                className="absolute inset-y-0 right-4 flex items-center text-warning"
-              >
-                <TriangleAlert className="size-5" />
-              </span>
-            )}
+            {phoneUnverified &&
+              (isMe ? (
+                <PhoneVerifyButton />
+              ) : (
+                <button
+                  type="button"
+                  onClick={onRemind}
+                  disabled={reminding}
+                  aria-label={t("us.pvRemind")}
+                  title={`${t("us.pvPending")} · ${t("us.pvRemind")}`}
+                  className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-warning-soft text-warning transition-colors hover:bg-warning/20 disabled:opacity-60"
+                >
+                  {reminding ? <Loader2 className="size-5 animate-spin" /> : <TriangleAlert className="size-5" />}
+                </button>
+              ))}
           </div>
         </Field>
 

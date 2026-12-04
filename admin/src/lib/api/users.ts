@@ -7,6 +7,7 @@ import { apiFetch, type ApiItemResponse, type ApiListResponse } from "./client";
 //   POST   /user       UserInput
 //   PUT    /user/{id}  UserInput — an empty password keeps the current one
 //   PUT    /user/{id}/extendPhoneVerify
+//   POST   /user/{id}/sendPhoneReminder
 //   DELETE /user/{id}
 
 export type UserRole = "admin" | "shopper";
@@ -60,6 +61,11 @@ export async function updateUser(id: number, input: UserInput): Promise<void> {
 /** Gives an unverified (or blocked) user another stretch of days to verify their phone. */
 export async function extendPhoneVerify(id: number): Promise<void> {
   await apiFetch(`/user/${id}/extendPhoneVerify`, { method: "PUT" });
+}
+
+/** Texts an unverified user a reminder to confirm their phone from their own profile. */
+export async function sendPhoneReminder(id: number): Promise<void> {
+  await apiFetch(`/user/${id}/sendPhoneReminder`, { method: "POST" });
 }
 
 export async function deleteUser(id: number): Promise<void> {
