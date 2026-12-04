@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createUser, updateUser, type User, type UserRole } from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useGoBack } from "@/lib/nav/goBack";
 import { useId, useRef, useState } from "react";
@@ -51,6 +52,8 @@ export default function UserForm({ user }: { user: User | null }) {
   const { dirty } = useDirty({ name, phone, email, role, storeId, password });
   // Your own account stays an admin.
   const isMe = user != null && me?.id === user.id;
+  // Unverified phone: a warning sign inside the field, only while the number is the saved one.
+  const phoneUnverified = user?.phoneVerified === false && phone === user.phone;
 
   const nameError = submitted && !name.trim() ? t("us.nameRequired") : undefined;
   const phoneError = submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
@@ -149,18 +152,30 @@ export default function UserForm({ user }: { user: User | null }) {
         </Field>
 
         <Field label={t("pr.phone")} hint={t("us.phoneHint")} error={phoneError} errorId={phoneErrorId}>
-          <Input
-            ref={phoneRef}
-            type="tel"
-            inputMode="numeric"
-            maxLength={8}
-            className="font-mono"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-            aria-invalid={Boolean(phoneError)}
-            aria-describedby={phoneError ? phoneErrorId : undefined}
-            required
-          />
+          <div className="relative">
+            <Input
+              ref={phoneRef}
+              type="tel"
+              inputMode="numeric"
+              maxLength={8}
+              className={phoneUnverified ? "pr-12 font-mono" : "font-mono"}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              aria-invalid={Boolean(phoneError)}
+              aria-describedby={phoneError ? phoneErrorId : undefined}
+              required
+            />
+            {phoneUnverified && (
+              <span
+                role="img"
+                aria-label={t("us.pvPending")}
+                title={t("us.pvPending")}
+                className="absolute inset-y-0 right-4 flex items-center text-warning"
+              >
+                <TriangleAlert className="size-5" />
+              </span>
+            )}
+          </div>
         </Field>
 
         <Field label={t("st.email")} error={emailError} errorId={emailErrorId}>

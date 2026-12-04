@@ -13,7 +13,7 @@ import { deleteUser, extendPhoneVerify, getUsers, type User, type UserRole } fro
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useApi } from "@/lib/useApi";
 import { formatDate, formatPhone } from "@/lib/utils";
-import { Pencil, Plus, Trash2, Unlock, Users } from "lucide-react";
+import { Pencil, Plus, Trash2, TriangleAlert, Unlock, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -56,16 +56,21 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
         <span className="flex items-center gap-2">
           <span className="truncate text-[15px] font-bold">{name}</span>
           <Badge className="shrink-0 px-2 py-0.5">{t(`us.role.${user.role}`)}</Badge>
-          {user.phoneBlocked ? (
+          {user.phoneBlocked && (
             <Badge variant="dark" className="shrink-0 px-2 py-0.5">{t("us.pvBlocked")}</Badge>
-          ) : (
-            user.phoneVerified === false && (
-              <Badge variant="peach" className="shrink-0 px-2 py-0.5">{t("us.pvPending")}</Badge>
-            )
           )}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
           <span className="font-mono">{formatPhone(user.phone)}</span>
+          {user.phoneVerified === false && !user.phoneBlocked && (
+            <TriangleAlert
+              role="img"
+              aria-label={t("us.pvPending")}
+              className="ml-1 inline size-3.5 align-[-2px] text-warning"
+            >
+              <title>{t("us.pvPending")}</title>
+            </TriangleAlert>
+          )}
           {user.role === "shopper" && ` · ${user.store?.name ?? t("us.noStore")}`}
         </span>
         {user.phoneVerifyDeadline && !user.phoneBlocked && (
