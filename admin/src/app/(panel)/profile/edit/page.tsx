@@ -5,7 +5,7 @@ import Field from "@/components/common/Field";
 import Thumb from "@/components/common/Thumb";
 import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
-import PhoneVerifyNotice from "@/components/users/PhoneVerifyNotice";
+import PhoneVerifyButton from "@/components/users/PhoneVerifyButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { changeEmail, sendEmailOtp, sendPhoneOtp, updateMe } from "@/lib/api/auth";
@@ -73,6 +73,7 @@ export default function EditProfilePage() {
   });
 
   const phoneChanged = phone !== currentPhone;
+  const phoneUnverified = !phoneChanged && user?.phoneVerified === false;
   const codeSent = phoneChanged && codeSentTo === phone;
   // A new (not just cleared) address; it's saved from the code modal only.
   const emailChanged = Boolean(email.trim()) && email.trim().toLowerCase() !== currentEmail.toLowerCase();
@@ -225,9 +226,6 @@ export default function EditProfilePage() {
         />
 
         <div className="space-y-4">
-          {/* Not while switching numbers: the new one is confirmed with its own code. */}
-          {!phoneChanged && <PhoneVerifyNotice />}
-
           <div role="group" aria-label={t("profile.photo")} className="flex flex-col items-center gap-3 pb-2">
             <div className="relative">
               <label className="group relative block cursor-pointer rounded-full focus-within:ring-4 focus-within:ring-primary/15">
@@ -279,13 +277,15 @@ export default function EditProfilePage() {
                 type="tel"
                 inputMode="numeric"
                 maxLength={8}
-                className={phoneChanged ? "pr-40 font-mono" : "font-mono"}
+                className={phoneChanged ? "pr-40 font-mono" : phoneUnverified ? "pr-14 font-mono" : "font-mono"}
                 value={phone}
                 onChange={(e) => onPhoneChange(e.target.value.replace(/\D/g, ""))}
                 aria-invalid={Boolean(phoneError) || (!codeSent && Boolean(codeError))}
                 aria-describedby={phoneError || codeError ? phoneErrorId : undefined}
                 required
               />
+              {/* Not while switching numbers: the new one is confirmed with its own code. */}
+              {!phoneChanged && <PhoneVerifyButton />}
               {phoneChanged && (
                 <button type="button" className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-sm font-semibold text-primary-ink bg-primary/20 transition-colors hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50" disabled={sending || !phoneValid || phoneCooldown > 0} onClick={onSendCode}>
                   {codeSent ? t("profile.resendCode") : t("profile.sendCode")}
