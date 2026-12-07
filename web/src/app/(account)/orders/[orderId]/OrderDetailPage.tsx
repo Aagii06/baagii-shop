@@ -17,7 +17,7 @@ import { useRouteId } from "@/lib/useRouteId";
 import { useState } from "react";
 
 export default function OrderDetailPage() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const orderId = useRouteId("orderId", 1);
 
   const ordersLoaded = useOrderStore((s) => s.loaded);
@@ -83,7 +83,7 @@ export default function OrderDetailPage() {
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             {t("orders.detailPage.placedAt", {
-              date: formatDateTime(order.createdAt, locale),
+              date: formatDateTime(order.createdAt),
             })}
           </p>
         </div>

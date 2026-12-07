@@ -40,7 +40,7 @@ const ICON: Record<CustomerNotificationType, LucideIcon> = {
 
 /** The signed-in shopper's notifications; tapping one marks it read and opens its order. */
 export default function NotificationsPage() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const unread = useNotificationStore((s) => s.unread);
   const setUnread = useNotificationStore((s) => s.setUnread);
@@ -148,7 +148,7 @@ export default function NotificationsPage() {
                       </span>
                       {item.body && <span className="mt-0.5 block text-sm text-muted-foreground">{item.body}</span>}
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        {formatDateTime(item.createdAt, locale)}
+                        {formatDateTime(item.createdAt)}
                       </span>
                     </span>
                     {!item.read && <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />}

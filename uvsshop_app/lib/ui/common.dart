@@ -30,7 +30,7 @@ String formatDate(String? iso, {bool time = true}) {
   final d = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
   if (d == null) return '';
   String two(int n) => n.toString().padLeft(2, '0');
-  final date = '${d.year}.${two(d.month)}.${two(d.day)}';
+  final date = '${d.year}-${two(d.month)}-${two(d.day)}';
   return time ? '$date ${two(d.hour)}:${two(d.minute)}' : date;
 }
 
