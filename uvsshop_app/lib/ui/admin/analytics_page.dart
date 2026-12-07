@@ -7,6 +7,7 @@ import '../common.dart';
 import 'admin_design.dart';
 import 'admin_widgets.dart';
 import 'dashboard_page.dart';
+import 'store_visits_card.dart';
 import 'package:uvsshop_app/i18n.dart';
 
 const _rangesMn = {'today': 'Өнөөдөр', 'yesterday': 'Өчигдөр', 'week': '7 хоног', 'month': '30 хоног'};
@@ -228,15 +229,6 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ),
       const SizedBox(height: 12),
       _RankCard(
-        title: tr('Их үзсэн хуудас'),
-        unit: tr('үзэлт'),
-        rows: [
-          for (final pg in d.pages)
-            (label: pg.title.isEmpty ? pg.path : pg.title, sub: pg.path, value: pg.views, extra: null),
-        ],
-      ),
-      const SizedBox(height: 12),
-      _RankCard(
         title: tr('Их үзсэн бараа'),
         unit: tr('үзсэн'),
         rows: [
@@ -249,6 +241,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ),
         ],
       ),
+      const SizedBox(height: 12),
+      StoreVisitsCard(key: ValueKey(d), range: _range),
       const SizedBox(height: 12),
       _RankCard(
         title: tr('Төхөөрөмж'),

@@ -3,6 +3,7 @@
 import ChipTabs from "@/components/common/ChipTabs";
 import { EmptyState, ErrorState } from "@/components/common/States";
 import { SalesSectionSkeleton, ListCardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+import StoreVisitsCard from "@/components/dashboard/StoreVisitsCard";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Card } from "@/components/ui/card";
 import { getAnalytics, type Analytics, type NamedValue } from "@/lib/api/analytics";
@@ -249,11 +250,6 @@ function AnalyticsBody({ data }: { data: Analytics }) {
 
       <RankCard title={t("ga.channels")} unit={t("ga.unit.sessions")} rows={named("ga.ch", data.channels)} />
       <RankCard
-        title={t("ga.pages")}
-        unit={t("ga.unit.views")}
-        rows={data.pages.map((p) => ({ key: p.path, label: p.title || p.path, sub: p.path, value: p.views }))}
-      />
-      <RankCard
         title={t("ga.items")}
         unit={t("ga.unit.viewed")}
         rows={data.items.map((i) => ({
@@ -263,6 +259,7 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           extra: t("ga.itemExtra", { cart: formatQty(i.addedToCart), bought: formatQty(i.purchased) }),
         }))}
       />
+      <StoreVisitsCard range={data.range} />
       <RankCard title={t("ga.devices")} unit={t("ga.unit.users")} rows={named("ga.dev", data.devices)} />
       <RankCard title={t("ga.cities")} unit={t("ga.unit.users")} rows={named("ga.city", data.cities)} />
     </>
