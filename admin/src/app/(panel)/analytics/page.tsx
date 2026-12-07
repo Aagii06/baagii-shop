@@ -207,6 +207,7 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           value={formatQty(cur.activeUsers)}
           now={cur.activeUsers}
           before={prev.activeUsers}
+          footer={t("ga.returning", { n: formatQty(Math.max(0, cur.activeUsers - cur.newUsers)) })}
         />
         <Tile
           tone="blue"
@@ -232,6 +233,11 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           value={formatQty(cur.newUsers)}
           now={cur.newUsers}
           before={prev.newUsers}
+          footer={
+            cur.activeUsers > 0
+              ? t("ga.newShare", { p: String(Math.round((Math.min(cur.newUsers, cur.activeUsers) / cur.activeUsers) * 100)) })
+              : undefined
+          }
         />
       </div>
 

@@ -175,9 +175,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         StatTile(
           tone: TileTone.brand,
           icon: Icons.group_outlined,
-          label: tr('Хэрэглэгч'),
+          label: tr('Нийт зочин'),
           value: _n(c.users),
           delta: _delta(c.users, p.users),
+          footer: Text(
+            tr('Өмнө нь орж байсан {n}', {'n': _n(c.users - c.newUsers < 0 ? 0 : c.users - c.newUsers)}),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
         ),
         StatTile(
           tone: TileTone.blue,
@@ -203,9 +207,15 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         StatTile(
           tone: TileTone.peach,
           icon: Icons.person_add_alt,
-          label: tr('Шинэ хэрэглэгч'),
+          label: tr('Анх удаа орсон'),
           value: _n(c.newUsers),
           delta: _delta(c.newUsers, p.newUsers),
+          footer: c.users > 0
+              ? Text(
+                  tr('Нийт зочны {p}%', {'p': '${((c.newUsers > c.users ? c.users : c.newUsers) * 100 / c.users).round()}'}),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                )
+              : null,
         ),
       ),
       const SizedBox(height: 12),
