@@ -249,6 +249,7 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           unit={t("ga.unit.users")}
           rows={[
             { key: "uvs", label: t("ga.origin.uvs"), value: data.origin.uvs },
+            { key: "ub", label: t("ga.origin.ub"), value: data.origin.ub ?? 0 },
             { key: "other", label: t("ga.origin.other"), value: data.origin.other },
           ]}
         />
@@ -267,7 +268,6 @@ function AnalyticsBody({ data }: { data: Analytics }) {
       />
       <StoreVisitsCard range={data.range} />
       <RankCard title={t("ga.devices")} unit={t("ga.unit.users")} rows={named("ga.dev", data.devices)} />
-      <RankCard title={t("ga.cities")} unit={t("ga.unit.users")} rows={named("ga.city", data.cities)} />
     </>
   );
 }

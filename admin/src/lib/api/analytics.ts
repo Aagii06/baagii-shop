@@ -35,7 +35,7 @@ export interface Analytics {
   devices: NamedValue[];
   cities: NamedValue[];
   /** Users from Uvs province vs elsewhere, by GA's IP location (mobile networks often show as Ulaanbaatar). */
-  origin?: { uvs: number; other: number };
+  origin?: { uvs: number; ub?: number; other: number };
   pages: { path: string; title: string; views: number; users: number }[];
   /** From the shop's view_item / add_to_cart / purchase events. */
   items: { name: string; viewed: number; addedToCart: number; purchased: number }[];

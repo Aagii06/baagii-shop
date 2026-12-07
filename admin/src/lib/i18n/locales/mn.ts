@@ -721,6 +721,7 @@ export const mn: Dict = {
   "ga.cities": "Хот",
   "ga.origin": "Хаанаас (байршил)",
   "ga.origin.uvs": "Увс аймаг",
+  "ga.origin.ub": "Улаанбаатар",
   "ga.origin.other": "Бусад газар",
   "ga.unit.sessions": "зочилсон удаа",
   "ga.unit.views": "үзэлт",

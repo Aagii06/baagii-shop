@@ -3,6 +3,7 @@
 const appEn = <String, String>{
   "Хаанаас (байршил)": "Where from (location)",
   "Увс аймаг": "Uvs province",
+  "Улаанбаатар": "Ulaanbaatar",
   "Бусад газар": "Elsewhere",
   "Нөөц дууссан бараа": "Out of stock",
   "Нөөц дууссан": "Out of stock",

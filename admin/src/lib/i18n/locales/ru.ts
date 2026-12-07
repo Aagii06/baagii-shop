@@ -721,6 +721,7 @@ export const ru: Dict = {
   "ga.cities": "Города",
   "ga.origin": "Откуда (местоположение)",
   "ga.origin.uvs": "Увс аймак",
+  "ga.origin.ub": "Улан-Батор",
   "ga.origin.other": "Другие места",
   "ga.unit.sessions": "сеансы",
   "ga.unit.views": "просмотры",

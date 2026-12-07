@@ -227,6 +227,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           unit: tr('хэрэглэгч'),
           rows: [
             (label: tr('Увс аймаг'), sub: null, value: o.uvs, extra: null),
+            (label: tr('Улаанбаатар'), sub: null, value: o.ub, extra: null),
             (label: tr('Бусад газар'), sub: null, value: o.other, extra: null),
           ],
         ),
@@ -258,12 +259,6 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         title: tr('Төхөөрөмж'),
         unit: tr('хэрэглэгч'),
         rows: [for (final (name, v) in d.devices) (label: named(_devicesMn, name), sub: null, value: v, extra: null)],
-      ),
-      const SizedBox(height: 12),
-      _RankCard(
-        title: tr('Хот'),
-        unit: tr('хэрэглэгч'),
-        rows: [for (final (name, v) in d.cities) (label: name, sub: null, value: v, extra: null)],
       ),
     ];
   }

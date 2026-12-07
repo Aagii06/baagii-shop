@@ -122,14 +122,15 @@ const mergePages = (rows) => {
   return [...byPath.values()].sort((a, b) => b.views - a.views).slice(0, 8);
 };
 
-// Увсаас / бусад газраас — GA-ийн IP-ээр тогтоосон бүс, хот. Монголын гар утасны сүлжээний IP ихэвчлэн
+// Увсаас / Улаанбаатараас / бусад газраас — GA-ийн IP-ээр тогтоосон бүс, хот. Монголын гар утасны сүлжээний IP ихэвчлэн
 // "Улаанбаатар" гэж гардаг тул Увсынх нь бодитоос бага гарч болно. Бүс/хот мөр бүрийн хэрэглэгчийг нэмдэг
 // тул нэг хүн 2 газраас орвол 2 тоологдоно.
 const UVS = /uvs|ulaangom|увс|улаангом/i;
+const UB = /ulaanbaatar|ulan ?bator|улаанбаатар/i;
 const readOrigin = (report) => {
-  const out = { uvs: 0, other: 0 };
+  const out = { uvs: 0, ub: 0, other: 0 };
   for (const [region, city, users] of readRows(report, ([r, c], [u]) => [r, c, u]))
-    out[UVS.test(region) || UVS.test(city) ? "uvs" : "other"] += users;
+    out[UVS.test(region) || UVS.test(city) ? "uvs" : UB.test(region) || UB.test(city) ? "ub" : "other"] += users;
   return out;
 };
 
