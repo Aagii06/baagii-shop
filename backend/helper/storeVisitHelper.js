@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const moment = require("moment");
-const { sequelize, stores, op } = require("../models");
+const { sequelize, stores, products, op } = require("../models");
 const { readToken } = require("../middleware/auth");
 const { clientIp } = require("../middleware/rateLimit");
 
@@ -17,14 +17,14 @@ const visitorOf = (req) => {
   return crypto.createHash("sha256").update(raw).digest("hex").slice(0, 32);
 };
 
-// kind: "store" | "product". Хариуг удаашруулахгүй — алдааг зөвхөн лог хийнэ.
-module.exports.recordStoreVisit = (req, storeId, kind) => {
+// kind: "store" | "product" (productId-тай). Хариуг удаашруулахгүй — алдааг зөвхөн лог хийнэ.
+module.exports.recordStoreVisit = (req, storeId, kind, productId = 0) => {
   if (!storeId || BOT.test(req.headers["user-agent"] || "")) return;
   sequelize
     .query(
-      `INSERT INTO storeVisits (shop_id, store_id, kind, day, visitor, views) VALUES (?, ?, ?, ?, ?, 1)
+      `INSERT INTO storeVisits (shop_id, store_id, kind, product_id, day, visitor, views) VALUES (?, ?, ?, ?, ?, ?, 1)
        ON DUPLICATE KEY UPDATE views = views + 1`,
-      { replacements: [req.shopId, storeId, kind, today(), visitorOf(req)] },
+      { replacements: [req.shopId, storeId, kind, kind === "product" ? Number(productId) || 0 : 0, today(), visitorOf(req)] },
     )
     .catch((error) => console.error("[storeVisit]", error.message));
 };
@@ -69,4 +69,62 @@ module.exports.storeVisitStats = async (shopId, range, storeId = null) => {
     .filter((r) => r.visitors > 0 || r.previousVisitors > 0)
     .sort((a, b) => b.visitors - a.visitors || b.storeViews + b.productViews - (a.storeViews + a.productViews));
   return { range, rows };
+};
+
+// Нэг дэлгүүрийн дэлгэрэнгүй: нийт ба өмнөх хугацааны тоо, өдөр бүрийн зочин/үзэлт, их үзсэн бараа.
+// Буцаах: null (дэлгүүр олдохгүй) эсвэл { range, store, current, previous, series, products }
+module.exports.storeVisitDetail = async (shopId, storeId, range) => {
+  const store = await stores.findOne({ where: { id: storeId, shop_id: shopId }, attributes: ["id", "name", "logo"], raw: true });
+  if (!store) return null;
+  const empty = { visitors: 0, storeViews: 0, productViews: 0 };
+  const [from, to] = span(range);
+  const [cur, prev, [daily], [byProduct]] = await Promise.all([
+    totals(shopId, [from, to], store.id),
+    totals(shopId, span(range, 1), store.id),
+    sequelize.query(
+      `SELECT day, COUNT(DISTINCT visitor) AS visitors, SUM(views) AS views
+         FROM storeVisits WHERE shop_id = ? AND store_id = ? AND day BETWEEN ? AND ?
+        GROUP BY day`,
+      { replacements: [shopId, store.id, from, to] },
+    ),
+    sequelize.query(
+      `SELECT product_id, COUNT(DISTINCT visitor) AS visitors, SUM(views) AS views
+         FROM storeVisits WHERE shop_id = ? AND store_id = ? AND kind = 'product' AND product_id > 0 AND day BETWEEN ? AND ?
+        GROUP BY product_id ORDER BY visitors DESC, views DESC LIMIT 20`,
+      { replacements: [shopId, store.id, from, to] },
+    ),
+  ]);
+
+  // Хугацааны өдөр бүр (хандалтгүй өдөр 0), хуучнаас шинэ рүү
+  const byDay = new Map(daily.map((d) => [d.day, d]));
+  const series = [];
+  for (let d = moment(from); d.format("YYYY-MM-DD") <= to; d.add(1, "day")) {
+    const key = d.format("YYYY-MM-DD");
+    series.push({ day: key, visitors: Number(byDay.get(key)?.visitors ?? 0), views: Number(byDay.get(key)?.views ?? 0) });
+  }
+
+  const ids = byProduct.map((p) => p.product_id);
+  const info = ids.length
+    ? await products.findAll({ where: { id: { [op.in]: ids }, shop_id: shopId }, attributes: ["id", "name", "images"], raw: true })
+    : [];
+  const infoById = new Map(info.map((p) => [p.id, p]));
+  const firstImage = (images) => {
+    const list = typeof images === "string" ? JSON.parse(images || "[]") : images;
+    return Array.isArray(list) && list.length ? list[0] : null;
+  };
+  const productRows = byProduct
+    .filter((p) => infoById.has(p.product_id))
+    .map((p) => {
+      const pr = infoById.get(p.product_id);
+      return { id: pr.id, name: pr.name, image: firstImage(pr.images), visitors: Number(p.visitors), views: Number(p.views) };
+    });
+
+  return {
+    range,
+    store: { id: store.id, name: store.name, logo: store.logo || null },
+    current: cur.get(store.id) ?? empty,
+    previous: prev.get(store.id) ?? empty,
+    series,
+    products: productRows,
+  };
 };

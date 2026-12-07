@@ -1,6 +1,6 @@
-const { ok, handle } = require("../../helper/helper");
+const { ok, fail, handle } = require("../../helper/helper");
 const ga = require("../../helper/gaHelper");
-const { storeVisitStats, STORE_VISIT_RANGES } = require("../../helper/storeVisitHelper");
+const { storeVisitStats, storeVisitDetail, STORE_VISIT_RANGES } = require("../../helper/storeVisitHelper");
 const { users } = require("../../models");
 const { roles } = require("../../config/constants");
 
@@ -17,4 +17,17 @@ module.exports.storeVisits = handle("analyticsStoreVisits", async (req, res) => 
   const me = await users.findOne({ where: { id: req.loggedUser?.id, shop_id: req.shopId }, attributes: ["store_id"], raw: true });
   if (!me?.store_id) return ok(res, { range, rows: [] });
   return ok(res, await storeVisitStats(req.shopId, range, me.store_id));
+});
+
+// GET /analytics/stores/:id?range=… — нэг дэлгүүрийн дэлгэрэнгүй хандалт. Борлуулагч зөвхөн өөрийнхийгөө.
+module.exports.storeVisitDetail = handle("analyticsStoreVisitDetail", async (req, res) => {
+  const range = STORE_VISIT_RANGES[req.query.range] ? req.query.range : "today";
+  const id = Number(req.params.id);
+  if (req.loggedUser?.role !== roles.admin) {
+    const me = await users.findOne({ where: { id: req.loggedUser?.id, shop_id: req.shopId }, attributes: ["store_id"], raw: true });
+    if (!me?.store_id || me.store_id !== id) return fail(res, "Дэлгүүр олдсонгүй");
+  }
+  const data = await storeVisitDetail(req.shopId, id, range);
+  if (!data) return fail(res, "Дэлгүүр олдсонгүй");
+  return ok(res, data);
 });

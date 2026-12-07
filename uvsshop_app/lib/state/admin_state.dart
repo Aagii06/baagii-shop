@@ -140,6 +140,11 @@ class AdminState extends ChangeNotifier {
     return [for (final r in rows) StoreVisits.fromJson(r as Map<String, dynamic>)];
   }
 
+  Future<StoreVisitDetail> storeVisitDetail(int storeId, String range) async {
+    final res = await guard(() => api.get('/analytics/stores/$storeId?range=$range'));
+    return StoreVisitDetail.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
   // ---------- дэлгүүрийн тооцоо (web /store-sales) ----------
 
   /// [from]/[to] — YYYY-MM-DD (хоёулаа орно); null бол бүх хугацаа.

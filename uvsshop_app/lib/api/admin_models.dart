@@ -325,3 +325,61 @@ class StoreVisits {
     previousVisitors: toInt(j['previousVisitors']),
   );
 }
+
+/// Нэг дэлгүүрийн хандалтын дэлгэрэнгүй (GET /analytics/stores/:id).
+class StoreVisitDetail {
+  final String range;
+  final int storeId;
+  final String storeName;
+  final String? storeLogo;
+  final ({int visitors, int storeViews, int productViews}) current, previous;
+  /// Хугацааны өдөр бүр, хуучнаас шинэ рүү.
+  final List<({DateTime day, int visitors, int views})> series;
+  /// Их үзсэн бараа (зочин ихтэй нь эхэндээ).
+  final List<({int id, String name, String? image, int visitors, int views})> products;
+  StoreVisitDetail({
+    required this.range,
+    required this.storeId,
+    required this.storeName,
+    required this.storeLogo,
+    required this.current,
+    required this.previous,
+    required this.series,
+    required this.products,
+  });
+
+  static ({int visitors, int storeViews, int productViews}) _totals(dynamic j) {
+    final m = j is Map ? j : const {};
+    return (visitors: toInt(m['visitors']), storeViews: toInt(m['storeViews']), productViews: toInt(m['productViews']));
+  }
+
+  factory StoreVisitDetail.fromJson(Map<String, dynamic> j) {
+    final store = (j['store'] as Map?) ?? const {};
+    return StoreVisitDetail(
+      range: (j['range'] ?? '').toString(),
+      storeId: toInt(store['id']),
+      storeName: (store['name'] ?? '').toString(),
+      storeLogo: store['logo'] as String?,
+      current: _totals(j['current']),
+      previous: _totals(j['previous']),
+      series: [
+        for (final d in (j['series'] as List? ?? const []))
+          (
+            day: DateTime.tryParse((d as Map)['day'].toString()) ?? DateTime.now(),
+            visitors: toInt(d['visitors']),
+            views: toInt(d['views']),
+          ),
+      ],
+      products: [
+        for (final p in (j['products'] as List? ?? const []))
+          (
+            id: toInt((p as Map)['id']),
+            name: (p['name'] ?? '').toString(),
+            image: p['image'] as String?,
+            visitors: toInt(p['visitors']),
+            views: toInt(p['views']),
+          ),
+      ],
+    );
+  }
+}

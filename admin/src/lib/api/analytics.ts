@@ -68,3 +68,36 @@ export async function getStoreVisits(range: SalesRange): Promise<{ range: SalesR
   );
   return res.data;
 }
+
+// One store's visits in detail: totals against the period before, each day, most viewed products.
+// A store user may only open their own store.
+//   GET /analytics/stores/:id?range=today|yesterday|week|month
+
+export interface StoreVisitTotals {
+  visitors: number;
+  storeViews: number;
+  productViews: number;
+}
+
+export interface StoreVisitDetail {
+  range: SalesRange;
+  store: { id: number; name: string; logo: string | null };
+  current: StoreVisitTotals;
+  previous: StoreVisitTotals;
+  /** Every day of the period, oldest first (YYYY-MM-DD). */
+  series: { day: string; visitors: number; views: number }[];
+  /** Busiest products first; counted only since products were tracked one by one. */
+  products: { id: number; name: string; image: string | null; visitors: number; views: number }[];
+}
+
+export async function getStoreVisitDetail(id: number, range: SalesRange): Promise<StoreVisitDetail> {
+  const res = await apiFetch<ApiItemResponse<StoreVisitDetail>>(`/analytics/stores/${id}?range=${range}`);
+  return res.data;
+}
+
+export const VISIT_RANGES: SalesRange[] = ["today", "yesterday", "week", "month"];
+
+/** A range from the URL (?range=), "today" when missing or unknown. */
+export function readVisitRange(value: string | null): SalesRange {
+  return VISIT_RANGES.includes(value as SalesRange) ? (value as SalesRange) : "today";
+}
