@@ -87,7 +87,7 @@ export interface StoreVisitDetail {
   /** Every day of the period, oldest first (YYYY-MM-DD). */
   series: { day: string; visitors: number; views: number }[];
   /** Busiest products first; counted only since products were tracked one by one. */
-  products: { id: number; name: string; image: string | null; visitors: number; views: number }[];
+  products: { id: number; name: string; image: string | null; visitors: number; views: number; ordered: number }[];
 }
 
 export async function getStoreVisitDetail(id: number, range: SalesRange): Promise<StoreVisitDetail> {

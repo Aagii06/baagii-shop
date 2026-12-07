@@ -336,7 +336,7 @@ class StoreVisitDetail {
   /// Хугацааны өдөр бүр, хуучнаас шинэ рүү.
   final List<({DateTime day, int visitors, int views})> series;
   /// Их үзсэн бараа (зочин ихтэй нь эхэндээ).
-  final List<({int id, String name, String? image, int visitors, int views})> products;
+  final List<({int id, String name, String? image, int visitors, int views, int ordered})> products;
   StoreVisitDetail({
     required this.range,
     required this.storeId,
@@ -378,6 +378,7 @@ class StoreVisitDetail {
             image: p['image'] as String?,
             visitors: toInt(p['visitors']),
             views: toInt(p['views']),
+            ordered: toInt(p['ordered']),
           ),
       ],
     );

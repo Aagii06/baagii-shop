@@ -7,14 +7,23 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import { VISIT_RANGES as RANGES, readVisitRange as readRange } from "@/lib/api/analytics";
 import type { SalesRange } from "@/lib/api/orders";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 /** Every store's visitors in a range; a store opens its detail. */
 function StoreVisitsPage() {
   const { t } = useLanguage();
   const params = useSearchParams();
   const [range, setRange] = useState<SalesRange>(() => readRange(params.get("range")));
+  // A shopper sees only their own store: go straight to its detail.
+  const router = useRouter();
+  const { role, user } = useAuth();
+  const ownStoreId = role === "shopper" ? user?.store?.id : undefined;
+  useEffect(() => {
+    if (ownStoreId) router.replace(`/store-visits/detail?id=${ownStoreId}&range=${range}`);
+  }, [ownStoreId, range, router]);
+  if (role === "shopper") return <LoadingState variant="detail" />;
 
   return (
     <>

@@ -14,6 +14,7 @@ import {
   type StoreVisitDetail,
 } from "@/lib/api/analytics";
 import type { SalesRange } from "@/lib/api/orders";
+import { useAuth } from "@/lib/auth/AuthProvider";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useApi } from "@/lib/useApi";
 import { cn, formatQty } from "@/lib/utils";
@@ -88,6 +89,7 @@ function ProductsCard({ products }: { products: StoreVisitDetail["products"] }) 
                   <span className="block truncate text-[15px] font-semibold">{p.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {t("ga.viewsN", { n: formatQty(p.views) })}
+                    {p.ordered > 0 && ` · ${t("sv.orderedN", { n: formatQty(p.ordered) })}`}
                   </span>
                 </span>
                 <span className="shrink-0 font-mono text-sm font-bold">{formatQty(p.visitors)}</span>
@@ -152,11 +154,13 @@ function StoreVisitDetailPage() {
   const [range, setRange] = useState<SalesRange>(() => readVisitRange(params.get("range")));
   const { data, error, reload } = useApi(() => getStoreVisitDetail(id, range), `${id}:${range}`);
   const shown = data && data.range === range && data.store.id === id ? data : undefined;
+  // A shopper only has their own store, so "back" goes to their products.
+  const { role } = useAuth();
 
   return (
     <>
       <DetailHeader
-        backHref={`/store-visits?range=${range}`}
+        backHref={role === "shopper" ? "/products" : `/store-visits?range=${range}`}
         title={shown?.store.name ?? data?.store.name ?? t("sv.title")}
         subtitle={t("sv.title")}
         aside={

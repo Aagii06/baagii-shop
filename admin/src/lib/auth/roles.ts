@@ -14,11 +14,12 @@ export function getRole(user: LoginUser | null): Role {
   return /admin/i.test(user?.roleNames ?? "") ? "admin" : "shopper";
 }
 
-const SHOPPER_PATHS = ["/products", "/store-sales", "/profile", "/notifications"];
+const SHOPPER_PATHS = ["/products", "/store-sales", "/store-visits", "/profile", "/notifications"];
 
 /**
  * Shoppers only get products (add, stock), their own store's settlements
- * (read-only — the backend limits it to their store), their profile and notifications.
+ * (read-only — the backend limits it to their store), their own store's visits, their profile
+ * and notifications.
  */
 export function canAccess(role: Role, pathname: string) {
   if (role === "admin") return true;

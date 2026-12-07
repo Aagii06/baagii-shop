@@ -88,6 +88,8 @@ export const ru: Dict = {
   "sv.views": "Магазин {store} · Товары {product} просмотров",
   "sv.more": "Ещё {n} магазинов",
   "sv.less": "Свернуть",
+  "nav.visits": "Посещения",
+  "sv.orderedN": "заказано {n} шт",
   "sv.open": "Подробнее",
   "sv.daily": "Посетители по дням",
   "sv.visitorsN": "{n} посетителей",

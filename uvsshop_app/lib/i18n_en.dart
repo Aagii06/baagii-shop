@@ -373,6 +373,8 @@ const appEn = <String, String>{
   '{n} үзэлт': '{n} views',
   'Их үзсэн бараа': 'Most viewed products',
   'Энэ хугацаанд бараа үзсэн хүн алга': 'No product views in this period',
+  '{n} ш захиалсан': '{n} ordered',
+  'Хандалт': 'Visits',
   'зочин': 'visitors',
   'Энэ хугацаанд хандалт алга': 'No visits in this period',
   'Бусад {n} дэлгүүр': '{n} more stores',

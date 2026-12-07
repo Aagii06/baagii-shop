@@ -88,6 +88,8 @@ export const en: Dict = {
   "sv.views": "Store {store} · Products {product} views",
   "sv.more": "{n} more stores",
   "sv.less": "Show less",
+  "nav.visits": "Visits",
+  "sv.orderedN": "{n} ordered",
   "sv.open": "View details",
   "sv.daily": "Visitors per day",
   "sv.visitorsN": "{n} visitors",

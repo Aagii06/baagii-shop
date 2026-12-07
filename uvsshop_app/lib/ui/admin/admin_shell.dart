@@ -11,6 +11,7 @@ import 'dashboard_page.dart';
 import 'orders_page.dart';
 import 'products_page.dart';
 import 'profile_page.dart';
+import 'store_visits_page.dart';
 import 'package:uvsshop_app/i18n.dart';
 
 /// Аль tab нээлттэй вэ — самбараас "Захиалга" руу шилжихэд.
@@ -61,6 +62,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       if (isAdmin) ('dashboard', Icons.bar_chart_rounded, tr('Самбар'), const DashboardPage()),
       ('products', Icons.crop_square_rounded, tr('Бараа'), const AdminProductsPage()),
       if (isAdmin) ('orders', Icons.receipt_long_outlined, tr('Захиалга'), const AdminOrdersPage()),
+      // Худалдагч өөрийн дэлгүүрийн хандалтыг харна (backend ч үүгээр хязгаарлана).
+      if (!isAdmin && own.$1 != null)
+        ('visits', Icons.visibility_outlined, tr('Хандалт'), StoreVisitDetailPage(storeId: own.$1!, storeName: own.$2 ?? '', asTab: true)),
       if (isAdmin)
         ('settlements', Icons.payments_outlined, tr('Тооцоо'), const SettlementsPage())
       else if (own.$1 != null)

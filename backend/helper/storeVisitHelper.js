@@ -108,6 +108,26 @@ module.exports.storeVisitDetail = async (shopId, storeId, range) => {
     ? await products.findAll({ where: { id: { [op.in]: ids }, shop_id: shopId }, attributes: ["id", "name", "images"], raw: true })
     : [];
   const infoById = new Map(info.map((p) => [p.id, p]));
+  // Тэр хугацаанд захиалсан ширхэг (цуцлагдсан, буцаагдсаныг хасна) — сонирхол захиалга болсон эсэх
+  const [orderedRows] = ids.length
+    ? await sequelize.query(
+        `SELECT oi.product_id, SUM(oi.qty - COALESCE(oi.returned_qty, 0)) AS qty
+           FROM orderItems oi JOIN orders o ON o.id = oi.order_id
+          WHERE o.shop_id = :shopId AND oi.store_id = :storeId AND oi.product_id IN (:ids)
+            AND o.status <> 'cancelled' AND o.created_at >= :from AND o.created_at < :to
+          GROUP BY oi.product_id`,
+        {
+          replacements: {
+            shopId,
+            storeId: store.id,
+            ids,
+            from: `${from} 00:00:00`,
+            to: moment(to).add(1, "day").format("YYYY-MM-DD 00:00:00"),
+          },
+        },
+      )
+    : [[]];
+  const orderedById = new Map(orderedRows.map((r) => [r.product_id, Math.max(0, Number(r.qty) || 0)]));
   const firstImage = (images) => {
     const list = typeof images === "string" ? JSON.parse(images || "[]") : images;
     return Array.isArray(list) && list.length ? list[0] : null;
@@ -116,7 +136,14 @@ module.exports.storeVisitDetail = async (shopId, storeId, range) => {
     .filter((p) => infoById.has(p.product_id))
     .map((p) => {
       const pr = infoById.get(p.product_id);
-      return { id: pr.id, name: pr.name, image: firstImage(pr.images), visitors: Number(p.visitors), views: Number(p.views) };
+      return {
+        id: pr.id,
+        name: pr.name,
+        image: firstImage(pr.images),
+        visitors: Number(p.visitors),
+        views: Number(p.views),
+        ordered: orderedById.get(pr.id) ?? 0,
+      };
     });
 
   return {

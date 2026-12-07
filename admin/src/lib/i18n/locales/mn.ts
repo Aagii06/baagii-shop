@@ -88,6 +88,8 @@ export const mn: Dict = {
   "sv.views": "Дэлгүүр {store} · Бараа {product} үзэлт",
   "sv.more": "Бусад {n} дэлгүүр",
   "sv.less": "Хураах",
+  "nav.visits": "Хандалт",
+  "sv.orderedN": "{n} ш захиалсан",
   "sv.open": "Дэлгэрэнгүй харах",
   "sv.daily": "Өдөр бүрийн зочин",
   "sv.visitorsN": "{n} зочин",
