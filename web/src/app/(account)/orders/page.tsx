@@ -15,7 +15,7 @@ import { useState } from "react";
 type Tab = "all" | "active" | "delivered" | "cancelled" | "returned";
 
 export default function OrdersPage() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const orders = useOrderStore((s) => s.orders);
   const ordersLoaded = useOrderStore((s) => s.loaded);
   const [tab, setTab] = useState<Tab>("all");
@@ -100,7 +100,7 @@ export default function OrdersPage() {
                   </span>
                   <span className="text-sm text-muted-foreground">
                     {t("orders.items", { count: order.items.length })} ·{" "}
-                    {formatDate(order.createdAt, locale)}
+                    {formatDate(order.createdAt)}
                   </span>
                   <OrderStatusBadge status={order.status} />
                 </div>

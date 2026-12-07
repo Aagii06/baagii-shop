@@ -20,17 +20,11 @@ const localeTags: Record<string, string> = {
   ru: "ru-RU",
 }
 
-// Some browsers/ICU builds lack Mongolian month data and silently fall back
-// to English, so Mongolian is formatted manually instead of via Intl.
-export function formatDate(dateStr: string, locale: string) {
+/** "2026-11-24" in the viewer's local time, the same in every language. */
+export function formatDate(dateStr: string) {
   const date = new Date(dateStr)
-  if (locale === "mn") {
-    return `${date.getDate()} ${mnMonthNames[date.getMonth()]}`
-  }
-  return date.toLocaleDateString(localeTags[locale] ?? "en-US", {
-    month: "long",
-    day: "numeric",
-  })
+  const two = (n: number) => n.toString().padStart(2, "0")
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
 export function formatDateTime(dateStr: string, locale: string) {
