@@ -364,7 +364,7 @@ export default function EditProfilePage() {
           <h2 id={emailDialogTitleId} className="mt-4 text-center text-[17px] font-bold">
             {t("profile.code")}
           </h2>
-          <p className="mt-1.5 break-words text-center text-sm text-muted-foreground">
+          <p className="mt-1.5 wrap-break-word text-center text-sm text-muted-foreground">
             {t("profile.emailCodeHint", { email: email.trim() })}
           </p>
           <div className="mt-5">

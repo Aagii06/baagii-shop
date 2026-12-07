@@ -70,7 +70,7 @@ function SettlementPage() {
           {settlement.note && (
             <div className="flex items-start justify-between gap-3">
               <dt className="shrink-0 text-muted-foreground">{t("ss.noteLabel")}</dt>
-              <dd className="text-right font-semibold break-words">{settlement.note}</dd>
+              <dd className="text-right font-semibold wrap-break-word">{settlement.note}</dd>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-border pt-2">

@@ -89,7 +89,7 @@ export default function ContactList({
                 {main && <Star className="size-4 shrink-0 fill-current" />}
                 <span
                   className={cn(
-                    "min-w-0 flex-1 break-words text-[15px]",
+                    "min-w-0 flex-1 wrap-break-word text-[15px]",
                     main ? "font-bold" : "font-medium text-foreground/80",
                     mono && "font-mono"
                   )}

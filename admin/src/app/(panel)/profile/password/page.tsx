@@ -233,7 +233,7 @@ export default function ChangePasswordPage() {
           <h2 id={dialogTitleId} className="mt-4 text-center text-[17px] font-bold">
             {t("profile.code")}
           </h2>
-          <p className="mt-1.5 break-words text-center text-sm text-muted-foreground">
+          <p className="mt-1.5 wrap-break-word text-center text-sm text-muted-foreground">
             {t("pw.codeHint", { email: sentTo || (user?.email ?? "") })}
           </p>
           <div className="mt-5">

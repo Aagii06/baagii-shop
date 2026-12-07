@@ -147,7 +147,7 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
           {formatPhone(feedback.phone)}
         </a>
       )}
-      <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-muted/60 px-3 py-2.5 text-sm leading-relaxed">
+      <p className="mt-2 whitespace-pre-wrap wrap-break-word rounded-xl bg-muted/60 px-3 py-2.5 text-sm leading-relaxed">
         {feedback.message}
       </p>
 
