@@ -237,6 +237,8 @@ class AnalyticsData {
   final List<(String, int)> channels, devices, cities;
   final List<({String path, String title, int views})> pages;
   final List<({String name, int viewed, int addedToCart, int purchased})> items;
+  /// Увсаас / бусад газраас (GA-ийн IP-ээр тогтоосон байршил); хуучин backend бол null.
+  final ({int uvs, int other})? origin;
   AnalyticsData({
     required this.unit,
     required this.current,
@@ -248,6 +250,7 @@ class AnalyticsData {
     required this.cities,
     required this.pages,
     required this.items,
+    this.origin,
   });
 
   static List<Map<String, dynamic>> _list(dynamic v) => ((v as List?) ?? []).cast<Map<String, dynamic>>();
@@ -269,6 +272,9 @@ class AnalyticsData {
         channels: _named(j['channels']),
         devices: _named(j['devices']),
         cities: _named(j['cities']),
+        origin: j['origin'] is Map
+            ? (uvs: toInt((j['origin'] as Map)['uvs']), other: toInt((j['origin'] as Map)['other']))
+            : null,
         pages: [
           for (final p in _list(j['pages']))
             (path: p['path'].toString(), title: p['title']?.toString() ?? '', views: toInt(p['views'])),

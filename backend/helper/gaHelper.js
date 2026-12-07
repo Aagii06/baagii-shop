@@ -122,6 +122,17 @@ const mergePages = (rows) => {
   return [...byPath.values()].sort((a, b) => b.views - a.views).slice(0, 8);
 };
 
+// Увсаас / бусад газраас — GA-ийн IP-ээр тогтоосон бүс, хот. Монголын гар утасны сүлжээний IP ихэвчлэн
+// "Улаанбаатар" гэж гардаг тул Увсынх нь бодитоос бага гарч болно. Бүс/хот мөр бүрийн хэрэглэгчийг нэмдэг
+// тул нэг хүн 2 газраас орвол 2 тоологдоно.
+const UVS = /uvs|ulaangom|увс|улаангом/i;
+const readOrigin = (report) => {
+  const out = { uvs: 0, other: 0 };
+  for (const [region, city, users] of readRows(report, ([r, c], [u]) => [r, c, u]))
+    out[UVS.test(region) || UVS.test(city) ? "uvs" : "other"] += users;
+  return out;
+};
+
 const cache = new Map();
 
 /** Нэг хугацааны тойм — 2 минут cache (GA-ийн квотыг хэмнэнэ). */
@@ -173,6 +184,12 @@ module.exports.overview = async (shopId, range) => {
           limit: 8,
         },
         top("city", "activeUsers", 6),
+        {
+          dateRanges: current,
+          dimensions: [{ name: "region" }, { name: "city" }],
+          metrics: [{ name: "activeUsers" }],
+          limit: 500,
+        },
       ],
     }),
     call(propertyId, "runRealtimeReport", { metrics: [{ name: "activeUsers" }] }).catch((e) => {
@@ -182,7 +199,7 @@ module.exports.overview = async (shopId, range) => {
   ]);
 
   const [totals, series, channels, pages, devices] = main.reports ?? [];
-  const [items, cities] = extra.reports ?? [];
+  const [items, cities, places] = extra.reports ?? [];
   const named = (report) => readRows(report, ([name], [value]) => ({ name, value }));
 
   const data = {
@@ -194,6 +211,7 @@ module.exports.overview = async (shopId, range) => {
     channels: named(channels),
     devices: named(devices),
     cities: named(cities).filter((c) => c.name && c.name !== "(not set)"),
+    origin: readOrigin(places),
     pages: mergePages(readRows(pages, ([path, title], [views, users]) => ({ path, title, views, users }))),
     items: readRows(items, ([name], [viewed, addedToCart, purchased]) => ({ name, viewed, addedToCart, purchased })).filter(
       (i) => i.name && i.name !== "(not set)",

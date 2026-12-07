@@ -45,7 +45,6 @@ export default function AllProducts() {
 
   return (
     <>
-      {!loading && <RecentlyViewed products={products} />}
       <StoresGrid />
       {/* CategoryShowcase hides itself under 5 products; hide its title too. */}
       {(loading || products.length >= 5) && (
@@ -79,6 +78,9 @@ export default function AllProducts() {
           </div>
         )}
       </section>
+
+      {/* Last thing on the page, right above the footer */}
+      {!loading && <RecentlyViewed products={products} />}
     </>
   );
 }

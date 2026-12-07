@@ -210,6 +210,17 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       const SizedBox(height: 12),
       _TrafficChart(d),
       const SizedBox(height: 12),
+      if (d.origin case final o?) ...[
+        _RankCard(
+          title: tr('Хаанаас (байршил)'),
+          unit: tr('хэрэглэгч'),
+          rows: [
+            (label: tr('Увс аймаг'), sub: null, value: o.uvs, extra: null),
+            (label: tr('Бусад газар'), sub: null, value: o.other, extra: null),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
       _RankCard(
         title: tr('Хаанаас орж ирсэн'),
         unit: tr('зочилсон удаа'),

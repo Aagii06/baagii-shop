@@ -236,6 +236,17 @@ function AnalyticsBody({ data }: { data: Analytics }) {
 
       <TrafficChart data={data} />
 
+      {data.origin && (
+        <RankCard
+          title={t("ga.origin")}
+          unit={t("ga.unit.users")}
+          rows={[
+            { key: "uvs", label: t("ga.origin.uvs"), value: data.origin.uvs },
+            { key: "other", label: t("ga.origin.other"), value: data.origin.other },
+          ]}
+        />
+      )}
+
       <RankCard title={t("ga.channels")} unit={t("ga.unit.sessions")} rows={named("ga.ch", data.channels)} />
       <RankCard
         title={t("ga.pages")}

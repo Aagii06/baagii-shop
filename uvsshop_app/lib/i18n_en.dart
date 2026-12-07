@@ -1,6 +1,9 @@
 // Generated from baagii-shop web/admin locales (en.ts) plus app-only texts. Keys are the Mongolian text (see i18n.dart).
 
 const appEn = <String, String>{
+  "Хаанаас (байршил)": "Where from (location)",
+  "Увс аймаг": "Uvs province",
+  "Бусад газар": "Elsewhere",
   "Нөөц дууссан бараа": "Out of stock",
   "Нөөц дууссан": "Out of stock",
   "Нөөц дууссан бараа алга": "Nothing is out of stock",
