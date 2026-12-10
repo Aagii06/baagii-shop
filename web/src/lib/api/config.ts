@@ -9,13 +9,13 @@ export const SHOP_ID = process.env.NEXT_PUBLIC_SHOP_ID ?? "1";
 
 /**
  * Аймаг/Нийслэлийн ҮСХ-ны код (`locations.code`) — шинэ хаягт урьдчилан
- * сонгогдоно (Увс — 85, Улаанбаатар — 11). Хоосон бол сонгохгүй.
+ * сонгогдоно (Увс — 85, Улаанбаатар — 11). Env-д байхгүй бол Увс.
  */
-export const DEFAULT_CITY_CODE = process.env.NEXT_PUBLIC_DEFAULT_CITY_CODE ?? "";
+export const DEFAULT_CITY_CODE = process.env.NEXT_PUBLIC_DEFAULT_CITY_CODE ?? "85";
 
 /**
  * Сум/Дүүргийн ҮСХ-ны код — DEFAULT_CITY_CODE сонгогдсон үед урьдчилан
- * сонгогдоно (Улаангом — 8501). Хоосон бол сонгохгүй.
+ * сонгогдоно (Улаангом — 8501). Env-д байхгүй бол Улаангом.
  */
 export const DEFAULT_DISTRICT_CODE =
-  process.env.NEXT_PUBLIC_DEFAULT_DISTRICT_CODE ?? "";
+  process.env.NEXT_PUBLIC_DEFAULT_DISTRICT_CODE ?? "8501";
