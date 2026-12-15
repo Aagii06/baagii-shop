@@ -63,8 +63,6 @@ const unauthorized = (res) =>
 module.exports.protect = async (req, res, next) => {
   const payload = readToken(req);
   if (!payload?.user) return unauthorized(res);
-  req.loggedUser = payload.user;
-  refreshSession(res, payload);
   try {
     const { users } = require("../models");
     const { isPhoneBlocked, PHONE_BLOCKED_MESSAGE } = require("../helper/phoneVerify");
@@ -72,9 +70,15 @@ module.exports.protect = async (req, res, next) => {
       where: { id: payload.user.id, shop_id: req.shopId, status: "active" },
       attributes: ["id", "role", "phone_verified_at", "phone_verify_deadline"],
     });
-    if (user && isPhoneBlocked(user)) {
+    // Устгасан / идэвхгүй болгосон хэрэглэгчийн хуучин токен хүчингүй
+    if (!user) return unauthorized(res);
+    if (isPhoneBlocked(user)) {
       return res.status(401).json({ success: false, errorType: "authentication", message: PHONE_BLOCKED_MESSAGE });
     }
+    // Эрхийг токеноос биш баазаас: эрх нь солигдсон хэрэглэгчийн хуучин токенд шууд үйлчилнэ
+    payload.user.role = user.role;
+    req.loggedUser = payload.user;
+    refreshSession(res, payload);
   } catch (error) {
     return next(error);
   }
