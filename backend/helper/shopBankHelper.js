@@ -16,4 +16,20 @@ const shopBanks = async (shopId, transaction) =>
     toBankDetails,
   );
 
-module.exports = { MAX_SHOP_BANKS, shopBanks };
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+
+// bank.accounts (шинэ) эсвэл хуучин ганц данс (bankName…). Хоосон мөрийг алгасна, давхардлыг нэг удаа.
+const accountsOf = (bank) => {
+  const list = Array.isArray(bank?.accounts) ? bank.accounts : [bank ?? {}];
+  const seen = new Set();
+  return list
+    .map((a) => ({
+      bankName: str(a?.bankName),
+      accountNumber: str(a?.accountNumber).replace(/\s+/g, "").toUpperCase(),
+      accountName: str(a?.accountName),
+      iban: str(a?.iban).replace(/\s+/g, "").toUpperCase() || null,
+    }))
+    .filter((a) => (a.bankName || a.accountNumber || a.accountName) && !seen.has(a.accountNumber) && seen.add(a.accountNumber));
+};
+
+module.exports = { MAX_SHOP_BANKS, shopBanks, accountsOf };

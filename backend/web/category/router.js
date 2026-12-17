@@ -1,7 +1,6 @@
 const router = require("express").Router();
-const { buildTree } = require("../../helper/categoryHelper");
-const { ok, handle } = require("../../helper/helper");
+const controller = require("./controller");
 
-router.get("/getCategoryTree", handle("categoryTree", async (req, res) => ok(res, await buildTree(req.shopId))));
+router.get("/getCategoryTree", controller.tree);
 
 module.exports = router;
