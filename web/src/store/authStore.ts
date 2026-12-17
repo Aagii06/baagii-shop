@@ -1,5 +1,11 @@
 import { create } from "zustand";
-import { confirmEmail, getUserData, phoneOtp, signOut, updateProfileName } from "@/lib/api/auth";
+import {
+  confirmEmail,
+  getUserData,
+  phoneOtp,
+  signOut,
+  updateProfileName,
+} from "@/lib/api/auth";
 import type { AuthUser } from "@/lib/api/auth";
 
 // Left by the old mock sign-in, which kept the phone in the browser only.
@@ -79,7 +85,11 @@ export const useAuthStore = create<AuthStore>((set) => ({
     if (!customer) return false;
     // The backend moved the guest cart to the shopper; a new phone
     // registration starts with the default first name.
-    set({ phone: customer.phone, name: customer.name ?? DEFAULT_PROFILE_NAME, email: customer.email ?? null });
+    set({
+      phone: customer.phone,
+      name: customer.name ?? DEFAULT_PROFILE_NAME,
+      email: customer.email ?? null,
+    });
     return true;
   },
 

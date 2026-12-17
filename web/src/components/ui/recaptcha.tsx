@@ -16,7 +16,7 @@ interface Grecaptcha {
       callback: (token: string) => void;
       "expired-callback": () => void;
       "error-callback": () => void;
-    }
+    },
   ) => number;
   reset: (id?: number) => void;
 }

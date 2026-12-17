@@ -46,7 +46,8 @@ function toCategories(list: CategoryNode[]): Category[] {
 }
 
 export async function getCategoryTree() {
-  const res = await apiFetch<ApiItemResponse<CategoryNode[] | null>>("/category/tree");
+  const res =
+    await apiFetch<ApiItemResponse<CategoryNode[] | null>>("/category/tree");
   return toCategories(res.data ?? []);
 }
 
@@ -54,7 +55,7 @@ export async function getCategoryTree() {
 // tagging each node with its depth for indented rendering.
 export function flattenCategories(
   list: Category[],
-  depth = 0
+  depth = 0,
 ): (Category & { depth: number })[] {
   return list.flatMap((category) => [
     { ...category, depth },
@@ -75,9 +76,14 @@ export function countCategories(list: Category[]): number {
 }
 
 /** Ids of the attributes a category's products vary by — none unless it has no subcategories. */
-export function categoryAttrs(categories: Category[], id: number | null): number[] {
+export function categoryAttrs(
+  categories: Category[],
+  id: number | null,
+): number[] {
   const category = id != null ? categories.find((c) => c.id === id) : undefined;
-  return category && category.children.length === 0 ? category.attrs.map((attr) => attr.id) : [];
+  return category && category.children.length === 0
+    ? category.attrs.map((attr) => attr.id)
+    : [];
 }
 
 /** `Category` in the eshop-admin OpenAPI doc — what its writes send back. */
@@ -111,18 +117,21 @@ export async function createCategory(input: CategoryInput) {
 
 /** Saves the form's fields; the rest of `category` goes back as it was. */
 export async function updateCategory(category: Category, input: CategoryInput) {
-  await apiFetch<ApiItemResponse<CategoryRecord | null>>(`/category/${category.id}`, {
-    method: "PUT",
-    body: {
-      name: input.name,
-      parentId: input.parentId,
-      code: category.code,
-      image: category.image,
-      childs: category.childs,
-      style: category.style,
-      attrIds: input.attrs,
+  await apiFetch<ApiItemResponse<CategoryRecord | null>>(
+    `/category/${category.id}`,
+    {
+      method: "PUT",
+      body: {
+        name: input.name,
+        parentId: input.parentId,
+        code: category.code,
+        image: category.image,
+        childs: category.childs,
+        style: category.style,
+        attrIds: input.attrs,
+      },
     },
-  });
+  );
 }
 
 /** Levels in the category's own subtree, itself included (a leaf is 1). */
@@ -139,7 +148,10 @@ function inSubtree(root: Category, id: number): boolean {
  * the top level when `target` is `null` — without nesting into itself or
  * past `MAX_CATEGORY_DEPTH`.
  */
-export function canMoveUnder(moving: Category, target: (Category & { depth: number }) | null): boolean {
+export function canMoveUnder(
+  moving: Category,
+  target: (Category & { depth: number }) | null,
+): boolean {
   if (!target) return true;
   if (inSubtree(moving, target.id)) return false;
   return target.depth + subtreeHeight(moving) <= MAX_CATEGORY_DEPTH - 1;
@@ -150,15 +162,27 @@ export function canMoveUnder(moving: Category, target: (Category & { depth: numb
  * has a subcategory has no options of its own, so a former leaf it lands in
  * loses its attributes.
  */
-export async function moveCategory(category: Category, parentId: number | null, newParent?: Category) {
-  await updateCategory(category, { name: category.name, parentId, attrs: category.attrs.map((attr) => attr.id) });
+export async function moveCategory(
+  category: Category,
+  parentId: number | null,
+  newParent?: Category,
+) {
+  await updateCategory(category, {
+    name: category.name,
+    parentId,
+    attrs: category.attrs.map((attr) => attr.id),
+  });
   await releaseParentAttrs(newParent);
 }
 
 /** Once a leaf gets a subcategory its own attributes go; call after something moved under it. */
 export async function releaseParentAttrs(parent?: Category) {
   if (parent && parent.children.length === 0 && parent.attrs.length > 0) {
-    await updateCategory(parent, { name: parent.name, parentId: parent.parentId, attrs: [] });
+    await updateCategory(parent, {
+      name: parent.name,
+      parentId: parent.parentId,
+      attrs: [],
+    });
   }
 }
 
@@ -167,10 +191,19 @@ export async function releaseParentAttrs(parent?: Category) {
  * its new siblings; the backend renumbers both levels. A leaf that gets its
  * first subcategory loses its attributes there; one with products refuses.
  */
-export async function moveCategoryTo(id: number, parentId: number | null, index: number) {
-  await apiFetch(`/category/${id}/move`, { method: "PUT", body: { parentId, index } });
+export async function moveCategoryTo(
+  id: number,
+  parentId: number | null,
+  index: number,
+) {
+  await apiFetch(`/category/${id}/move`, {
+    method: "PUT",
+    body: { parentId, index },
+  });
 }
 
 export async function deleteCategory(id: number) {
-  await apiFetch<ApiItemResponse<CategoryRecord | null>>(`/category/${id}`, { method: "DELETE" });
+  await apiFetch<ApiItemResponse<CategoryRecord | null>>(`/category/${id}`, {
+    method: "DELETE",
+  });
 }

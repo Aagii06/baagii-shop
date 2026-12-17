@@ -5,7 +5,12 @@ function FieldRow({ className, tall }: { className?: string; tall?: boolean }) {
   return (
     <div className={cn("min-w-0 space-y-1.5", className)}>
       <span className="block h-3.5 w-24 rounded-md bg-muted" />
-      <span className={cn("block w-full bg-muted", tall ? "h-40 rounded-2xl" : "h-12 rounded-full")} />
+      <span
+        className={cn(
+          "block w-full bg-muted",
+          tall ? "h-40 rounded-2xl" : "h-12 rounded-full",
+        )}
+      />
     </div>
   );
 }

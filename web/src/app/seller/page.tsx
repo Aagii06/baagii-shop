@@ -27,18 +27,36 @@ const invalidField = "border-destructive focus-visible:ring-destructive";
 const inlineButton =
   "absolute right-1.5 top-1/2 h-8 -translate-y-1/2 rounded-md bg-primary/10 px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50";
 
-function Label({ htmlFor, children, optional }: { htmlFor?: string; children: React.ReactNode; optional?: boolean }) {
+function Label({
+  htmlFor,
+  children,
+  optional,
+}: {
+  htmlFor?: string;
+  children: React.ReactNode;
+  optional?: boolean;
+}) {
   const { t } = useLanguage();
   return (
     <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">
       {children}
-      {optional && <span className="ml-1 font-normal text-muted-foreground">({t("seller.optional")})</span>}
+      {optional && (
+        <span className="ml-1 font-normal text-muted-foreground">
+          ({t("seller.optional")})
+        </span>
+      )}
     </label>
   );
 }
 
 /** Red helper line under a field. */
-function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+function FieldError({
+  id,
+  children,
+}: {
+  id: string;
+  children: React.ReactNode;
+}) {
   return (
     <p id={id} className="text-xs text-destructive">
       {children}
@@ -86,12 +104,16 @@ export default function SellerRequestPage() {
 
   // A signed-in shopper's number is filled in for them; it still needs the code.
   useEffect(() => {
-    if (signedInPhone) setPhone((current) => current || phoneDigits(signedInPhone));
+    if (signedInPhone)
+      setPhone((current) => current || phoneDigits(signedInPhone));
   }, [signedInPhone]);
 
   useEffect(() => {
     if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const timer = setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [cooldown]);
 
@@ -99,9 +121,13 @@ export default function SellerRequestPage() {
   const codeSent = !verified && codeSentTo === phone;
   const phoneValid = phone.length === PHONE_LENGTH;
 
-  const storeNameError = submitted && !storeName.trim() ? t("seller.storeNameRequired") : null;
+  const storeNameError =
+    submitted && !storeName.trim() ? t("seller.storeNameRequired") : null;
   const nameError = submitted && !name.trim() ? t("seller.nameRequired") : null;
-  const emailError = submitted && email.trim() && !EMAIL_RE.test(email.trim()) ? t("seller.emailInvalid") : null;
+  const emailError =
+    submitted && email.trim() && !EMAIL_RE.test(email.trim())
+      ? t("seller.emailInvalid")
+      : null;
 
   const errorOf = (err: unknown, fallback: string) =>
     err instanceof Error && err.message ? err.message : fallback;
@@ -164,7 +190,12 @@ export default function SellerRequestPage() {
     e.preventDefault();
     if (!phoneToken) return;
     setSubmitted(true);
-    if (!storeName.trim() || !name.trim() || (email.trim() && !EMAIL_RE.test(email.trim()))) return;
+    if (
+      !storeName.trim() ||
+      !name.trim() ||
+      (email.trim() && !EMAIL_RE.test(email.trim()))
+    )
+      return;
     setError(null);
     setBusy(true);
     try {
@@ -204,16 +235,24 @@ export default function SellerRequestPage() {
         {done ? (
           <div className="text-center">
             <CheckCircle className="mx-auto h-12 w-12 text-primary" />
-            <h1 className="mt-4 text-xl font-bold text-foreground">{t("seller.doneTitle")}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t("seller.doneDesc")}</p>
+            <h1 className="mt-4 text-xl font-bold text-foreground">
+              {t("seller.doneTitle")}
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {t("seller.doneDesc")}
+            </p>
           </div>
         ) : (
           <>
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
               <Store className="h-5 w-5" />
             </div>
-            <h1 className="mt-4 text-xl font-bold text-foreground">{t("seller.title")}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t("seller.desc")}</p>
+            <h1 className="mt-4 text-xl font-bold text-foreground">
+              {t("seller.title")}
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {t("seller.desc")}
+            </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
               {/* Step 1 — the phone, confirmed by SMS code. */}
@@ -235,12 +274,15 @@ export default function SellerRequestPage() {
                       }
                     }}
                     aria-invalid={Boolean(phoneError)}
-                    aria-describedby={phoneError ? `${phoneId}-error` : undefined}
+                    aria-describedby={
+                      phoneError ? `${phoneId}-error` : undefined
+                    }
                     className={cn(
                       field,
                       "pr-36",
-                      verified && "border-emerald-500/50 bg-emerald-50/60 focus-visible:ring-emerald-500/40",
-                      phoneError && invalidField
+                      verified &&
+                        "border-emerald-500/50 bg-emerald-50/60 focus-visible:ring-emerald-500/40",
+                      phoneError && invalidField,
                     )}
                   />
                   {verified ? (
@@ -272,7 +314,11 @@ export default function SellerRequestPage() {
                 {phoneError ? (
                   <FieldError id={`${phoneId}-error`}>{phoneError}</FieldError>
                 ) : (
-                  !verified && <p className="text-xs text-muted-foreground">{t("seller.phoneHint")}</p>
+                  !verified && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("seller.phoneHint")}
+                    </p>
+                  )
                 )}
               </div>
 
@@ -297,7 +343,11 @@ export default function SellerRequestPage() {
                       }}
                       aria-invalid={Boolean(codeError)}
                       aria-describedby={`${codeId}-msg`}
-                      className={cn(field, "pr-28 text-lg tracking-[0.5em]", codeError && invalidField)}
+                      className={cn(
+                        field,
+                        "pr-28 text-lg tracking-[0.5em]",
+                        codeError && invalidField,
+                      )}
                     />
                     <button
                       type="button"
@@ -311,15 +361,23 @@ export default function SellerRequestPage() {
                   {codeError ? (
                     <FieldError id={`${codeId}-msg`}>{codeError}</FieldError>
                   ) : (
-                    <p id={`${codeId}-msg`} className="text-xs text-muted-foreground">
-                      {t("seller.codeSent", { phone: `${phone.slice(0, 4)} ${phone.slice(4)}` })}
+                    <p
+                      id={`${codeId}-msg`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      {t("seller.codeSent", {
+                        phone: `${phone.slice(0, 4)} ${phone.slice(4)}`,
+                      })}
                     </p>
                   )}
                 </div>
               )}
 
               {/* Step 2 — the store's details, open once the phone is confirmed. */}
-              <fieldset disabled={!verified} className="space-y-4 transition-opacity disabled:opacity-50">
+              <fieldset
+                disabled={!verified}
+                className="space-y-4 transition-opacity disabled:opacity-50"
+              >
                 {!verified && (
                   <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                     {t("seller.verifyFirst")}
@@ -334,10 +392,16 @@ export default function SellerRequestPage() {
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                     aria-invalid={Boolean(storeNameError)}
-                    aria-describedby={storeNameError ? `${storeNameId}-error` : undefined}
+                    aria-describedby={
+                      storeNameError ? `${storeNameId}-error` : undefined
+                    }
                     className={cn(field, storeNameError && invalidField)}
                   />
-                  {storeNameError && <FieldError id={`${storeNameId}-error`}>{storeNameError}</FieldError>}
+                  {storeNameError && (
+                    <FieldError id={`${storeNameId}-error`}>
+                      {storeNameError}
+                    </FieldError>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={nameId}>{t("seller.name")}</Label>
@@ -351,7 +415,9 @@ export default function SellerRequestPage() {
                     aria-describedby={nameError ? `${nameId}-error` : undefined}
                     className={cn(field, nameError && invalidField)}
                   />
-                  {nameError && <FieldError id={`${nameId}-error`}>{nameError}</FieldError>}
+                  {nameError && (
+                    <FieldError id={`${nameId}-error`}>{nameError}</FieldError>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={emailId} optional>
@@ -365,10 +431,16 @@ export default function SellerRequestPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     aria-invalid={Boolean(emailError)}
-                    aria-describedby={emailError ? `${emailId}-error` : undefined}
+                    aria-describedby={
+                      emailError ? `${emailId}-error` : undefined
+                    }
                     className={cn(field, emailError && invalidField)}
                   />
-                  {emailError && <FieldError id={`${emailId}-error`}>{emailError}</FieldError>}
+                  {emailError && (
+                    <FieldError id={`${emailId}-error`}>
+                      {emailError}
+                    </FieldError>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={addressId} optional>
@@ -383,7 +455,12 @@ export default function SellerRequestPage() {
                   />
                 </div>
                 {error && <p className="text-xs text-destructive">{error}</p>}
-                <Button type="submit" size="lg" loading={busy} className="h-12 w-full brand-gradient text-base text-white">
+                <Button
+                  type="submit"
+                  size="lg"
+                  loading={busy}
+                  className="h-12 w-full brand-gradient text-base text-white"
+                >
                   {busy ? t("checkout.auth.sending") : t("seller.submit")}
                 </Button>
               </fieldset>

@@ -41,7 +41,7 @@ export function useApi<T>(fetcher: () => Promise<T>, key = "") {
           error: error instanceof Error ? error : new Error(String(error)),
           loading: false,
         }));
-      }
+      },
     );
     return () => {
       cancelled = true;

@@ -75,35 +75,45 @@ export default function StoreTiles({
           const active = store.name === selected;
           const logo = fileUrl(store.logo, "thumbnail");
           return (
-              <button
-                key={store.name}
-                type="button"
-                aria-pressed={active}
-                aria-label={t("search.storeCount", { name: store.name, count: store.count })}
-                onClick={() => onSelect(active ? undefined : store.name)}
+            <button
+              key={store.name}
+              type="button"
+              aria-pressed={active}
+              aria-label={t("search.storeCount", {
+                name: store.name,
+                count: store.count,
+              })}
+              onClick={() => onSelect(active ? undefined : store.name)}
+              className={cn(
+                "group relative flex w-24 shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-2xl border-2 bg-card p-2.5 transition-colors sm:w-28",
+                active
+                  ? "border-primary"
+                  : store.tier !== "normal" && TIER_BORDER[store.tier]
+                    ? TIER_BORDER[store.tier]
+                    : "border-border hover:border-primary/40",
+              )}
+            >
+              <TierRibbon tier={store.tier} />
+              <span className="grid size-14 place-items-center overflow-hidden rounded-xl bg-muted sm:size-16">
+                {/* No logo, or it fails to load: the store's initials. */}
+                <StoreAvatar
+                  name={store.name}
+                  src={logo}
+                  className="size-full object-contain transition-transform group-hover:scale-105"
+                />
+              </span>
+              <span
                 className={cn(
-                  "group relative flex w-24 shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-2xl border-2 bg-card p-2.5 transition-colors sm:w-28",
-                  active
-                    ? "border-primary"
-                    : store.tier !== "normal" && TIER_BORDER[store.tier]
-                      ? TIER_BORDER[store.tier]
-                      : "border-border hover:border-primary/40"
+                  "w-full truncate text-center text-xs font-semibold",
+                  active ? "text-primary" : "text-foreground",
                 )}
               >
-                <TierRibbon tier={store.tier} />
-                <span className="grid size-14 place-items-center overflow-hidden rounded-xl bg-muted sm:size-16">
-                  {/* No logo, or it fails to load: the store's initials. */}
-                  <StoreAvatar
-                    name={store.name}
-                    src={logo}
-                    className="size-full object-contain transition-transform group-hover:scale-105"
-                  />
-                </span>
-                <span className={cn("w-full truncate text-center text-xs font-semibold", active ? "text-primary" : "text-foreground")}>
-                  {store.name}
-                </span>
-                <span className="-mt-1 text-[11px] text-muted-foreground">{store.count}</span>
-              </button>
+                {store.name}
+              </span>
+              <span className="-mt-1 text-[11px] text-muted-foreground">
+                {store.count}
+              </span>
+            </button>
           );
         })}
       </div>

@@ -18,7 +18,7 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("phoneOtps", ["phone","purpose"]);
+    await queryInterface.addIndex("phoneOtps", ["phone", "purpose"]);
   },
 
   async down(queryInterface) {

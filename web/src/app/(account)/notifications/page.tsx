@@ -57,7 +57,7 @@ export default function NotificationsPage() {
         setCount(page.count);
         setUnread(page.unread);
       },
-      () => setError(true)
+      () => setError(true),
     );
   }, [setUnread]);
 
@@ -68,7 +68,10 @@ export default function NotificationsPage() {
     setLoadingMore(true);
     try {
       const page = await getNotifications(rows.length, PAGE_SIZE);
-      setRows((prev) => [...(prev ?? []), ...page.rows.filter((r) => !prev?.some((p) => p.id === r.id))]);
+      setRows((prev) => [
+        ...(prev ?? []),
+        ...page.rows.filter((r) => !prev?.some((p) => p.id === r.id)),
+      ]);
       setCount(page.count);
     } catch {
       // The button stays; tapping it again retries.
@@ -79,7 +82,11 @@ export default function NotificationsPage() {
 
   function open(item: CustomerNotification) {
     if (!item.read) {
-      setRows((prev) => prev?.map((r) => (r.id === item.id ? { ...r, read: true } : r)) ?? prev);
+      setRows(
+        (prev) =>
+          prev?.map((r) => (r.id === item.id ? { ...r, read: true } : r)) ??
+          prev,
+      );
       setUnread(unread - 1);
       void markNotificationRead(item.id).catch(() => {});
     }
@@ -97,9 +104,16 @@ export default function NotificationsPage() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-foreground">{t("notifications.title")}</h1>
+        <h1 className="text-2xl font-bold text-foreground">
+          {t("notifications.title")}
+        </h1>
         {unread > 0 && (
-          <Button variant="outline" size="sm" className="rounded-full" onClick={readAll}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={readAll}
+          >
             {t("notifications.readAll")}
           </Button>
         )}
@@ -107,7 +121,9 @@ export default function NotificationsPage() {
 
       {error && !rows ? (
         <div className="py-10 text-center">
-          <p className="mb-4 text-muted-foreground">{t("notifications.error")}</p>
+          <p className="mb-4 text-muted-foreground">
+            {t("notifications.error")}
+          </p>
           <Button variant="outline" onClick={load}>
             {t("notifications.retry")}
           </Button>
@@ -115,15 +131,21 @@ export default function NotificationsPage() {
       ) : rows && rows.length === 0 ? (
         <div className="py-10 text-center">
           <Bell className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-          <h2 className="mb-2 text-xl font-bold text-foreground">{t("notifications.empty")}</h2>
-          <p className="text-muted-foreground">{t("notifications.emptyHint")}</p>
+          <h2 className="mb-2 text-xl font-bold text-foreground">
+            {t("notifications.empty")}
+          </h2>
+          <p className="text-muted-foreground">
+            {t("notifications.emptyHint")}
+          </p>
         </div>
       ) : (
         <>
           <ul className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
             {rows?.map((item) => {
               const Icon = ICON[item.type] ?? Bell;
-              const bad = item.type === "order_cancelled" || item.type === "partner_rejected";
+              const bad =
+                item.type === "order_cancelled" ||
+                item.type === "partner_rejected";
               return (
                 <li key={item.id}>
                   <button
@@ -131,34 +153,55 @@ export default function NotificationsPage() {
                     onClick={() => open(item)}
                     className={cn(
                       "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60",
-                      !item.read && "bg-accent/40"
+                      !item.read && "bg-accent/40",
                     )}
                   >
                     <span
                       className={cn(
                         "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                        bad ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground"
+                        bad
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-accent text-accent-foreground",
                       )}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block text-[15px] leading-snug", item.read ? "font-medium" : "font-bold")}>
+                      <span
+                        className={cn(
+                          "block text-[15px] leading-snug",
+                          item.read ? "font-medium" : "font-bold",
+                        )}
+                      >
                         {item.title}
                       </span>
-                      {item.body && <span className="mt-0.5 block text-sm text-muted-foreground">{item.body}</span>}
+                      {item.body && (
+                        <span className="mt-0.5 block text-sm text-muted-foreground">
+                          {item.body}
+                        </span>
+                      )}
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {formatDateTime(item.createdAt)}
                       </span>
                     </span>
-                    {!item.read && <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />}
+                    {!item.read && (
+                      <span
+                        aria-hidden
+                        className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary"
+                      />
+                    )}
                   </button>
                 </li>
               );
             })}
           </ul>
           {rows && rows.length < count && (
-            <Button variant="outline" className="mt-4 w-full rounded-full" onClick={more} disabled={loadingMore}>
+            <Button
+              variant="outline"
+              className="mt-4 w-full rounded-full"
+              onClick={more}
+              disabled={loadingMore}
+            >
               {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("notifications.more")}
             </Button>

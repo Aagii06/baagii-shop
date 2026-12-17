@@ -3,7 +3,12 @@ const { roles } = require("../config/constants");
 const { toIso } = require("./helper");
 
 // Тооцоо шилжүүлэх данснууд (storeBankAccounts), үндсэн нь эхэндээ
-const toBank = (b) => ({ id: b.id, name: b.bank_name ?? null, account: b.account, holder: b.holder ?? null });
+const toBank = (b) => ({
+  id: b.id,
+  name: b.bank_name ?? null,
+  account: b.account,
+  holder: b.holder ?? null,
+});
 module.exports.toBank = toBank;
 
 // Дэлгүүр бүрийн данснууд: Map<store_id, bank[]>
@@ -12,11 +17,15 @@ module.exports.banksByStore = async (shopId, storeIds, transaction) => {
   if (!storeIds.length) return map;
   const rows = await storeBankAccounts.findAll({
     where: { shop_id: shopId, store_id: storeIds },
-    order: [["sort", "asc"], ["id", "asc"]],
+    order: [
+      ["sort", "asc"],
+      ["id", "asc"],
+    ],
     raw: true,
     transaction,
   });
-  for (const r of rows) map.set(r.store_id, [...(map.get(r.store_id) ?? []), toBank(r)]);
+  for (const r of rows)
+    map.set(r.store_id, [...(map.get(r.store_id) ?? []), toBank(r)]);
   return map;
 };
 
@@ -38,7 +47,12 @@ module.exports.toStore = (row, productsCnt = undefined, banks = []) => ({
 });
 
 module.exports.findStore = (shopId, id, transaction) =>
-  id ? stores.findOne({ where: { id, shop_id: shopId, status: "active" }, transaction }) : null;
+  id
+    ? stores.findOne({
+        where: { id, shop_id: shopId, status: "active" },
+        transaction,
+      })
+    : null;
 
 // SHOPPER зөвхөн өөрийн дэлгүүрийнхтэй ажиллана: ADMIN бол undefined (хязгааргүй),
 // SHOPPER бол түүний store_id (дэлгүүргүй бол null — юу ч харахгүй).

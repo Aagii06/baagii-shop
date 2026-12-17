@@ -2,10 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import {
-  calculatePricing,
-  VALID_COUPONS,
-} from "@/lib/pricing";
+import { calculatePricing, VALID_COUPONS } from "@/lib/pricing";
 import { formatMNT } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
@@ -25,10 +22,12 @@ export default function OrderSummary() {
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState(false);
 
-  const { subtotal, shipping, coupon: couponAmount, total } = calculatePricing(
-    cart,
-    { couponAmount: couponValue }
-  );
+  const {
+    subtotal,
+    shipping,
+    coupon: couponAmount,
+    total,
+  } = calculatePricing(cart, { couponAmount: couponValue });
 
   const handleApplyCoupon = () => {
     const code = couponInput.trim().toUpperCase();

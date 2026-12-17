@@ -37,12 +37,12 @@ export default function PayOrderPage() {
       replaceOrder(paid);
       router.push(`/orders/${paid.id}`);
     },
-    [replaceOrder, router]
+    [replaceOrder, router],
   );
 
   const ordersLoaded = useOrderStore((s) => s.loaded);
   const order = useOrderStore((s) =>
-    s.orders.find((order) => order.id === orderId)
+    s.orders.find((order) => order.id === orderId),
   );
 
   const handlePay = async (method: PaymentMethod) => {
@@ -55,7 +55,11 @@ export default function PayOrderPage() {
       replaceOrder(await payOrder(order.id, method));
       router.push(`/orders/${order.id}`);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("cart.error.generic"));
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("cart.error.generic"),
+      );
       setIsSubmitting(false);
     }
   };
@@ -149,7 +153,10 @@ export default function PayOrderPage() {
 
             <div className="space-y-3">
               {order.items.map((item) => (
-                <div key={item.id} className="flex justify-between gap-3 text-sm">
+                <div
+                  key={item.id}
+                  className="flex justify-between gap-3 text-sm"
+                >
                   <span className="text-muted-foreground line-clamp-1">
                     {item.name}
                     <span className="text-xs"> × {item.quantity}</span>
@@ -166,9 +173,7 @@ export default function PayOrderPage() {
                 <span className="text-muted-foreground">
                   {t("cart.summary.subtotal")}
                 </span>
-                <span className="font-medium">
-                  {formatMNT(order.subtotal)}
-                </span>
+                <span className="font-medium">{formatMNT(order.subtotal)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">

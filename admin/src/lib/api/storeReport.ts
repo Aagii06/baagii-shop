@@ -41,7 +41,13 @@ export interface UnsettledOrder {
   orderNumber: string;
   deliveredAt: string | null;
   amount: number;
-  items: { id: number; name: string; image: string | null; qty: number; price: number }[];
+  items: {
+    id: number;
+    name: string;
+    image: string | null;
+    qty: number;
+    price: number;
+  }[];
 }
 
 export interface StoreSettlement {
@@ -59,12 +65,23 @@ export interface SettlementOrder {
   id: number;
   orderNumber: string;
   amount: number;
-  items: { id: number; name: string; image: string | null; qty: number; price: number }[];
+  items: {
+    id: number;
+    name: string;
+    image: string | null;
+    qty: number;
+    price: number;
+  }[];
 }
 
 export interface StoreAccount extends StoreSales {
   /** Where to pay the store (the first is the main one); the admin copies it into a bank app. */
-  banks?: { id?: number; name: string | null; account: string; holder: string | null }[];
+  banks?: {
+    id?: number;
+    name: string | null;
+    account: string;
+    holder: string | null;
+  }[];
   /** All-time: delivered sales and not-yet-delivered. */
   allTime: { delivered: number; pending: number };
   /** What the next payout covers (`balance` in total). */
@@ -88,14 +105,21 @@ const query = ({ from, to }: Period) => {
 };
 
 export async function getStoreSales(period: Period) {
-  const res = await apiFetch<ApiItemResponse<{ rows: StoreSales[]; total: { delivered: number; pending: number; balance: number } }>>(
-    `/storeReport${query(period)}`
+  const res = await apiFetch<
+    ApiItemResponse<{
+      rows: StoreSales[];
+      total: { delivered: number; pending: number; balance: number };
+    }>
+  >(`/storeReport${query(period)}`);
+  return (
+    res.data ?? { rows: [], total: { delivered: 0, pending: 0, balance: 0 } }
   );
-  return res.data ?? { rows: [], total: { delivered: 0, pending: 0, balance: 0 } };
 }
 
 export async function getStoreAccount(storeId: number) {
-  const res = await apiFetch<ApiItemResponse<StoreAccount | null>>(`/storeReport/${storeId}`);
+  const res = await apiFetch<ApiItemResponse<StoreAccount | null>>(
+    `/storeReport/${storeId}`,
+  );
   return res.data ?? null;
 }
 
@@ -103,8 +127,15 @@ export async function getStoreAccount(storeId: number) {
  * Marks every unpaid line as paid. `expected` is the amount the admin saw;
  * the backend refuses if it changed meanwhile (a delivery or a return).
  */
-export async function settleStore(storeId: number, expected: number, note: string): Promise<void> {
-  await apiFetch(`/storeReport/${storeId}/settle`, { method: "POST", body: { expected, note } });
+export async function settleStore(
+  storeId: number,
+  expected: number,
+  note: string,
+): Promise<void> {
+  await apiFetch(`/storeReport/${storeId}/settle`, {
+    method: "POST",
+    body: { expected, note },
+  });
 }
 
 export type PeriodKey = "month" | "lastMonth" | "days30" | "all";
@@ -115,10 +146,23 @@ const day = (d: Date) =>
 /** The chips' date ranges, in the viewer's local time. */
 export function periodOf(key: PeriodKey): Period {
   const now = new Date();
-  if (key === "month") return { from: day(new Date(now.getFullYear(), now.getMonth(), 1)), to: day(now) };
+  if (key === "month")
+    return {
+      from: day(new Date(now.getFullYear(), now.getMonth(), 1)),
+      to: day(now),
+    };
   if (key === "lastMonth")
-    return { from: day(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: day(new Date(now.getFullYear(), now.getMonth(), 0)) };
-  if (key === "days30") return { from: day(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29)), to: day(now) };
+    return {
+      from: day(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+      to: day(new Date(now.getFullYear(), now.getMonth(), 0)),
+    };
+  if (key === "days30")
+    return {
+      from: day(
+        new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29),
+      ),
+      to: day(now),
+    };
   return {};
 }
 
@@ -133,5 +177,7 @@ export const periodLabelKey: Record<PeriodKey, string> = {
 
 /** `?period=` — so the detail page and back button keep the chosen range. */
 export function readPeriod(value: string | null): PeriodKey {
-  return PERIOD_KEYS.includes(value as PeriodKey) ? (value as PeriodKey) : "month";
+  return PERIOD_KEYS.includes(value as PeriodKey)
+    ? (value as PeriodKey)
+    : "month";
 }

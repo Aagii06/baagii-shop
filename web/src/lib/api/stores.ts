@@ -32,7 +32,9 @@ interface ApiStoresResponse {
  * from (path + query, e.g. "/search?q=цүнх"); its back link returns there.
  */
 export function storeHref(id: number, back?: string) {
-  return back ? `/store?id=${id}&back=${encodeURIComponent(back)}` : `/store?id=${id}`;
+  return back
+    ? `/store?id=${id}&back=${encodeURIComponent(back)}`
+    : `/store?id=${id}`;
 }
 
 /** One store with its contacts — for its own page. */
@@ -48,7 +50,10 @@ export interface StoreDetail extends Store {
  */
 export async function getStore(id: number): Promise<StoreDetail | null> {
   try {
-    const res = await apiFetch<{ success: boolean; data: StoreDetail | null }>(`/store/${id}`, { method: "GET" });
+    const res = await apiFetch<{ success: boolean; data: StoreDetail | null }>(
+      `/store/${id}`,
+      { method: "GET" },
+    );
     if (res.data) return res.data;
   } catch {
     // older backend or unknown id — see below
@@ -68,14 +73,21 @@ export async function getStores(): Promise<Store[]> {
  * the order of `products`. Matches by store id, falling back to name.
  */
 export function goldFirst<
-  P extends { id: number; storeId?: number; brand?: string; updatedAt?: string },
+  P extends {
+    id: number;
+    storeId?: number;
+    brand?: string;
+    updatedAt?: string;
+  },
 >(products: P[], stores: Store[]): P[] {
   const gold = stores.filter((s) => s.tier === "gold");
   if (gold.length === 0) return products;
   const ids = new Set(gold.map((s) => s.id));
   const names = new Set(gold.map((s) => s.name));
   const isGold = (p: P) =>
-    p.storeId !== undefined ? ids.has(p.storeId) : !!p.brand && names.has(p.brand);
+    p.storeId !== undefined
+      ? ids.has(p.storeId)
+      : !!p.brand && names.has(p.brand);
   const top = products.filter(isGold).sort(byNewest);
   return [...top, ...products.filter((p) => !isGold(p))];
 }
@@ -104,7 +116,13 @@ export function saleThenTier<
   const byId = new Map(stores.map((s) => [s.id, s.tier]));
   const byName = new Map(stores.map((s) => [s.name, s.tier]));
   const rank = (p: P) =>
-    tierRank(p.storeId !== undefined ? byId.get(p.storeId) : p.brand ? byName.get(p.brand) : undefined);
+    tierRank(
+      p.storeId !== undefined
+        ? byId.get(p.storeId)
+        : p.brand
+          ? byName.get(p.brand)
+          : undefined,
+    );
   return [...products].sort((a, b) => {
     const da = discountPct(a);
     const db = discountPct(b);

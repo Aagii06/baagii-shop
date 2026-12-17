@@ -23,7 +23,11 @@ export default function ProductImages() {
   const groups = [
     { key: "", label: t("img.general"), color: null as string | null },
     ...(colorAttr
-      ? colorAttr.values.map((v) => ({ key: imageKey(colorAttr.key, v.value), label: v.value, color: v.color }))
+      ? colorAttr.values.map((v) => ({
+          key: imageKey(colorAttr.key, v.value),
+          label: v.value,
+          color: v.color,
+        }))
       : []),
   ];
   const [groupKey, setGroupKey] = useState("");
@@ -35,7 +39,9 @@ export default function ProductImages() {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = "";
     // Over 50MB: refused here with a message, the rest still go in.
-    const errors = picked.map(imageSizeError).filter((m): m is string => m !== null);
+    const errors = picked
+      .map(imageSizeError)
+      .filter((m): m is string => m !== null);
     errors.forEach((m) => show(m, "error"));
     const ok = picked.filter((f) => !imageSizeError(f));
     if (ok.length > 0) addImages(group.key, ok);
@@ -51,7 +57,9 @@ export default function ProductImages() {
 
   return (
     <div role="group" aria-label={t("img.title")} className="space-y-2.5">
-      <span className="block text-sm text-muted-foreground">{t("img.title")}</span>
+      <span className="block text-sm text-muted-foreground">
+        {t("img.title")}
+      </span>
       {groups.length > 1 && (
         <ChipTabs
           label={t("img.group")}
@@ -73,7 +81,16 @@ export default function ProductImages() {
       <div className="grid grid-cols-3 gap-2">
         {list.map((ref, i) => (
           <div key={ref} className="relative">
-            <Thumb id={ref} variant="grid" alt={t("img.alt", { name: form.name, group: group.label, n: i + 1 })} className="aspect-square w-full rounded-2xl" />
+            <Thumb
+              id={ref}
+              variant="grid"
+              alt={t("img.alt", {
+                name: form.name,
+                group: group.label,
+                n: i + 1,
+              })}
+              className="aspect-square w-full rounded-2xl"
+            />
             {group.key && i === 0 && (
               <span className="absolute bottom-1.5 left-1.5 rounded-full bg-dark/75 px-2 py-0.5 text-[11px] font-bold text-dark-foreground">
                 {t("img.cover")}
@@ -91,7 +108,13 @@ export default function ProductImages() {
         ))}
         <label className="img-placeholder grid aspect-square cursor-pointer place-items-center rounded-2xl border border-dashed border-input font-mono text-xs text-muted-foreground transition-colors focus-within:ring-4 focus-within:ring-primary/15 hover:text-foreground">
           {t("img.add")}
-          <input type="file" accept="image/*" multiple className="sr-only" onChange={onPick} />
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            onChange={onPick}
+          />
         </label>
       </div>
     </div>

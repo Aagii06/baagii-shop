@@ -4,7 +4,10 @@ import ChipTabs from "@/components/common/ChipTabs";
 import { LoadingState } from "@/components/common/States";
 import StoreVisitsCard from "@/components/dashboard/StoreVisitsCard";
 import DetailHeader from "@/components/layout/DetailHeader";
-import { VISIT_RANGES as RANGES, readVisitRange as readRange } from "@/lib/api/analytics";
+import {
+  VISIT_RANGES as RANGES,
+  readVisitRange as readRange,
+} from "@/lib/api/analytics";
 import type { SalesRange } from "@/lib/api/orders";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -15,13 +18,16 @@ import { Suspense, useEffect, useState } from "react";
 function StoreVisitsPage() {
   const { t } = useLanguage();
   const params = useSearchParams();
-  const [range, setRange] = useState<SalesRange>(() => readRange(params.get("range")));
+  const [range, setRange] = useState<SalesRange>(() =>
+    readRange(params.get("range")),
+  );
   // A shopper sees only their own store: go straight to its detail.
   const router = useRouter();
   const { role, user } = useAuth();
   const ownStoreId = role === "shopper" ? user?.store?.id : undefined;
   useEffect(() => {
-    if (ownStoreId) router.replace(`/store-visits/detail?id=${ownStoreId}&range=${range}`);
+    if (ownStoreId)
+      router.replace(`/store-visits/detail?id=${ownStoreId}&range=${range}`);
   }, [ownStoreId, range, router]);
   if (role === "shopper") return <LoadingState variant="detail" />;
 
@@ -32,7 +38,10 @@ function StoreVisitsPage() {
         <ChipTabs
           label={t("dash.range.label")}
           value={range}
-          options={RANGES.map((r) => ({ value: r, label: t(`dash.range.${r}`) }))}
+          options={RANGES.map((r) => ({
+            value: r,
+            label: t(`dash.range.${r}`),
+          }))}
           onChange={setRange}
         />
       </div>

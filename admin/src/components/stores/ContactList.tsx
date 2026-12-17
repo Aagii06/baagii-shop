@@ -58,7 +58,11 @@ export default function ContactList({
   const several = items.length > 1;
 
   return (
-    <section role="group" aria-label={title} className="rounded-2xl border border-border bg-white p-4">
+    <section
+      role="group"
+      aria-label={title}
+      className="rounded-2xl border border-border bg-white p-4"
+    >
       <div className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-bold">{title}</h2>
@@ -69,7 +73,11 @@ export default function ContactList({
           onClick={() => setOpen(true)}
           className="flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-3.5 py-2 text-sm font-bold text-primary-ink transition-colors hover:bg-primary/15"
         >
-          {items.length ? <Pencil className="size-3.5" /> : <Plus className="size-4" strokeWidth={2.6} />}
+          {items.length ? (
+            <Pencil className="size-3.5" />
+          ) : (
+            <Plus className="size-4" strokeWidth={2.6} />
+          )}
           {items.length ? t("common.edit") : t("common.add")}
         </button>
       </div>
@@ -83,7 +91,7 @@ export default function ContactList({
                 key={value}
                 className={cn(
                   "flex items-center gap-2 rounded-xl px-3 py-2.5",
-                  main ? "bg-primary-soft text-primary-ink" : "bg-muted/50"
+                  main ? "bg-primary-soft text-primary-ink" : "bg-muted/50",
                 )}
               >
                 {main && <Star className="size-4 shrink-0 fill-current" />}
@@ -91,7 +99,7 @@ export default function ContactList({
                   className={cn(
                     "min-w-0 flex-1 wrap-break-word text-[15px]",
                     main ? "font-bold" : "font-medium text-foreground/80",
-                    mono && "font-mono"
+                    mono && "font-mono",
                   )}
                 >
                   {value}
@@ -104,7 +112,9 @@ export default function ContactList({
                 {several && i > 0 && (
                   <button
                     type="button"
-                    onClick={() => onChange([value, ...items.filter((_, k) => k !== i)])}
+                    onClick={() =>
+                      onChange([value, ...items.filter((_, k) => k !== i)])
+                    }
                     aria-label={`${t("st.makeMain")}: ${value}`}
                     title={t("st.makeMain")}
                     className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary-ink"
@@ -210,7 +220,8 @@ function ListSheet({
     if (!dirty) return;
     const clean = draft.map(normalize).filter(Boolean);
     const problem =
-      clean.map(check).find(Boolean) ?? (new Set(clean).size !== clean.length ? t("st.duplicate") : undefined);
+      clean.map(check).find(Boolean) ??
+      (new Set(clean).size !== clean.length ? t("st.duplicate") : undefined);
     if (problem) return setError(problem);
     onSave(clean);
   }
@@ -299,9 +310,16 @@ function ListSheet({
         </div>
 
         <div className="shrink-0 px-5 pt-3">
-          {error && <p className="mb-2 px-1 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="mb-2 px-1 text-sm text-destructive">{error}</p>
+          )}
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="outline" className="h-12" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12"
+              onClick={onClose}
+            >
               {t("common.cancel")}
             </Button>
             <Button type="submit" className="h-12" disabled={!dirty}>
@@ -311,6 +329,6 @@ function ListSheet({
         </div>
       </form>
     </dialog>,
-    document.body
+    document.body,
   );
 }

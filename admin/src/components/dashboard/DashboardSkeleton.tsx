@@ -29,7 +29,11 @@ export function SalesSectionSkeleton() {
         </div>
         <div className="mt-5 flex h-28 items-end gap-1.5">
           {bars.map((h, i) => (
-            <span key={i} className="flex-1 rounded-t-[3px] bg-muted" style={{ height: `${h}%` }} />
+            <span
+              key={i}
+              className="flex-1 rounded-t-[3px] bg-muted"
+              style={{ height: `${h}%` }}
+            />
           ))}
         </div>
         <Bar className="mt-2 h-3 w-full" />
@@ -39,7 +43,13 @@ export function SalesSectionSkeleton() {
 }
 
 /** Placeholder rows for a list card (low stock / recent orders). */
-export function ListRowsSkeleton({ rows = 4, twoLine = false }: { rows?: number; twoLine?: boolean }) {
+export function ListRowsSkeleton({
+  rows = 4,
+  twoLine = false,
+}: {
+  rows?: number;
+  twoLine?: boolean;
+}) {
   return (
     <ul aria-hidden className="animate-pulse divide-y divide-border">
       {Array.from({ length: rows }, (_, i) => (
@@ -59,7 +69,13 @@ export function ListRowsSkeleton({ rows = 4, twoLine = false }: { rows?: number;
 }
 
 /** Whole list card placeholder, including its title row. */
-export function ListCardSkeleton({ rows = 4, twoLine = false }: { rows?: number; twoLine?: boolean }) {
+export function ListCardSkeleton({
+  rows = 4,
+  twoLine = false,
+}: {
+  rows?: number;
+  twoLine?: boolean;
+}) {
   return (
     <Card className="overflow-hidden">
       <div className="flex animate-pulse items-center justify-between gap-3 border-b border-border px-4 py-3.5">

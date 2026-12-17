@@ -45,7 +45,11 @@ export default function AddressesPage() {
     .filter((a) => a.id !== editingId)
     .map((a) => a.area?.addressType?.name ?? a.label);
 
-  const openForm = (id: string | null, nextArea: NewAddress, nextDetail: string) => {
+  const openForm = (
+    id: string | null,
+    nextArea: NewAddress,
+    nextDetail: string,
+  ) => {
     setEditingId(id);
     setArea(nextArea);
     setDetail(nextDetail);
@@ -76,7 +80,7 @@ export default function AddressesPage() {
       setAttempted(true);
       form
         .querySelector<HTMLElement>(
-          "input:invalid, select:invalid, textarea:invalid"
+          "input:invalid, select:invalid, textarea:invalid",
         )
         ?.focus();
       return;
@@ -126,7 +130,7 @@ export default function AddressesPage() {
             {t(
               editingId
                 ? "addresses.form.editTitle"
-                : "addresses.form.newTitle"
+                : "addresses.form.newTitle",
             )}
           </h2>
           <NewAddressFields
@@ -150,14 +154,12 @@ export default function AddressesPage() {
               placeholder={t("checkout.address.placeholder")}
               className={cn(
                 "w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring resize-none",
-                INVALID_AFTER_SUBMIT
+                INVALID_AFTER_SUBMIT,
               )}
             />
           </div>
           <div className="flex items-center gap-3 pt-1">
-            <Button type="submit">
-              {t("addresses.form.save")}
-            </Button>
+            <Button type="submit">{t("addresses.form.save")}</Button>
             <Button type="button" variant="ghost" onClick={closeForm}>
               {t("addresses.form.cancel")}
             </Button>
@@ -196,9 +198,7 @@ export default function AddressesPage() {
                     )}
                   </div>
                   {addr.recipient && (
-                    <p className="text-sm text-foreground">
-                      {addr.recipient}
-                    </p>
+                    <p className="text-sm text-foreground">{addr.recipient}</p>
                   )}
                   {addr.phone && (
                     <p className="text-sm text-muted-foreground">

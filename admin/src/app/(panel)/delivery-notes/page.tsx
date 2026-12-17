@@ -1,7 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { getDoNotes } from "@/lib/api/doNotes";
 import { useApi } from "@/lib/useApi";
@@ -18,7 +22,9 @@ export default function DeliveryNotesPage() {
         title={t("profile.notes")}
         aside={
           data && (
-            <span className="shrink-0 font-mono text-sm text-muted-foreground">{data.length}</span>
+            <span className="shrink-0 font-mono text-sm text-muted-foreground">
+              {data.length}
+            </span>
           )
         }
       />
@@ -47,7 +53,9 @@ export default function DeliveryNotesPage() {
                 </span>
               </div>
               {note.description && (
-                <p className="mt-0.5 text-sm text-muted-foreground">{note.description}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {note.description}
+                </p>
               )}
             </li>
           ))}

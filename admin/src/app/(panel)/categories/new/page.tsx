@@ -5,7 +5,11 @@ import CategoryForm from "@/components/categories/CategoryForm";
 import { ErrorState, LoadingState } from "@/components/common/States";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { getAttrs } from "@/lib/api/attrs";
-import { canNestUnder, flattenCategories, getCategoryTree } from "@/lib/api/categories";
+import {
+  canNestUnder,
+  flattenCategories,
+  getCategoryTree,
+} from "@/lib/api/categories";
 import { useApi } from "@/lib/useApi";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -43,8 +47,15 @@ function NewCategoryForm() {
 
   return (
     <>
-      <DetailHeader backHref="/categories" title={parentId ? t("cat.addSub") : t("cat.add")} />
-      {error ? <ErrorState error={error} onRetry={reload} /> : <LoadingState variant="form" />}
+      <DetailHeader
+        backHref="/categories"
+        title={parentId ? t("cat.addSub") : t("cat.add")}
+      />
+      {error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : (
+        <LoadingState variant="form" />
+      )}
     </>
   );
 }

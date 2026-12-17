@@ -1,9 +1,18 @@
 const crypto = require("crypto");
 const dns = require("dns").promises;
-const { customers, partnerRequests, users, sequelize } = require("../../models");
+const {
+  customers,
+  partnerRequests,
+  users,
+  sequelize,
+} = require("../../models");
 const { partnerStatuses, roles } = require("../../config/constants");
 const { Op } = require("sequelize");
-const { signWeb, signPhoneProof, readPhoneProof } = require("../../middleware/auth");
+const {
+  signWeb,
+  signPhoneProof,
+  readPhoneProof,
+} = require("../../middleware/auth");
 const { sendPhoneOtp, verifyPhoneOtp } = require("../../helper/otpHelper");
 const { mergeGuestCart } = require("../../helper/cartHelper");
 const { notify } = require("../../helper/notificationHelper");
@@ -13,7 +22,12 @@ const { sendCodeMail } = require("../../helper/mailHelper");
 // Анх бүртгүүлсэн худалдан авагчийн нэр (web/src/store/authStore.ts DEFAULT_PROFILE_NAME)
 const DEFAULT_NAME = "Зочин";
 
-const toCustomer = (customer) => ({ id: customer.id, phone: customer.phone, name: customer.name, email: customer.email ?? null });
+const toCustomer = (customer) => ({
+  id: customer.id,
+  phone: customer.phone,
+  name: customer.name,
+  email: customer.email ?? null,
+});
 
 module.exports.loginGuest = handle("loginGuest", async (req, res) => {
   const guestId = crypto.randomUUID();
@@ -26,11 +40,19 @@ module.exports.loginGuest = handle("loginGuest", async (req, res) => {
 module.exports.getUserData = handle("getUserData", async (req, res) => {
   const { customerId } = req.session;
   if (!customerId) return ok(res, {});
-  const customer = await customers.findOne({ where: { id: customerId, shop_id: req.shopId, status: "active" } });
+  const customer = await customers.findOne({
+    where: { id: customerId, shop_id: req.shopId, status: "active" },
+  });
   if (!customer) return ok(res, {});
-  const isStaff = (await users.count({
-    where: { shop_id: req.shopId, phone: customer.phone, status: "active", role: { [Op.in]: [roles.admin, roles.shopper] } },
-  })) > 0;
+  const isStaff =
+    (await users.count({
+      where: {
+        shop_id: req.shopId,
+        phone: customer.phone,
+        status: "active",
+        role: { [Op.in]: [roles.admin, roles.shopper] },
+      },
+    })) > 0;
   return ok(res, { customer: toCustomer(customer), isStaff });
 });
 
@@ -48,11 +70,27 @@ module.exports.verifyOtp = handle("verifyOtp", async (req, res) => {
   const t = await sequelize.transaction();
   try {
     const at = now();
-    let customer = await customers.findOne({ where: { shop_id: req.shopId, phone, status: "active" }, transaction: t });
-    if (!customer) customer = await customers.create({ shop_id: req.shopId, phone, name: DEFAULT_NAME, status: "active", created_at: at }, { transaction: t });
+    let customer = await customers.findOne({
+      where: { shop_id: req.shopId, phone, status: "active" },
+      transaction: t,
+    });
+    if (!customer)
+      customer = await customers.create(
+        {
+          shop_id: req.shopId,
+          phone,
+          name: DEFAULT_NAME,
+          status: "active",
+          created_at: at,
+        },
+        { transaction: t },
+      );
     await mergeGuestCart(req.shopId, guestId, customer.id, t);
     await t.commit();
-    return ok(res, { token: signWeb({ shopId: req.shopId, guestId, customerId: customer.id }), customer: toCustomer(customer) });
+    return ok(res, {
+      token: signWeb({ shopId: req.shopId, guestId, customerId: customer.id }),
+      customer: toCustomer(customer),
+    });
   } catch (error) {
     await t.rollback();
     throw error;
@@ -60,9 +98,19 @@ module.exports.verifyOtp = handle("verifyOtp", async (req, res) => {
 });
 
 module.exports.updateMe = handle("updateMe", async (req, res) => {
-  const customer = await customers.findOne({ where: { id: req.session.customerId, shop_id: req.shopId, status: "active" } });
+  const customer = await customers.findOne({
+    where: {
+      id: req.session.customerId,
+      shop_id: req.shopId,
+      status: "active",
+    },
+  });
   if (!customer) return fail(res, "Хэрэглэгч олдсонгүй");
-  await customer.update({ name: req.body.name.trim(), updated_by: customer.id, updated_at: now() });
+  await customer.update({
+    name: req.body.name.trim(),
+    updated_by: customer.id,
+    updated_at: now(),
+  });
   return ok(res, toCustomer(customer));
 });
 
@@ -76,30 +124,49 @@ const emailDomainOk = async (email) => {
   try {
     const mx = await Promise.race([
       dns.resolveMx(domain),
-      new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "ETIMEOUT" })), 4000)),
+      new Promise((_, reject) =>
+        setTimeout(
+          () =>
+            reject(Object.assign(new Error("timeout"), { code: "ETIMEOUT" })),
+          4000,
+        ),
+      ),
     ]);
     return mx.length > 0;
   } catch (error) {
     return !["ENOTFOUND", "ENODATA"].includes(error.code);
   }
 };
-const findCustomer = (req) => customers.findOne({ where: { id: req.session.customerId, shop_id: req.shopId, status: "active" } });
+const findCustomer = (req) =>
+  customers.findOne({
+    where: {
+      id: req.session.customerId,
+      shop_id: req.shopId,
+      status: "active",
+    },
+  });
 
 // { email } — тэр имэйл рүү код илгээнэ; changeEmail-д code-оор баталгаажуулна
 module.exports.sendEmailOtp = handle("sendEmailOtp", async (req, res) => {
   const customer = await findCustomer(req);
   if (!customer) return fail(res, "Хэрэглэгч олдсонгүй");
   const email = emailOf(req.body.email);
-  if (email === emailOf(customer.email)) return fail(res, "Энэ таны одоогийн имэйл байна");
-  if (!(await emailDomainOk(email))) return fail(res, "Имэйл хаяг буруу байна. Шалгаад дахин оруулна уу");
+  if (email === emailOf(customer.email))
+    return fail(res, "Энэ таны одоогийн имэйл байна");
+  if (!(await emailDomainOk(email)))
+    return fail(res, "Имэйл хаяг буруу байна. Шалгаад дахин оруулна уу");
   // Имэйл тохируулаагүй бол dev-д код консолд хэвлэгдэнэ
-  const mailReady = Boolean(process.env.MAIL_USER_NAME && process.env.MAIL_USER_PASS);
-  if (!mailReady && process.env.NODE_ENV === "production") return fail(res, "Имэйл илгээх тохиргоо хийгдээгүй байна");
+  const mailReady = Boolean(
+    process.env.MAIL_USER_NAME && process.env.MAIL_USER_PASS,
+  );
+  if (!mailReady && process.env.NODE_ENV === "production")
+    return fail(res, "Имэйл илгээх тохиргоо хийгдээгүй байна");
   const send = mailReady
     ? (code) =>
         sendCodeMail(req.shopId, email, {
           title: "Имэйл баталгаажуулах код",
-          intro: "Таны профайлд имэйл хаяг нэмэх хүсэлт ирлээ. Доорх кодыг оруулж баталгаажуулна уу.",
+          intro:
+            "Таны профайлд имэйл хаяг нэмэх хүсэлт ирлээ. Доорх кодыг оруулж баталгаажуулна уу.",
           code,
         })
     : null;
@@ -112,7 +179,12 @@ module.exports.changeEmail = handle("changeEmail", async (req, res) => {
   const customer = await findCustomer(req);
   if (!customer) return fail(res, "Хэрэглэгч олдсонгүй");
   const email = emailOf(req.body.email);
-  const result = await verifyPhoneOtp(req.shopId, email, req.body.code ?? "", EMAIL_OTP);
+  const result = await verifyPhoneOtp(
+    req.shopId,
+    email,
+    req.body.code ?? "",
+    EMAIL_OTP,
+  );
   if (!result.success) return fail(res, result.message);
   await customer.update({ email, updated_by: customer.id, updated_at: now() });
   return ok(res, toCustomer(customer), "Имэйл хадгалагдлаа");
@@ -122,9 +194,14 @@ const PARTNER_OTP = "partner";
 
 // Хүсэлтийн өмнө давхардлыг шалгаж, дараа нь код илгээнэ — хүлээгдэж буй дугаарт код дэмий явахгүй
 const partnerBlocked = async (shopId, phone) => {
-  const existing = await partnerRequests.findOne({ where: { shop_id: shopId, phone }, order: [["id", "desc"]] });
-  if (existing?.status === partnerStatuses.pending) return "Таны хүсэлт хүлээгдэж байна. Бид удахгүй холбогдоно";
-  if (existing?.status === partnerStatuses.approved) return "Энэ дугаар аль хэдийн бүртгэлтэй байна";
+  const existing = await partnerRequests.findOne({
+    where: { shop_id: shopId, phone },
+    order: [["id", "desc"]],
+  });
+  if (existing?.status === partnerStatuses.pending)
+    return "Таны хүсэлт хүлээгдэж байна. Бид удахгүй холбогдоно";
+  if (existing?.status === partnerStatuses.approved)
+    return "Энэ дугаар аль хэдийн бүртгэлтэй байна";
   return null;
 };
 
@@ -138,14 +215,28 @@ module.exports.sendRegisterOtp = handle("sendRegisterOtp", async (req, res) => {
 
 // { phone, code } — кодыг шалгаад phoneToken буцаана; register-т кодын оронд үүнийг илгээнэ.
 // Утас эхлээд баталгаажсаны дараа л вэб дэлгүүрийн мэдээллийг асууна.
-module.exports.verifyRegisterOtp = handle("verifyRegisterOtp", async (req, res) => {
-  const phone = phoneDigits(req.body.phone);
-  const blocked = await partnerBlocked(req.shopId, phone);
-  if (blocked) return fail(res, blocked);
-  const result = await verifyPhoneOtp(req.shopId, phone, req.body.code ?? "", PARTNER_OTP);
-  if (!result.success) return fail(res, result.message);
-  return ok(res, { phoneToken: signPhoneProof({ shopId: req.shopId, phone, purpose: PARTNER_OTP }) });
-});
+module.exports.verifyRegisterOtp = handle(
+  "verifyRegisterOtp",
+  async (req, res) => {
+    const phone = phoneDigits(req.body.phone);
+    const blocked = await partnerBlocked(req.shopId, phone);
+    if (blocked) return fail(res, blocked);
+    const result = await verifyPhoneOtp(
+      req.shopId,
+      phone,
+      req.body.code ?? "",
+      PARTNER_OTP,
+    );
+    if (!result.success) return fail(res, result.message);
+    return ok(res, {
+      phoneToken: signPhoneProof({
+        shopId: req.shopId,
+        phone,
+        purpose: PARTNER_OTP,
+      }),
+    });
+  },
+);
 
 // { userName (утас), phoneToken, storeName, name, email?, address? }. Утсыг үргэлж SMS кодоор
 // баталгаажуулна (register/sendOtp → register/verifyOtp) — нэвтэрсэн худалдан авагч ч гэсэн.

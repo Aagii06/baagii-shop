@@ -60,7 +60,7 @@ export function categoryHref(category: Category): string {
 
 export function findCategory(
   list: Category[],
-  key?: string | null
+  key?: string | null,
 ): Category | undefined {
   if (!key) return undefined;
   for (const category of list) {
@@ -73,7 +73,7 @@ export function findCategory(
 
 export function findCategoryById(
   list: Category[],
-  id?: number
+  id?: number,
 ): Category | undefined {
   if (id === undefined) return undefined;
   for (const category of list) {

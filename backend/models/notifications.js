@@ -21,7 +21,12 @@ module.exports = (sequelize, DataTypes) => {
       read_at: { type: DataTypes.STRING },
       created_at: { type: DataTypes.STRING },
     },
-    { sequelize, tableName: "notifications", modelName: "notifications", timestamps: false },
+    {
+      sequelize,
+      tableName: "notifications",
+      modelName: "notifications",
+      timestamps: false,
+    },
   );
 
   return notifications;

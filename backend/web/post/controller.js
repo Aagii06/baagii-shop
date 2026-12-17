@@ -1,6 +1,11 @@
 const { recordStoreVisit } = require("../../helper/storeVisitHelper");
 const { products, op, sequelize } = require("../../models");
-const { productInclude, variantOrder, toWebPost, findProduct } = require("../../helper/productHelper");
+const {
+  productInclude,
+  variantOrder,
+  toWebPost,
+  findProduct,
+} = require("../../helper/productHelper");
 const { ok, fail, handle } = require("../../helper/helper");
 
 // Нийтэлсэн (is_active) бараа. ?categoryId=&search=&page=&limit=
@@ -18,15 +23,31 @@ module.exports.list = handle("postList", async (req, res) => {
     limit,
     offset: (page - 1) * limit,
     // Сүүлд зассан/нэмсэн бараа эхэндээ
-    order: [[sequelize.fn("COALESCE", sequelize.col("products.updated_at"), sequelize.col("products.created_at")), "desc"], ["id", "desc"], ...variantOrder],
+    order: [
+      [
+        sequelize.fn(
+          "COALESCE",
+          sequelize.col("products.updated_at"),
+          sequelize.col("products.created_at"),
+        ),
+        "desc",
+      ],
+      ["id", "desc"],
+      ...variantOrder,
+    ],
   });
   return ok(res, { rows: rows.map((p) => toWebPost(p)), count, summary: [] });
 });
 
 module.exports.show = handle("postShow", async (req, res) => {
-  const product = await findProduct({ id: req.params.id, shop_id: req.shopId, is_active: true });
+  const product = await findProduct({
+    id: req.params.id,
+    shop_id: req.shopId,
+    is_active: true,
+  });
   if (!product) return fail(res, "Бараа олдсонгүй");
   // Дэлгүүрийн хандалт; сагсанд шууд нэмэхэд (?track=0) тоолохгүй
-  if (req.query.track !== "0") recordStoreVisit(req, product.store_id, "product", product.id);
+  if (req.query.track !== "0")
+    recordStoreVisit(req, product.store_id, "product", product.id);
   return ok(res, toWebPost(product, true));
 });

@@ -48,8 +48,10 @@ export default function PayDeadlineNotice({
       aria-live="off"
       className={cn(
         "flex items-center gap-3 rounded-2xl border p-4",
-        urgent ? "border-destructive/30 bg-destructive/5 text-destructive" : "border-amber-200 bg-amber-50 text-amber-800",
-        className
+        urgent
+          ? "border-destructive/30 bg-destructive/5 text-destructive"
+          : "border-amber-200 bg-amber-50 text-amber-800",
+        className,
       )}
     >
       <Clock className="h-5 w-5 shrink-0" />

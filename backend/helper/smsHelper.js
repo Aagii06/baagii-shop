@@ -13,7 +13,8 @@ const { smsOutbox, op } = require("../models");
 
 const { now, FORMAT } = require("./helper");
 
-const ago = (seconds) => moment().utcOffset("+0800").subtract(seconds, "seconds").format(FORMAT);
+const ago = (seconds) =>
+  moment().utcOffset("+0800").subtract(seconds, "seconds").format(FORMAT);
 
 // Үүнээс хуучин мессежийг илгээхгүй (OTP 10 минутын дараа хүчингүй)
 const MAX_AGE_SECONDS = 10 * 60;
@@ -47,7 +48,8 @@ const waiters = new Set();
 module.exports.touchGateway = () => {
   lastSeenAt = Date.now();
 };
-const isGatewayOnline = () => Date.now() - lastSeenAt < GATEWAY_ONLINE_SECONDS * 1000;
+const isGatewayOnline = () =>
+  Date.now() - lastSeenAt < GATEWAY_ONLINE_SECONDS * 1000;
 module.exports.isGatewayOnline = isGatewayOnline;
 
 // Шинэ мессеж ирэх хүртэл (хамгийн ихдээ ms) хүлээнэ
@@ -70,13 +72,24 @@ module.exports.takePendingSms = async (limit = 10) => {
     where: {
       created_at: { [op.gte]: ago(MAX_AGE_SECONDS) },
       attempts: { [op.lt]: MAX_ATTEMPTS },
-      [op.or]: [{ status: "pending" }, { status: "sending", updated_at: { [op.lt]: ago(SENDING_TIMEOUT_SECONDS) } }],
+      [op.or]: [
+        { status: "pending" },
+        {
+          status: "sending",
+          updated_at: { [op.lt]: ago(SENDING_TIMEOUT_SECONDS) },
+        },
+      ],
     },
     order: [["id", "ASC"]],
     limit,
   });
   const at = now();
-  for (const row of rows) await row.update({ status: "sending", attempts: row.attempts + 1, updated_at: at });
+  for (const row of rows)
+    await row.update({
+      status: "sending",
+      attempts: row.attempts + 1,
+      updated_at: at,
+    });
   return rows.map(({ id, phonenumber, text }) => ({ id, phonenumber, text }));
 };
 
@@ -87,7 +100,8 @@ module.exports.reportSms = async (id, status, error) => {
   const at = now();
   await row.update({
     status,
-    error: status === "failed" ? String(error || "").slice(0, 255) || null : null,
+    error:
+      status === "failed" ? String(error || "").slice(0, 255) || null : null,
     ...(status === "sent" && { sent_at: at }),
     updated_at: at,
   });
@@ -97,16 +111,38 @@ module.exports.reportSms = async (id, status, error) => {
 // phonenumber: 8 оронтой дугаар. Gateway холбогдоогүй бол алдаа шиднэ.
 // Дараалалд хийгээд шууд буцна - утас хэдэн секундын дотор илгээнэ.
 module.exports.sendSms = async (phonenumber, text) => {
-  if (!MOBILE.test(String(phonenumber))) throw new Error("Гар утасны дугаар оруулна уу");
-  if (!isGatewayOnline()) throw new Error("SMS илгээх утас холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу");
-  const perPhone = await smsOutbox.count({ where: { phonenumber, created_at: { [op.gte]: ago(24 * 60 * 60) } } });
-  if (perPhone >= MAX_PER_PHONE_PER_DAY) throw new Error("Энэ дугаар руу өнөөдөр хэт олон код илгээсэн байна. Маргааш дахин оролдоно уу");
-  const total = await smsOutbox.count({ where: { created_at: { [op.gte]: ago(60 * 60) } } });
+  if (!MOBILE.test(String(phonenumber)))
+    throw new Error("Гар утасны дугаар оруулна уу");
+  if (!isGatewayOnline())
+    throw new Error(
+      "SMS илгээх утас холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу",
+    );
+  const perPhone = await smsOutbox.count({
+    where: { phonenumber, created_at: { [op.gte]: ago(24 * 60 * 60) } },
+  });
+  if (perPhone >= MAX_PER_PHONE_PER_DAY)
+    throw new Error(
+      "Энэ дугаар руу өнөөдөр хэт олон код илгээсэн байна. Маргааш дахин оролдоно уу",
+    );
+  const total = await smsOutbox.count({
+    where: { created_at: { [op.gte]: ago(60 * 60) } },
+  });
   if (total >= MAX_TOTAL_PER_HOUR) {
-    console.error(`[sms] Цагийн хязгаар (${MAX_TOTAL_PER_HOUR}) хүрлээ — SMS түр зогсоов`);
-    throw new Error("SMS үйлчилгээ түр ачаалалтай байна. Хэсэг хугацааны дараа дахин оролдоно уу");
+    console.error(
+      `[sms] Цагийн хязгаар (${MAX_TOTAL_PER_HOUR}) хүрлээ — SMS түр зогсоов`,
+    );
+    throw new Error(
+      "SMS үйлчилгээ түр ачаалалтай байна. Хэсэг хугацааны дараа дахин оролдоно уу",
+    );
   }
   const at = now();
-  await smsOutbox.create({ phonenumber, text, status: "pending", attempts: 0, created_at: at, updated_at: at });
+  await smsOutbox.create({
+    phonenumber,
+    text,
+    status: "pending",
+    attempts: 0,
+    created_at: at,
+    updated_at: at,
+  });
   wakeGateway();
 };

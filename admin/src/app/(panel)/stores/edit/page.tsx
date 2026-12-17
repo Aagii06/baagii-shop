@@ -1,7 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import DetailHeader from "@/components/layout/DetailHeader";
 import StoreForm from "@/components/stores/StoreForm";
 import { getStore } from "@/lib/api/stores";
@@ -15,7 +19,10 @@ import { Suspense } from "react";
 function EditStore() {
   const { t } = useLanguage();
   const id = useSearchParams().get("id") ?? "";
-  const { data, error, loading, reload } = useApi(() => getStore(Number(id)), id);
+  const { data, error, loading, reload } = useApi(
+    () => getStore(Number(id)),
+    id,
+  );
 
   if (data) return <StoreForm key={data.id} store={data} />;
 

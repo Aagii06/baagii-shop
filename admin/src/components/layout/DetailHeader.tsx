@@ -39,8 +39,14 @@ export default function DetailHeader({
         <ArrowLeft className="size-5" />
       </Link>
       <div className="min-w-0 grow">
-        <h1 className="truncate text-lg font-extrabold leading-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
+        <h1 className="truncate text-lg font-extrabold leading-tight">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-0.5 truncate text-sm text-muted-foreground">
+            {subtitle}
+          </p>
+        )}
       </div>
       {aside}
     </header>

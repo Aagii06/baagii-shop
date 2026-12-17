@@ -111,7 +111,9 @@ function ProfileMenu({ label }: { label: string }) {
         <User className="h-5 w-5" />
         <span className="flex max-w-24 items-center gap-0.5">
           <span className="truncate">{label}</span>
-          <ChevronDown className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown
+            className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          />
         </span>
       </button>
       {open && (
@@ -123,10 +125,12 @@ function ProfileMenu({ label }: { label: string }) {
           }}
         >
           <Link href="/profile" role="menuitem" className={item}>
-            <User className="h-4 w-4 text-muted-foreground" /> {t("header.nav.myProfile")}
+            <User className="h-4 w-4 text-muted-foreground" />{" "}
+            {t("header.nav.myProfile")}
           </Link>
           <Link href="/orders" role="menuitem" className={item}>
-            <Package className="h-4 w-4 text-muted-foreground" /> {t("header.nav.orders")}
+            <Package className="h-4 w-4 text-muted-foreground" />{" "}
+            {t("header.nav.orders")}
           </Link>
           <div className="my-1 h-px bg-border" />
           <button
@@ -353,7 +357,9 @@ export default function Header() {
                     count={unread}
                   />
                   <div className="hidden md:flex">
-                    <ProfileMenu label={profileName ?? t("header.nav.profile")} />
+                    <ProfileMenu
+                      label={profileName ?? t("header.nav.profile")}
+                    />
                     <HeaderAction
                       href="/saved"
                       icon={Heart}

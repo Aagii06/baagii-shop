@@ -25,7 +25,14 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn, formatPhone, formatWhen } from "@/lib/utils";
 import { Handshake, Loader2, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 const TABS: PartnerRequestStatus[] = ["pending", "approved", "rejected"];
 const PAGE_SIZE = 20;
@@ -67,17 +74,27 @@ function Stat({
       onClick={onClick}
       className={cn(
         "relative min-w-0 px-2 py-2.5 text-center transition-colors",
-        checked ? (activeClassName ?? "bg-primary/10 text-primary-ink") : "hover:bg-muted/60"
+        checked
+          ? (activeClassName ?? "bg-primary/10 text-primary-ink")
+          : "hover:bg-muted/60",
       )}
     >
-      <span className="block font-mono text-lg font-bold leading-none">{value}</span>
+      <span className="block font-mono text-lg font-bold leading-none">
+        {value}
+      </span>
       <span
         className={cn(
           "mt-1.5 flex items-center justify-center gap-1 truncate text-[11px] font-medium",
-          checked ? "text-current" : "text-muted-foreground"
+          checked ? "text-current" : "text-muted-foreground",
         )}
       >
-        <span className={cn("size-1.5 shrink-0 rounded-full", dot ?? "bg-foreground/40")} aria-hidden />
+        <span
+          className={cn(
+            "size-1.5 shrink-0 rounded-full",
+            dot ?? "bg-foreground/40",
+          )}
+          aria-hidden
+        />
         <span className="truncate">{label}</span>
       </span>
     </button>
@@ -85,7 +102,10 @@ function Stat({
 }
 
 // Same colours as the orders: waiting = yellow, approved = green, rejected = red.
-const TONE: Record<PartnerRequestStatus, (typeof ORDER_TONE)[keyof typeof ORDER_TONE]> = {
+const TONE: Record<
+  PartnerRequestStatus,
+  (typeof ORDER_TONE)[keyof typeof ORDER_TONE]
+> = {
   pending: ORDER_TONE.pending,
   approved: ORDER_TONE.delivered,
   rejected: ORDER_TONE.returned,
@@ -121,9 +141,12 @@ function RequestRow({
   const [storeName, setStoreName] = useState(request.storeName ?? "");
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
-  const storeNameError = tried && !storeName.trim() ? t("pr.storeNameRequired") : undefined;
+  const storeNameError =
+    tried && !storeName.trim() ? t("pr.storeNameRequired") : undefined;
   const passwordError =
-    tried && password.length < MIN_PASSWORD ? t("pr.passwordShort", { min: MIN_PASSWORD }) : undefined;
+    tried && password.length < MIN_PASSWORD
+      ? t("pr.passwordShort", { min: MIN_PASSWORD })
+      : undefined;
 
   async function onConfirm(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -139,15 +162,17 @@ function RequestRow({
       className={cn(
         "relative px-4 py-4",
         // Room for the undo button, centred on the right.
-        request.status !== "pending" && "pr-16"
+        request.status !== "pending" && "pr-16",
       )}
     >
       <span className="flex items-center gap-2">
-        <span className="font-mono text-sm text-muted-foreground">#{request.id}</span>
+        <span className="font-mono text-sm text-muted-foreground">
+          #{request.id}
+        </span>
         <span
           className={cn(
             "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            TONE[request.status].soft
+            TONE[request.status].soft,
           )}
         >
           {partnerStatusLabel(request.status)}
@@ -162,19 +187,37 @@ function RequestRow({
             title={t("pr.revert")}
             className="absolute right-4 top-1/2 grid size-9 -translate-y-1/2 shrink-0 place-items-center rounded-full bg-destructive/30 text-destructive transition-colors hover:bg-destructive/40"
           >
-            {busy === "revert" ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
+            {busy === "revert" ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Undo2 className="size-4" />
+            )}
           </button>
         )}
       </span>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-muted-foreground">{t("pr.store")}</dt>
-        <dd className="min-w-0 truncate text-[15px] font-bold">{request.storeName || "—"}</dd>
+        <dd className="min-w-0 truncate text-[15px] font-bold">
+          {request.storeName || "—"}
+        </dd>
         <dt className="text-muted-foreground">{t("pr.phone")}</dt>
-        <dd className="font-mono font-semibold">{formatPhone(request.phone)}</dd>
+        <dd className="font-mono font-semibold">
+          {formatPhone(request.phone)}
+        </dd>
       </dl>
-      {contact && <span className="mt-0.5 block text-sm text-muted-foreground">{contact}</span>}
-      {request.address && <span className="mt-0.5 block text-sm text-muted-foreground">{request.address}</span>}
-      <span className="mt-0.5 block text-xs text-muted-foreground">{formatWhen(request.createdAt)}</span>
+      {contact && (
+        <span className="mt-0.5 block text-sm text-muted-foreground">
+          {contact}
+        </span>
+      )}
+      {request.address && (
+        <span className="mt-0.5 block text-sm text-muted-foreground">
+          {request.address}
+        </span>
+      )}
+      <span className="mt-0.5 block text-xs text-muted-foreground">
+        {formatWhen(request.createdAt)}
+      </span>
       {request.storeId && (
         <Link
           href={`/stores/edit?id=${request.storeId}`}
@@ -187,7 +230,11 @@ function RequestRow({
       {request.status === "pending" &&
         (approving ? (
           <form onSubmit={onConfirm} noValidate className="mt-3 space-y-3">
-            <Field label={t("pr.storeName")} error={storeNameError} errorId={storeNameErrorId}>
+            <Field
+              label={t("pr.storeName")}
+              error={storeNameError}
+              errorId={storeNameErrorId}
+            >
               <Input
                 autoFocus
                 value={storeName}
@@ -196,7 +243,12 @@ function RequestRow({
                 aria-describedby={storeNameError ? storeNameErrorId : undefined}
               />
             </Field>
-            <Field label={t("pr.password")} hint={t("pr.passwordHint")} error={passwordError} errorId={passwordErrorId}>
+            <Field
+              label={t("pr.password")}
+              hint={t("pr.passwordHint")}
+              error={passwordError}
+              errorId={passwordErrorId}
+            >
               <Input
                 type="password"
                 autoComplete="new-password"
@@ -207,20 +259,40 @@ function RequestRow({
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Button type="button" variant="outline" className="h-10" onClick={() => setApproving(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10"
+                onClick={() => setApproving(false)}
+              >
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" variant="ghost" className={cn("h-10", TONE.approved.solid)} loading={busy === "approve"}>
+              <Button
+                type="submit"
+                variant="ghost"
+                className={cn("h-10", TONE.approved.solid)}
+                loading={busy === "approve"}
+              >
                 {t("pr.approve")}
               </Button>
             </div>
           </form>
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <Button variant="ghost" className={cn("h-10", TONE.approved.solid)} onClick={() => setApproving(true)}>
+            <Button
+              variant="ghost"
+              className={cn("h-10", TONE.approved.solid)}
+              onClick={() => setApproving(true)}
+            >
               {t("pr.approve")}
             </Button>
-            <Button variant="danger" className="h-10" loading={busy === "reject"} disabled={Boolean(busy)} onClick={onReject}>
+            <Button
+              variant="danger"
+              className="h-10"
+              loading={busy === "reject"}
+              disabled={Boolean(busy)}
+              onClick={onReject}
+            >
               {t("pr.reject")}
             </Button>
           </div>
@@ -238,15 +310,22 @@ export default function PartnerRequestsPage() {
   const toggleStatus = (value: PartnerRequestStatus | "all") => {
     if (value === "all") return setStatuses([]);
     setStatuses((prev) => {
-      const next = prev.includes(value) ? prev.filter((s) => s !== value) : [...prev, value];
+      const next = prev.includes(value)
+        ? prev.filter((s) => s !== value)
+        : [...prev, value];
       // Every status ticked is the same as "all".
-      return next.length === TABS.length ? [] : TABS.filter((s) => next.includes(s));
+      return next.length === TABS.length
+        ? []
+        : TABS.filter((s) => next.includes(s));
     });
   };
 
   // Pages load as the list is scrolled. `key` ties the loaded rows to the
   // filter they were fetched for, so a stale page counts as "loading".
-  const filter = useMemo(() => (statuses.length > 0 ? statuses : undefined), [statuses]);
+  const filter = useMemo(
+    () => (statuses.length > 0 ? statuses : undefined),
+    [statuses],
+  );
   const key = statuses.join(",") || "all";
   const [page, setPage] = useState<Page | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -271,7 +350,7 @@ export default function PartnerRequestsPage() {
           stats: prev?.stats ?? { pending: 0, approved: 0, rejected: 0 },
           error: error instanceof Error ? error : new Error(String(error)),
         }));
-      }
+      },
     );
     return () => {
       cancelled = true;
@@ -284,20 +363,37 @@ export default function PartnerRequestsPage() {
   const reload = () => setVersion((v) => v + 1);
 
   const loadMore = useCallback(async () => {
-    if (!page || page.key !== key || loadingMore || page.rows.length >= page.count) return;
+    if (
+      !page ||
+      page.key !== key ||
+      loadingMore ||
+      page.rows.length >= page.count
+    )
+      return;
     setLoadingMore(true);
     setMoreFailed(false);
     try {
-      const result = await atLeast(getPartnerRequestsPage({ skip: page.rows.length, take: PAGE_SIZE, status: filter }));
+      const result = await atLeast(
+        getPartnerRequestsPage({
+          skip: page.rows.length,
+          take: PAGE_SIZE,
+          status: filter,
+        }),
+      );
       setPage((prev) =>
         prev && prev.key === key
           ? {
               ...prev,
               count: result.count,
               stats: result.stats,
-              rows: [...prev.rows, ...result.rows.filter((r) => !prev.rows.some((o) => o.id === r.id))],
+              rows: [
+                ...prev.rows,
+                ...result.rows.filter(
+                  (r) => !prev.rows.some((o) => o.id === r.id),
+                ),
+              ],
             }
-          : prev
+          : prev,
       );
     } catch {
       setMoreFailed(true);
@@ -311,9 +407,12 @@ export default function PartnerRequestsPage() {
   useEffect(() => {
     const node = sentinel.current;
     if (!node || !hasMore || moreFailed) return;
-    const observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), {
-      rootMargin: LOAD_MORE_MARGIN,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => entries[0]?.isIntersecting && loadMore(),
+      {
+        rootMargin: LOAD_MORE_MARGIN,
+      },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasMore, moreFailed, loadMore]);
@@ -321,7 +420,12 @@ export default function PartnerRequestsPage() {
   // The decision in flight: which request, and which button spins.
   const [busy, setBusy] = useState<{ id: number; kind: Decision } | null>(null);
 
-  async function decide(id: number, kind: Decision, action: () => Promise<void>, success: string) {
+  async function decide(
+    id: number,
+    kind: Decision,
+    action: () => Promise<void>,
+    success: string,
+  ) {
     setBusy({ id, kind });
     try {
       const done = await run(action, success);
@@ -332,13 +436,24 @@ export default function PartnerRequestsPage() {
     }
   }
 
-  async function approve(request: PartnerRequest, storeName: string, password: string) {
+  async function approve(
+    request: PartnerRequest,
+    storeName: string,
+    password: string,
+  ) {
     const ok = await confirm({
       title: t("pr.approveTitle", { id: request.id }),
       description: t("pr.approveDesc", { phone: formatPhone(request.phone) }),
       confirmLabel: t("pr.approve"),
     });
-    return ok ? decide(request.id, "approve", () => approvePartnerRequest(request.id, password, storeName), t("pr.approved")) : false;
+    return ok
+      ? decide(
+          request.id,
+          "approve",
+          () => approvePartnerRequest(request.id, password, storeName),
+          t("pr.approved"),
+        )
+      : false;
   }
 
   async function reject(request: PartnerRequest) {
@@ -348,17 +463,32 @@ export default function PartnerRequestsPage() {
       confirmLabel: t("pr.reject"),
       tone: "danger",
     });
-    if (ok) decide(request.id, "reject", () => rejectPartnerRequest(request.id), t("pr.rejected"));
+    if (ok)
+      decide(
+        request.id,
+        "reject",
+        () => rejectPartnerRequest(request.id),
+        t("pr.rejected"),
+      );
   }
 
   async function revert(request: PartnerRequest) {
     const ok = await confirm({
       title: t("pr.revertTitle", { id: request.id }),
-      description: request.status === "approved" ? t("pr.revertDesc") : t("pr.revertRejectedDesc"),
+      description:
+        request.status === "approved"
+          ? t("pr.revertDesc")
+          : t("pr.revertRejectedDesc"),
       confirmLabel: t("pr.revert"),
       tone: "danger",
     });
-    if (ok) decide(request.id, "revert", () => revertPartnerRequest(request.id), t("pr.reverted"));
+    if (ok)
+      decide(
+        request.id,
+        "revert",
+        () => revertPartnerRequest(request.id),
+        t("pr.reverted"),
+      );
   }
 
   const stats = page?.stats;
@@ -369,8 +499,17 @@ export default function PartnerRequestsPage() {
       <DetailHeader backHref="/profile" title={t("pr.title")} />
       {/* The counts are the status filter: tick several; none ticked shows all. */}
       {stats && (
-        <Card role="group" aria-label={t("orders.status")} className="grid grid-cols-4 divide-x divide-border overflow-hidden p-0">
-          <Stat label={t("pr.total")} value={total} checked={statuses.length === 0} onClick={() => toggleStatus("all")} />
+        <Card
+          role="group"
+          aria-label={t("orders.status")}
+          className="grid grid-cols-4 divide-x divide-border overflow-hidden p-0"
+        >
+          <Stat
+            label={t("pr.total")}
+            value={total}
+            checked={statuses.length === 0}
+            onClick={() => toggleStatus("all")}
+          />
           {TABS.map((s) => (
             <Stat
               key={s}
@@ -398,7 +537,9 @@ export default function PartnerRequestsPage() {
             title={
               statuses.length === 0
                 ? t("pr.empty")
-                : t("pr.noneInStatus", { status: statuses.map(partnerStatusLabel).join(", ") })
+                : t("pr.noneInStatus", {
+                    status: statuses.map(partnerStatusLabel).join(", "),
+                  })
             }
           />
         </div>
@@ -409,7 +550,9 @@ export default function PartnerRequestsPage() {
               <RequestRow
                 key={request.id}
                 request={request}
-                onApprove={(storeName, password) => approve(request, storeName, password)}
+                onApprove={(storeName, password) =>
+                  approve(request, storeName, password)
+                }
                 onReject={() => reject(request)}
                 onRevert={() => revert(request)}
                 busy={busy?.id === request.id ? busy.kind : null}
@@ -420,7 +563,12 @@ export default function PartnerRequestsPage() {
           {hasMore && (
             <div ref={sentinel}>
               {moreFailed ? (
-                <Button variant="outline" className="mt-4 w-full" loading={loadingMore} onClick={loadMore}>
+                <Button
+                  variant="outline"
+                  className="mt-4 w-full"
+                  loading={loadingMore}
+                  onClick={loadMore}
+                >
                   {t("common.retry")}
                 </Button>
               ) : (

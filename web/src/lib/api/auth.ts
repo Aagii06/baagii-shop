@@ -101,7 +101,9 @@ export const phoneOtp = {
   /** The shopper on success; `null` for a wrong or expired code. */
   confirm: async (phone: string, code: string): Promise<Customer | null> => {
     try {
-      const res = await apiFetch<ApiItemResponse<{ token: string; customer: Customer }>>("/auth/verifyOtp", {
+      const res = await apiFetch<
+        ApiItemResponse<{ token: string; customer: Customer }>
+      >("/auth/verifyOtp", {
         method: "POST",
         body: { phone, code },
       });
@@ -115,17 +117,29 @@ export const phoneOtp = {
 
 /** Renames the signed-in shopper. */
 export async function updateProfileName(name: string): Promise<void> {
-  await apiFetch<ApiItemResponse<Customer>>("/auth/me", { method: "PUT", body: { name } });
+  await apiFetch<ApiItemResponse<Customer>>("/auth/me", {
+    method: "PUT",
+    body: { name },
+  });
 }
 
 /** Emails a code to `email` for adding it to the profile. */
 export async function sendEmailCode(email: string): Promise<void> {
-  await apiFetch<ApiItemResponse<null>>("/auth/me/email/sendOtp", { method: "POST", body: { email } });
+  await apiFetch<ApiItemResponse<null>>("/auth/me/email/sendOtp", {
+    method: "POST",
+    body: { email },
+  });
 }
 
 /** Saves `email` on the profile once its emailed `code` checks out. */
-export async function confirmEmail(email: string, code: string): Promise<Customer> {
-  const res = await apiFetch<ApiItemResponse<Customer>>("/auth/me/email", { method: "PUT", body: { email, code } });
+export async function confirmEmail(
+  email: string,
+  code: string,
+): Promise<Customer> {
+  const res = await apiFetch<ApiItemResponse<Customer>>("/auth/me/email", {
+    method: "PUT",
+    body: { email, code },
+  });
   return res.data;
 }
 
@@ -163,12 +177,18 @@ export async function sendSellerOtp(phone: string): Promise<void> {
  * and returns a token proving the phone, valid 30 minutes; `registerSeller`
  * sends it instead of the code.
  */
-export async function verifySellerOtp(phone: string, code: string): Promise<string> {
-  const res = await apiFetch<ApiItemResponse<{ phoneToken: string }>>("/auth/register/verifyOtp", {
-    method: "POST",
-    auth: false,
-    body: { phone, code },
-  });
+export async function verifySellerOtp(
+  phone: string,
+  code: string,
+): Promise<string> {
+  const res = await apiFetch<ApiItemResponse<{ phoneToken: string }>>(
+    "/auth/register/verifyOtp",
+    {
+      method: "POST",
+      auth: false,
+      body: { phone, code },
+    },
+  );
   return res.data.phoneToken;
 }
 
@@ -176,7 +196,10 @@ export async function verifySellerOtp(phone: string, code: string): Promise<stri
 // the store's details; approving it in the admin panel opens the store and
 // its shopper account. The phone is always confirmed first (sendSellerOtp →
 // verifySellerOtp), even for a signed-in shopper.
-export async function registerSeller({ phone, ...details }: SellerRequest): Promise<void> {
+export async function registerSeller({
+  phone,
+  ...details
+}: SellerRequest): Promise<void> {
   await apiFetch<ApiItemResponse<null>>("/auth/register", {
     method: "POST",
     body: { userName: phone, ...details },
@@ -188,9 +211,9 @@ let pendingLogin: Promise<string | null> | null = null;
 // Guarantees an auth token is available before a protected request goes
 // out, logging in as a guest (e.g. for adding products to the cart) if
 // none is stored yet or the previous guest token has expired.
-export function ensureGuestToken(
-  { forceRefresh = false }: { forceRefresh?: boolean } = {}
-): Promise<string | null> {
+export function ensureGuestToken({
+  forceRefresh = false,
+}: { forceRefresh?: boolean } = {}): Promise<string | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
 
   if (forceRefresh) clearAuthToken();

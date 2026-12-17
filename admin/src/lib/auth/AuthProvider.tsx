@@ -1,6 +1,10 @@
 "use client";
 
-import { getUserData, login as loginRequest, type LoginUser } from "@/lib/api/auth";
+import {
+  getUserData,
+  login as loginRequest,
+  type LoginUser,
+} from "@/lib/api/auth";
 import { UNAUTHORIZED_EVENT } from "@/lib/api/client";
 import {
   clearSession,
@@ -61,7 +65,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const stored = getStoredUser();
           finish("authenticated", { ...stored, ...data.user } as LoginUser);
         },
-        () => finish(getAuthToken() ? "authenticated" : "anonymous", getStoredUser())
+        () =>
+          finish(
+            getAuthToken() ? "authenticated" : "anonymous",
+            getStoredUser(),
+          ),
       );
     }
 
@@ -84,7 +92,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(data.token, data.user);
     // Login leaves out a shopper's store; `getUserData` has it. If that call
     // fails the login still stands, just without it until the next load.
-    const extra = await getUserData().then((d) => d.user, () => undefined);
+    const extra = await getUserData().then(
+      (d) => d.user,
+      () => undefined,
+    );
     const full = { ...data.user, ...extra } as LoginUser;
     if (extra) setSession(data.token, full);
     setUser(full);
@@ -107,8 +118,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, role: getRole(user), login, logout, setUser: updateUser }),
-    [status, user, login, logout, updateUser]
+    () => ({
+      status,
+      user,
+      role: getRole(user),
+      login,
+      logout,
+      setUser: updateUser,
+    }),
+    [status, user, login, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

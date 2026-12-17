@@ -76,9 +76,7 @@ interface CartStore {
    * the server; anything with real variant choices returns a redirect so the
    * shopper can pick a size / colour on the product page.
    */
-  quickAdd: (
-    postId: number
-  ) => Promise<{ ok: boolean; redirectTo?: string }>;
+  quickAdd: (postId: number) => Promise<{ ok: boolean; redirectTo?: string }>;
 }
 
 function mapCartDetail(cd: ApiCartDetail): CartItem {
@@ -92,7 +90,8 @@ function mapCartDetail(cd: ApiCartDetail): CartItem {
     price: Number(cd.price),
     image: fileThumbnailUrl(cd.image) ?? "",
     quantity: Number(cd.qty),
-    expiresAt: cd.expiresIn != null ? Date.now() + cd.expiresIn * 1000 : undefined,
+    expiresAt:
+      cd.expiresIn != null ? Date.now() + cd.expiresIn * 1000 : undefined,
   };
 }
 
@@ -112,7 +111,13 @@ export const useCartStore = create<CartStore>((set, get) => ({
   setError: (error) => set({ error }),
 
   resetCart: () =>
-    set({ items: [], cartId: null, syncing: false, hydrated: false, error: null }),
+    set({
+      items: [],
+      cartId: null,
+      syncing: false,
+      hydrated: false,
+      error: null,
+    }),
 
   refreshCart: async () => {
     set({ syncing: true });
@@ -132,7 +137,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
   addLine: async ({ postProductId, branchId, qty = 1 }) => {
     const existing = get().items.find(
-      (item) => item.postProductId === postProductId
+      (item) => item.postProductId === postProductId,
     );
 
     set({ syncing: true });
@@ -144,8 +149,16 @@ export const useCartStore = create<CartStore>((set, get) => ({
         qty: (existing?.quantity ?? 0) + qty,
       });
       await get().refreshCart();
-      const line = get().items.find((item) => item.postProductId === postProductId);
-      if (line) trackAddToCart({ id: line.id, name: line.name, price: line.price, quantity: qty });
+      const line = get().items.find(
+        (item) => item.postProductId === postProductId,
+      );
+      if (line)
+        trackAddToCart({
+          id: line.id,
+          name: line.name,
+          price: line.price,
+          quantity: qty,
+        });
     } catch (err) {
       set({ error: messageOf(err) });
       await get().refreshCart();

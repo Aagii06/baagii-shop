@@ -22,7 +22,13 @@ interface EmailCodeDialogProps {
  * Asks for the code emailed to `email`. Typing the last digit checks it
  * and saves the email straight away — there is no save button.
  */
-export default function EmailCodeDialog({ email, resendIn, onResend, onVerify, onClose }: EmailCodeDialogProps) {
+export default function EmailCodeDialog({
+  email,
+  resendIn,
+  onResend,
+  onVerify,
+  onClose,
+}: EmailCodeDialogProps) {
   const { t } = useLanguage();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,7 +72,10 @@ export default function EmailCodeDialog({ email, resendIn, onResend, onVerify, o
       aria-modal="true"
       aria-labelledby="email-code-title"
     >
-      <div className="absolute inset-0 bg-black/50 animate-in fade-in" onClick={busy ? undefined : onClose} />
+      <div
+        className="absolute inset-0 bg-black/50 animate-in fade-in"
+        onClick={busy ? undefined : onClose}
+      />
 
       <div className="relative z-10 w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl animate-in fade-in zoom-in-95">
         <button
@@ -79,10 +88,15 @@ export default function EmailCodeDialog({ email, resendIn, onResend, onVerify, o
           <X className="h-4 w-4" />
         </button>
 
-        <h2 id="email-code-title" className="pr-8 text-lg font-bold text-foreground">
+        <h2
+          id="email-code-title"
+          className="pr-8 text-lg font-bold text-foreground"
+        >
           {t("profile.email.dialogTitle")}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("profile.email.codeSent", { email })}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("profile.email.codeSent", { email })}
+        </p>
 
         <div className="relative mt-5">
           <input

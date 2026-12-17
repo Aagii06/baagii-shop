@@ -14,10 +14,12 @@ const columns = (Sequelize) => ({
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    for (const [name, spec] of Object.entries(columns(Sequelize))) await queryInterface.addColumn("partnerRequests", name, spec);
+    for (const [name, spec] of Object.entries(columns(Sequelize)))
+      await queryInterface.addColumn("partnerRequests", name, spec);
   },
 
   async down(queryInterface, Sequelize) {
-    for (const name of Object.keys(columns(Sequelize))) await queryInterface.removeColumn("partnerRequests", name);
+    for (const name of Object.keys(columns(Sequelize)))
+      await queryInterface.removeColumn("partnerRequests", name);
   },
 };

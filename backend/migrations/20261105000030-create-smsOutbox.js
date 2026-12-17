@@ -14,9 +14,17 @@ module.exports = {
 
         phonenumber: { type: Sequelize.STRING(20), allowNull: false },
         text: { type: Sequelize.STRING(500), allowNull: false },
-        status: { type: Sequelize.STRING(10), allowNull: false, defaultValue: "pending" },
+        status: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+          defaultValue: "pending",
+        },
         // Утас руу хэдэн удаа өгсөн (утас унтарвал "sending"-ээс дахин өгнө)
-        attempts: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
+        attempts: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
         error: { type: Sequelize.STRING },
         sent_at: { type: Sequelize.STRING },
 

@@ -26,7 +26,7 @@ export default function StepIndicator({ current }: { current: number }) {
                   "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                   done && "bg-emerald-600 text-white",
                   active && "brand-gradient text-white",
-                  !done && !active && "bg-muted text-muted-foreground"
+                  !done && !active && "bg-muted text-muted-foreground",
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" /> : step.n}
@@ -37,8 +37,8 @@ export default function StepIndicator({ current }: { current: number }) {
                   active
                     ? "text-foreground"
                     : done
-                    ? "text-emerald-600"
-                    : "text-muted-foreground"
+                      ? "text-emerald-600"
+                      : "text-muted-foreground",
                 )}
               >
                 {step.label}

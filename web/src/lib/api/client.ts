@@ -8,7 +8,7 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 
 export async function apiFetch<T>(
   path: string,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<T> {
   return request<T>(path, options, false);
 }
@@ -16,7 +16,7 @@ export async function apiFetch<T>(
 async function request<T>(
   path: string,
   { body, auth = true, headers, ...options }: RequestOptions,
-  isRetry: boolean
+  isRetry: boolean,
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Content-Type", "application/json");
@@ -66,7 +66,7 @@ async function request<T>(
       response.status,
       data?.message ?? response.statusText,
       data,
-      data?.errorType
+      data?.errorType,
     );
   }
 

@@ -14,7 +14,12 @@ module.exports = (sequelize, DataTypes) => {
       qty: { type: DataTypes.INTEGER },
       price: { type: DataTypes.DECIMAL(14, 2) },
     },
-    { sequelize, tableName: "storeSettlementItems", modelName: "storeSettlementItems", timestamps: false },
+    {
+      sequelize,
+      tableName: "storeSettlementItems",
+      modelName: "storeSettlementItems",
+      timestamps: false,
+    },
   );
 
   return storeSettlementItems;

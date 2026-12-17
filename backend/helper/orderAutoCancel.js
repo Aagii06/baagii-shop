@@ -4,7 +4,10 @@ const { orders, sequelize } = require("../models");
 const { orderStatuses, unpaidCancelHours } = require("../config/constants");
 const { findOrder, restock } = require("./orderHelper");
 const { voidOrderInvoices } = require("./qpayHelper");
-const { notifyOrderCustomer, notifyOrderStaff } = require("./notificationHelper");
+const {
+  notifyOrderCustomer,
+  notifyOrderStaff,
+} = require("./notificationHelper");
 const { saveLog } = require("../utils/logHelper");
 const { now, FORMAT } = require("./helper");
 
@@ -17,13 +20,19 @@ const { now, FORMAT } = require("./helper");
  */
 module.exports.autoCancelUnpaidOrders = async () => {
   try {
-    const cutoff = moment().utcOffset("+0800").subtract(unpaidCancelHours, "hours").format(FORMAT);
+    const cutoff = moment()
+      .utcOffset("+0800")
+      .subtract(unpaidCancelHours, "hours")
+      .format(FORMAT);
     const rows = await orders.findAll({
       where: {
         status: orderStatuses.pending,
         paid_at: null,
         created_at: { [Op.lte]: cutoff },
-        [Op.or]: [{ payment_method: null }, { payment_method: { [Op.ne]: "bank" } }],
+        [Op.or]: [
+          { payment_method: null },
+          { payment_method: { [Op.ne]: "bank" } },
+        ],
       },
       attributes: ["id", "shop_id"],
       raw: true,
@@ -37,7 +46,12 @@ module.exports.autoCancelUnpaidOrders = async () => {
         try {
           order = await findOrder({ id: row.id, shop_id: row.shop_id }, t);
           // Энэ хооронд төлөгдсөн / баталгаажсан / цуцлагдсан бол алгасна
-          if (!order || order.status !== orderStatuses.pending || order.paid_at || order.payment_method === "bank") {
+          if (
+            !order ||
+            order.status !== orderStatuses.pending ||
+            order.paid_at ||
+            order.payment_method === "bank"
+          ) {
             await t.rollback();
             continue;
           }
@@ -45,9 +59,26 @@ module.exports.autoCancelUnpaidOrders = async () => {
             await restock(item.variant_id, item.qty - item.returned_qty, t);
             await item.update({ returned_qty: item.qty }, { transaction: t });
           }
-          await order.update({ status: orderStatuses.cancelled, cancelled_at: at, updated_at: at }, { transaction: t });
+          await order.update(
+            {
+              status: orderStatuses.cancelled,
+              cancelled_at: at,
+              updated_at: at,
+            },
+            { transaction: t },
+          );
           await saveLog(
-            { shop_id: row.shop_id, object_name: "orders", object_id: order.id, log_action: "cancelled", modify_data: JSON.stringify({ by: "auto", hours: unpaidCancelHours }), created_at: at },
+            {
+              shop_id: row.shop_id,
+              object_name: "orders",
+              object_id: order.id,
+              log_action: "cancelled",
+              modify_data: JSON.stringify({
+                by: "auto",
+                hours: unpaidCancelHours,
+              }),
+              created_at: at,
+            },
             t,
           );
           await t.commit();

@@ -22,7 +22,12 @@ module.exports = (sequelize, DataTypes) => {
       color: { type: DataTypes.STRING },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "attrValues", modelName: "attrValues", timestamps: false },
+    {
+      sequelize,
+      tableName: "attrValues",
+      modelName: "attrValues",
+      timestamps: false,
+    },
   );
 
   return attrValues;

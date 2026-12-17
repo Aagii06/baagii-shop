@@ -13,7 +13,9 @@ import { useEffect, useState } from "react";
 
 // Only same-app paths, so ?next= can't bounce the user to another site.
 function safeNext(value: string | null) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  return value && value.startsWith("/") && !value.startsWith("//")
+    ? value
+    : "/";
 }
 
 export default function LoginForm() {
@@ -59,13 +61,13 @@ export default function LoginForm() {
         className="rounded-2xl border border-border bg-card p-6 shadow-card"
       >
         <h1 className="text-xl font-bold">{t("login.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("login.desc")}
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("login.desc")}</p>
 
         <div className="mt-6 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold">{t("login.phone")}</span>
+            <span className="mb-1.5 block text-sm font-semibold">
+              {t("login.phone")}
+            </span>
             <Input
               type="tel"
               inputMode="numeric"
@@ -84,7 +86,9 @@ export default function LoginForm() {
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold">{t("login.password")}</span>
+            <span className="mb-1.5 block text-sm font-semibold">
+              {t("login.password")}
+            </span>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
@@ -101,18 +105,28 @@ export default function LoginForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+                aria-label={
+                  showPassword
+                    ? t("login.hidePassword")
+                    : t("login.showPassword")
+                }
                 aria-pressed={showPassword}
                 className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
               >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
               </button>
             </div>
           </label>
 
           <div className="-mt-1 text-right">
             <Link
-              href={phone ? `/forgot-password?phone=${phone}` : "/forgot-password"}
+              href={
+                phone ? `/forgot-password?phone=${phone}` : "/forgot-password"
+              }
               className="text-sm font-semibold text-primary-ink hover:underline"
             >
               {t("forgot.link")}

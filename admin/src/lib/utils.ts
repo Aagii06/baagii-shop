@@ -20,7 +20,8 @@ export function formatMNT(amount: number) {
 
 /** Short money for stat tiles: "₮2.5сая", "₮178мянга". Rounds down so a tile never overstates. */
 export function formatMNTCompact(amount: number) {
-  if (amount >= 1_000_000) return `₮${Math.floor(amount / 100_000) / 10}${tr("money.mln")}`;
+  if (amount >= 1_000_000)
+    return `₮${Math.floor(amount / 100_000) / 10}${tr("money.mln")}`;
   if (amount >= 1_000) return `₮${Math.floor(amount / 1_000)}${tr("money.k")}`;
   return formatMNT(amount);
 }
@@ -71,5 +72,7 @@ export function formatWhen(value: Date | string | null | undefined) {
 
 /** Mongolian numbers are 8 digits, read as two groups: "99112233" → "9911 2233". */
 export function formatPhone(digits: string) {
-  return digits.length > 4 ? `${digits.slice(0, 4)} ${digits.slice(4)}` : digits;
+  return digits.length > 4
+    ? `${digits.slice(0, 4)} ${digits.slice(4)}`
+    : digits;
 }

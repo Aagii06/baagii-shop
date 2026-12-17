@@ -1,4 +1,13 @@
-const { products, productVariants, categories, stores, attrs: attrRows, attrValues, sequelize, op } = require("../models");
+const {
+  products,
+  productVariants,
+  categories,
+  stores,
+  attrs: attrRows,
+  attrValues,
+  sequelize,
+  op,
+} = require("../models");
 const { defaultBranch } = require("../config/constants");
 const { toIso, toNumber, now, today } = require("./helper");
 const { saveLog } = require("../utils/logHelper");
@@ -7,20 +16,33 @@ const { saveLog } = require("../utils/logHelper");
 // Admin нь `variants[].attr`, вэб нь eshop-ийн `postProducts` / `postAttrs` хэлбэрийг
 // уншдаг тул нэг өгөгдлөөс хоёуланг нь энд угсарна.
 
-const activeVariants = { model: productVariants, as: "variants", required: false, where: { status: "active" } };
+const activeVariants = {
+  model: productVariants,
+  as: "variants",
+  required: false,
+  where: { status: "active" },
+};
 module.exports.productInclude = [
   activeVariants,
   { model: categories, as: "category", attributes: ["id", "name", "image"] },
-  { model: stores, as: "store", attributes: ["id", "name", "logo"], required: false },
+  {
+    model: stores,
+    as: "store",
+    attributes: ["id", "name", "logo"],
+    required: false,
+  },
 ];
-module.exports.variantOrder = [[{ model: productVariants, as: "variants" }, "order_number", "asc"]];
+module.exports.variantOrder = [
+  [{ model: productVariants, as: "variants" }, "order_number", "asc"],
+];
 
 const money = (value) => toNumber(value).toFixed(2);
 
 // Хямдрал өнөөдөр хүчинтэй эсэх: sale_start..sale_end (огноо багтаана, Улаанбаатарын цагаар).
 // Хугацаа заагаагүй (хуучин) хямдрал үргэлж хүчинтэй.
 const onSale = (product, day = today()) =>
-  (!product?.sale_start || product.sale_start <= day) && (!product?.sale_end || day <= product.sale_end);
+  (!product?.sale_start || product.sale_start <= day) &&
+  (!product?.sale_end || day <= product.sale_end);
 module.exports.onSale = onSale;
 
 /** Бараа / хувилбарын одоо зарагдах үнэ: хямдралын хугацаанаас гадуур бол үндсэн үнэ. */
@@ -32,7 +54,12 @@ module.exports.sellingPrice = sellingPrice;
 
 // Хувилбарыг таних түлхүүр: сонголтын утгууд (attrId:value), сонголтгүй бол нэр
 const signature = (attr, name) =>
-  attr?.length ? attr.map((a) => `${a.attrId}:${String(a.value).trim().toUpperCase()}`).sort().join("|") : `name:${name}`;
+  attr?.length
+    ? attr
+        .map((a) => `${a.attrId}:${String(a.value).trim().toUpperCase()}`)
+        .sort()
+        .join("|")
+    : `name:${name}`;
 
 /**
  * Барааны сонголтууд, утга бүрийн зурагтай нь. Хадгалсан `attrs` байхгүй
@@ -40,17 +67,31 @@ const signature = (attr, name) =>
  * [{ attrId, attrName, viewType, orderNumber, values: [{ attrValueId, value, color, image, images, orderNumber }] }]
  */
 const productAttrs = (product) => {
-  if (Array.isArray(product.attrs) && product.attrs.length > 0) return product.attrs;
+  if (Array.isArray(product.attrs) && product.attrs.length > 0)
+    return product.attrs;
   const attrs = new Map();
   for (const variant of product.variants ?? []) {
     for (const a of variant.attr ?? []) {
       if (!a.value) continue;
       if (!attrs.has(a.attrId))
-        attrs.set(a.attrId, { attrId: a.attrId, attrName: a.attrName ?? "", viewType: "text", orderNumber: attrs.size, values: [] });
+        attrs.set(a.attrId, {
+          attrId: a.attrId,
+          attrName: a.attrName ?? "",
+          viewType: "text",
+          orderNumber: attrs.size,
+          values: [],
+        });
       const attr = attrs.get(a.attrId);
       if (attr.values.some((v) => v.value === a.value)) continue;
       if (a.color || a.image) attr.viewType = "image";
-      attr.values.push({ attrValueId: null, value: a.value, color: a.color ?? null, image: a.image ?? null, images: [], orderNumber: attr.values.length });
+      attr.values.push({
+        attrValueId: null,
+        value: a.value,
+        color: a.color ?? null,
+        image: a.image ?? null,
+        images: [],
+        orderNumber: attr.values.length,
+      });
     }
   }
   return [...attrs.values()];
@@ -58,7 +99,9 @@ const productAttrs = (product) => {
 
 const remainOf = (product) => {
   const variants = product.variants ?? [];
-  return variants.length > 0 ? variants.reduce((sum, v) => sum + (v.remain || 0), 0) : product.qty || 0;
+  return variants.length > 0
+    ? variants.reduce((sum, v) => sum + (v.remain || 0), 0)
+    : product.qty || 0;
 };
 
 // Admin `GET /product` мөр. `qty` нь хувилбарын одоогийн үлдэгдэл — admin түүнийг засна.
@@ -66,7 +109,9 @@ module.exports.toAdminProduct = (product) => ({
   id: product.id,
   companyId: 1,
   storeId: product.store_id ?? null,
-  store: product.store ? { id: product.store.id, name: product.store.name } : null,
+  store: product.store
+    ? { id: product.store.id, name: product.store.name }
+    : null,
   categoryId: product.category_id,
   date: product.date,
   name: product.name,
@@ -99,7 +144,9 @@ module.exports.toAdminProduct = (product) => ({
 // Хувилбарын зураг: өнгө (зурагтай сонголт)-ний утгын эхний зураг
 const variantImage = (attrs, variant) => {
   for (const a of variant.attr ?? []) {
-    const value = attrs.find((attr) => attr.attrId === a.attrId)?.values.find((v) => v.value === a.value);
+    const value = attrs
+      .find((attr) => attr.attrId === a.attrId)
+      ?.values.find((v) => v.value === a.value);
     const image = value?.image ?? value?.images?.[0] ?? a.image;
     if (image) return image;
   }
@@ -118,14 +165,29 @@ module.exports.toWebPost = (product, detail = false) => {
     price: money(sellingPrice(product, product)),
     mainPrice: money(product.main_price),
     // Хямдрал дуусах өдөр (хүчинтэй үед)
-    saleEnd: onSale(product) && toNumber(product.price) < toNumber(product.main_price) ? product.sale_end ?? null : null,
+    saleEnd:
+      onSale(product) && toNumber(product.price) < toNumber(product.main_price)
+        ? (product.sale_end ?? null)
+        : null,
     remain: String(remainOf(product)),
     isActive: !!product.is_active,
     categoryId: product.category_id,
-    category: product.category ? { id: product.category.id, name: product.category.name, image: product.category.image } : undefined,
+    category: product.category
+      ? {
+          id: product.category.id,
+          name: product.category.name,
+          image: product.category.image,
+        }
+      : undefined,
     images: product.images ?? [],
     // Вэб үүнийг брэнд болгон харуулж, шүүлтүүрт ашиглана
-    company: product.store ? { id: product.store.id, name: product.store.name, logo: product.store.logo } : undefined,
+    company: product.store
+      ? {
+          id: product.store.id,
+          name: product.store.name,
+          logo: product.store.logo,
+        }
+      : undefined,
     createdAt: toIso(product.created_at),
     // Сүүлд зассан огноо (засаагүй бол нэмсэн огноо) — вэбийн "шинэ нь эхэндээ" эрэмбэ
     updatedAt: toIso(product.updated_at ?? product.created_at),
@@ -144,8 +206,17 @@ module.exports.toWebPost = (product, detail = false) => {
       price: money(sellingPrice(v, product)),
       mainPrice: money(v.main_price),
       remain: String(v.remain),
-      attr: Object.fromEntries((v.attr ?? []).map((a) => [String(a.attrId), a.value])),
-      postProductBranches: [{ id: v.id, branchId: defaultBranch.id, remain: String(v.remain), branch: defaultBranch }],
+      attr: Object.fromEntries(
+        (v.attr ?? []).map((a) => [String(a.attrId), a.value]),
+      ),
+      postProductBranches: [
+        {
+          id: v.id,
+          branchId: defaultBranch.id,
+          remain: String(v.remain),
+          branch: defaultBranch,
+        },
+      ],
     })),
     postAttrs: attrs.map((a) => ({
       attrId: a.attrId,
@@ -180,18 +251,32 @@ const normalizeAttrs = async (shopId, input, variants) => {
   const catalog = attrs.length
     ? await attrValues.findAll({
         where: { attr_id: attrs.map((a) => a.attrId), status: "active" },
-        include: [{ model: attrRows, as: "attr", attributes: [], where: { shop_id: shopId } }],
+        include: [
+          {
+            model: attrRows,
+            as: "attr",
+            attributes: [],
+            where: { shop_id: shopId },
+          },
+        ],
         raw: true,
       })
     : [];
   return attrs.map((a) => ({
     ...a,
-    viewType: /өнгө/i.test(a.attrName) || a.values.some((v) => v.color || v.image) ? "image" : "text",
+    viewType:
+      /өнгө/i.test(a.attrName) || a.values.some((v) => v.color || v.image)
+        ? "image"
+        : "text",
     values: a.values.map((v) => ({
       ...v,
       attrValueId:
         v.attrValueId ??
-        catalog.find((c) => c.attr_id === a.attrId && c.name.trim().toUpperCase() === v.value.toUpperCase())?.id ??
+        catalog.find(
+          (c) =>
+            c.attr_id === a.attrId &&
+            c.name.trim().toUpperCase() === v.value.toUpperCase(),
+        )?.id ??
         null,
     })),
   }));
@@ -203,7 +288,13 @@ const normalizeAttrs = async (shopId, input, variants) => {
  * устгагдана. `qty` бол үлдэгдэл.
  */
 // storeId - барааны дэлгүүр (stores.id эсвэл null, undefined бол өөрчлөхгүй); шалгалтыг controller хийнэ
-module.exports.saveProduct = async ({ shopId, id = null, body, by, storeId }) => {
+module.exports.saveProduct = async ({
+  shopId,
+  id = null,
+  body,
+  by,
+  storeId,
+}) => {
   const at = now();
   const variantsIn = Array.isArray(body.variants) ? body.variants : [];
   if (!body.name?.trim()) throw "Барааны нэр оруулна уу";
@@ -211,15 +302,27 @@ module.exports.saveProduct = async ({ shopId, id = null, body, by, storeId }) =>
   if (variantsIn.length === 0) throw "Дор хаяж нэг хувилбар оруулна уу";
 
   // Хямдралын үнэ үндсэн үнээс их байж болохгүй (бараа болон хувилбар бүр)
-  const overMain = (row) => toNumber(row.mainPrice) > 0 && toNumber(row.price) > toNumber(row.mainPrice);
-  if (overMain(body) || variantsIn.some(overMain)) throw "Хямдралын үнэ үндсэн үнээс их байж болохгүй";
-  const discounted = [body, ...variantsIn].some((row) => toNumber(row.price) < toNumber(row.mainPrice));
+  const overMain = (row) =>
+    toNumber(row.mainPrice) > 0 &&
+    toNumber(row.price) > toNumber(row.mainPrice);
+  if (overMain(body) || variantsIn.some(overMain))
+    throw "Хямдралын үнэ үндсэн үнээс их байж болохгүй";
+  const discounted = [body, ...variantsIn].some(
+    (row) => toNumber(row.price) < toNumber(row.mainPrice),
+  );
   const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
-  const saleStart = discounted && isDate(body.saleStart) ? body.saleStart : null;
+  const saleStart =
+    discounted && isDate(body.saleStart) ? body.saleStart : null;
   const saleEnd = discounted && isDate(body.saleEnd) ? body.saleEnd : null;
-  if (saleStart && saleEnd && saleStart > saleEnd) throw "Хямдрал эхлэх огноо дуусах огнооноос хойш байж болохгүй";
+  if (saleStart && saleEnd && saleStart > saleEnd)
+    throw "Хямдрал эхлэх огноо дуусах огнооноос хойш байж болохгүй";
 
-  if (!(await categories.count({ where: { id: body.categoryId, shop_id: shopId, status: "active" } }))) throw "Категори олдсонгүй";
+  if (
+    !(await categories.count({
+      where: { id: body.categoryId, shop_id: shopId, status: "active" },
+    }))
+  )
+    throw "Категори олдсонгүй";
 
   const attrs = await normalizeAttrs(shopId, body.attrs, variantsIn);
   const values = {
@@ -242,23 +345,47 @@ module.exports.saveProduct = async ({ shopId, id = null, body, by, storeId }) =>
   try {
     let product;
     if (id) {
-      product = await products.findOne({ where: { id, shop_id: shopId, status: { [op.ne]: "deleted" } }, transaction: t });
+      product = await products.findOne({
+        where: { id, shop_id: shopId, status: { [op.ne]: "deleted" } },
+        transaction: t,
+      });
       if (!product) throw "Бараа олдсонгүй";
-      await product.update({ ...values, updated_by: by, updated_at: at }, { transaction: t });
+      await product.update(
+        { ...values, updated_by: by, updated_at: at },
+        { transaction: t },
+      );
     } else {
-      product = await products.create({ ...values, shop_id: shopId, status: "active", created_by: by, created_at: at }, { transaction: t });
+      product = await products.create(
+        {
+          ...values,
+          shop_id: shopId,
+          status: "active",
+          created_by: by,
+          created_at: at,
+        },
+        { transaction: t },
+      );
     }
 
-    const existing = await productVariants.findAll({ where: { product_id: product.id, status: "active" }, transaction: t });
+    const existing = await productVariants.findAll({
+      where: { product_id: product.id, status: "active" },
+      transaction: t,
+    });
     const kept = new Set();
     let total = 0;
     for (const [i, v] of variantsIn.entries()) {
-      const attr = (v.attr ?? []).filter((a) => a && a.attrId != null && a.value);
+      const attr = (v.attr ?? []).filter(
+        (a) => a && a.attrId != null && a.value,
+      );
       const name = v.name || product.name;
       const sig = signature(attr, name);
       const match =
-        existing.find((e) => !kept.has(e.id) && v.id != null && e.id === Number(v.id)) ??
-        existing.find((e) => !kept.has(e.id) && signature(e.attr, e.name) === sig);
+        existing.find(
+          (e) => !kept.has(e.id) && v.id != null && e.id === Number(v.id),
+        ) ??
+        existing.find(
+          (e) => !kept.has(e.id) && signature(e.attr, e.name) === sig,
+        );
       const qty = Math.max(0, Math.floor(toNumber(v.qty)));
       total += qty;
       const row = {
@@ -272,16 +399,29 @@ module.exports.saveProduct = async ({ shopId, id = null, body, by, storeId }) =>
       };
       if (match) {
         kept.add(match.id);
-        await match.update({ ...row, updated_by: by, updated_at: at }, { transaction: t });
+        await match.update(
+          { ...row, updated_by: by, updated_at: at },
+          { transaction: t },
+        );
       } else {
         await productVariants.create(
-          { ...row, product_id: product.id, code: null, status: "active", created_by: by, created_at: at },
+          {
+            ...row,
+            product_id: product.id,
+            code: null,
+            status: "active",
+            created_by: by,
+            created_at: at,
+          },
           { transaction: t },
         );
       }
     }
     for (const e of existing.filter((e) => !kept.has(e.id)))
-      await e.update({ status: "deleted", deleted_by: by, deleted_at: at }, { transaction: t });
+      await e.update(
+        { status: "deleted", deleted_by: by, deleted_at: at },
+        { transaction: t },
+      );
     await product.update({ qty: total }, { transaction: t });
 
     await saveLog(

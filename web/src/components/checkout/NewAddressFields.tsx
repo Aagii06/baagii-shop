@@ -70,7 +70,7 @@ export const INVALID_AFTER_SUBMIT =
 // previous parent's list never shows while the new one is loading.
 function useList<T>(
   key: number | null,
-  load: (key: number) => Promise<T[]>
+  load: (key: number) => Promise<T[]>,
 ): ListResult<T> {
   const [state, setState] = useState<Loaded<T> | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -84,7 +84,7 @@ function useList<T>(
       },
       () => {
         if (!cancelled) setState({ key, attempt, items: [], error: true });
-      }
+      },
     );
     return () => {
       cancelled = true;
@@ -139,7 +139,7 @@ export default function NewAddressFields({
     onChange((v) =>
       v.addressType && availableTypes.some((a) => a.id === v.addressType!.id)
         ? v
-        : { ...v, addressType: availableTypes[0] ?? null }
+        : { ...v, addressType: availableTypes[0] ?? null },
     );
   }, [types.items, availableTypes, onChange]);
 
@@ -159,7 +159,7 @@ export default function NewAddressFields({
     districtDefaulted.current = true;
     if (value.city?.code !== DEFAULT_CITY_CODE) return;
     const district = districts.items.find(
-      (d) => d.code === DEFAULT_DISTRICT_CODE
+      (d) => d.code === DEFAULT_DISTRICT_CODE,
     );
     if (district)
       onChange((v) => (v.district ? v : { ...v, district, subDistrict: null }));
@@ -190,7 +190,7 @@ export default function NewAddressFields({
                   "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
                   selected
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-foreground hover:border-primary/40"
+                    : "border-border text-foreground hover:border-primary/40",
                 )}
               >
                 {type.name}
@@ -265,12 +265,12 @@ function AreaSelect({
         value={value?.id ?? ""}
         onChange={(e) =>
           onSelect(
-            list.items.find((a) => a.id === Number(e.target.value)) ?? null
+            list.items.find((a) => a.id === Number(e.target.value)) ?? null,
           )
         }
         className={cn(
           "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-          INVALID_AFTER_SUBMIT
+          INVALID_AFTER_SUBMIT,
         )}
       >
         <option value="">

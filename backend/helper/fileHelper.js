@@ -15,11 +15,17 @@ const folderPath = (folder = DEFAULT_FOLDER) => path.join(uploadsRoot, folder);
 // public/uploads доторх folder-ууд (model бүрийнх). products-ыг эхэнд нь — хуучин зургууд тэнд.
 const folders = () => {
   const dirs = fs.existsSync(uploadsRoot)
-    ? fs.readdirSync(uploadsRoot, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+    ? fs
+        .readdirSync(uploadsRoot, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
     : [];
   return [DEFAULT_FOLDER, ...dirs.filter((d) => d !== DEFAULT_FOLDER)];
 };
-const isFolder = (folder) => typeof folder === "string" && /^[A-Za-z]+$/.test(folder) && folders().includes(folder);
+const isFolder = (folder) =>
+  typeof folder === "string" &&
+  /^[A-Za-z]+$/.test(folder) &&
+  folders().includes(folder);
 
 module.exports.uploadsRoot = uploadsRoot;
 
@@ -31,7 +37,8 @@ module.exports.ensureFolders = () => {
     .readdirSync(modelsDir)
     .filter((file) => file.endsWith(".js") && file !== "index.js")
     .map((file) => path.basename(file, ".js"));
-  for (const model of models) fs.mkdirSync(folderPath(model), { recursive: true });
+  for (const model of models)
+    fs.mkdirSync(folderPath(model), { recursive: true });
 };
 module.exports.folderPath = folderPath;
 module.exports.isFolder = isFolder;
@@ -47,7 +54,8 @@ module.exports.findFile = (fileName) => {
   return null;
 };
 
-const isImage = (file) => /^image\/(jpeg|png|webp|gif|svg\+xml)$/.test(file.mimetype);
+const isImage = (file) =>
+  /^image\/(jpeg|png|webp|gif|svg\+xml)$/.test(file.mimetype);
 module.exports.isImage = isImage;
 
 // Зураг бүр 4 файлтай (хуучин backend-ийн saveSharpConverter-ийн санаагаар). Тус бүр size×size
@@ -69,7 +77,8 @@ const folderVariants = () => Object.keys(VARIANTS);
 module.exports.VARIANTS = VARIANTS;
 module.exports.MAIN_SIZE = MAIN_SIZE;
 module.exports.folderVariants = folderVariants;
-module.exports.variantName = (variant, fileName) => `${VARIANTS[variant].prefix}${fileName}`;
+module.exports.variantName = (variant, fileName) =>
+  `${VARIANTS[variant].prefix}${fileName}`;
 
 // Хуулах зургийн дээд хэмжээ — түүнээс томыг formidable татгалзана (api/file/router.js).
 const MAX_UPLOAD_MB = 50;
@@ -77,7 +86,8 @@ module.exports.MAX_UPLOAD_MB = MAX_UPLOAD_MB;
 module.exports.MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 module.exports.TOO_LARGE_MESSAGE = `Зураг ${MAX_UPLOAD_MB}MB-аас ихгүй байх ёстой`;
 // formidable-ийн "файл хэт том" алдаа (code 1009 / HTTP 413)
-module.exports.isTooLarge = (error) => error?.code === 1009 || error?.httpCode === 413;
+module.exports.isTooLarge = (error) =>
+  error?.code === 1009 || error?.httpCode === 413;
 
 // Хадгалахдаа шахна: JPG — mozjpeg 80%, PNG — палитр + хамгийн их шахалт, WEBP — 80%.
 // Хэмжээ (px) нь өргөнөөр багасна, эх формат хэвээр (файлын нэр/өргөтгөл өөрчлөгдөхгүй).
@@ -85,20 +95,42 @@ module.exports.isTooLarge = (error) => error?.code === 1009 || error?.httpCode =
 const QUALITY = 80;
 const encode = (image, target) => {
   const ext = path.extname(target).toLowerCase();
-  if (ext === ".png") return image.png({ compressionLevel: 9, palette: true, quality: QUALITY, effort: 7 });
+  if (ext === ".png")
+    return image.png({
+      compressionLevel: 9,
+      palette: true,
+      quality: QUALITY,
+      effort: 7,
+    });
   if (ext === ".webp") return image.webp({ quality: QUALITY, effort: 4 });
   return image.jpeg({ quality: QUALITY, mozjpeg: true });
 };
-const fitBox = (size) => ({ width: size, height: size, fit: "inside", withoutEnlargement: true });
+const fitBox = (size) => ({
+  width: size,
+  height: size,
+  fit: "inside",
+  withoutEnlargement: true,
+});
 const FORMAT_EXT = { jpeg: [".jpg", ".jpeg"], png: [".png"], webp: [".webp"] };
 const resize = async (source, size, target) => {
-  const info = await encode(sharp(source).rotate().resize(fitBox(size)), target).toFile(target);
+  const info = await encode(
+    sharp(source).rotate().resize(fitBox(size)),
+    target,
+  ).toFile(target);
   const { size: original } = await fs.promises.stat(source);
   const { width, height, format } = await sharp(source).metadata();
   // Хэмжээ нь багасаагүй (жижиг зураг) бөгөөд шахалт нь жинг нэмсэн бол эхийг нь үлдээнэ —
   // зөвхөн формат нь ижил үед (PNG-г .webp нэртэй файлд хуулж болохгүй)
-  const sameFormat = (FORMAT_EXT[format] || []).includes(path.extname(target).toLowerCase());
-  if (sameFormat && width && height && Math.max(width, height) <= size && info.size > original)
+  const sameFormat = (FORMAT_EXT[format] || []).includes(
+    path.extname(target).toLowerCase(),
+  );
+  if (
+    sameFormat &&
+    width &&
+    height &&
+    Math.max(width, height) <= size &&
+    info.size > original
+  )
     await fs.promises.copyFile(source, target);
   return info;
 };
@@ -112,7 +144,10 @@ const makeVariants = async (folder, fileName, source) => {
   const from = source || path.join(dir, fileName);
   await Promise.all(
     folderVariants(folder).map(async (variant) => {
-      const target = path.join(dir, module.exports.variantName(variant, fileName));
+      const target = path.join(
+        dir,
+        module.exports.variantName(variant, fileName),
+      );
       if (fs.existsSync(target)) return;
       try {
         await resize(from, VARIANTS[variant].size, target);
@@ -129,7 +164,11 @@ module.exports.makeVariants = makeVariants;
 // SVG/GIF эх форматаараа. WEBP болгож чадаагүй бол эх файлыг эх өргөтгөлөөр нь хадгална.
 module.exports.saveImage = async (file, folder = DEFAULT_FOLDER) => {
   const uploadPath = folderPath(folder);
-  const ext = path.extname(file.originalFilename || file.newFilename).replace(".", "").toLowerCase() || "jpg";
+  const ext =
+    path
+      .extname(file.originalFilename || file.newFilename)
+      .replace(".", "")
+      .toLowerCase() || "jpg";
   const base = `${moment().utcOffset("+0800").format("YYYYMMDDHHmmss")}_${str.random(12)}`;
   let fileName = `${base}.${ext}`;
   await fs.promises.mkdir(uploadPath, { recursive: true });
@@ -166,9 +205,16 @@ module.exports.servedFile = (file) => {
 module.exports.makeWebpCopy = async (file) => {
   if (!LEGACY.test(file) || !fs.existsSync(file)) return "skipped";
   const copy = webpCopyName(file);
-  if (fs.existsSync(copy) && fs.statSync(copy).mtimeMs >= fs.statSync(file).mtimeMs) return "skipped";
+  if (
+    fs.existsSync(copy) &&
+    fs.statSync(copy).mtimeMs >= fs.statSync(file).mtimeMs
+  )
+    return "skipped";
   const tmp = `${copy}.tmp`;
-  const info = await sharp(file).rotate().webp({ quality: QUALITY, effort: 4 }).toFile(tmp);
+  const info = await sharp(file)
+    .rotate()
+    .webp({ quality: QUALITY, effort: 4 })
+    .toFile(tmp);
   if (info.size >= fs.statSync(file).size) {
     await fs.promises.rm(tmp, { force: true });
     await fs.promises.rm(copy, { force: true });

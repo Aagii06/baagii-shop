@@ -54,13 +54,19 @@ export interface AttrRecord {
 function toAttr(row: AttrRecord, orderNumber: number): Attr {
   const values = (row.attrValues ?? [])
     .filter((v): v is AttrValueRecord & { id: number } => v.id != null)
-    .map((v, i) => ({ id: v.id, value: v.name, color: v.color ?? null, orderNumber: v.orderNumber ?? i }));
+    .map((v, i) => ({
+      id: v.id,
+      value: v.name,
+      color: v.color ?? null,
+      orderNumber: v.orderNumber ?? i,
+    }));
   return {
     id: row.id,
     name: row.name,
     // The backend has no view type (`attrValueTypeId` is text/number/…):
     // colour-like attributes are the ones named so or with swatch colours.
-    viewType: /өнгө/i.test(row.name) || values.some((v) => v.color) ? "image" : "text",
+    viewType:
+      /өнгө/i.test(row.name) || values.some((v) => v.color) ? "image" : "text",
     orderNumber,
     values,
   };
@@ -68,7 +74,9 @@ function toAttr(row: AttrRecord, orderNumber: number): Attr {
 
 /** Its values in the order they're offered. */
 export function sortedValues(attr: AttrRecord) {
-  return [...(attr.attrValues ?? [])].sort((a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0));
+  return [...(attr.attrValues ?? [])].sort(
+    (a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0),
+  );
 }
 
 export async function getAttrRecords() {
@@ -83,8 +91,10 @@ export async function getAttrs(): Promise<Attr[]> {
   const rows = await getAttrRecords();
   const full = await Promise.all(
     rows.map(async (row) =>
-      (row.attrValues?.length ?? 0) < (row.valuesCnt ?? 0) ? ((await getAttr(row.id)) ?? row) : row
-    )
+      (row.attrValues?.length ?? 0) < (row.valuesCnt ?? 0)
+        ? ((await getAttr(row.id)) ?? row)
+        : row,
+    ),
   );
   return full.map(toAttr);
 }
@@ -117,7 +127,11 @@ function valuesBody(input: AttrInput, saved: AttrValueRecord[]) {
 export async function createAttr(input: AttrInput) {
   await apiFetch<ApiItemResponse<AttrRecord | null>>("/attr", {
     method: "POST",
-    body: { name: input.name, attrValueTypeId: "select", attrValues: valuesBody(input, []) },
+    body: {
+      name: input.name,
+      attrValueTypeId: "select",
+      attrValues: valuesBody(input, []),
+    },
   });
 }
 
@@ -138,5 +152,7 @@ export async function updateAttr(attr: AttrRecord, input: AttrInput) {
 }
 
 export async function deleteAttr(id: number) {
-  await apiFetch<ApiItemResponse<AttrRecord | null>>(`/attr/${id}`, { method: "DELETE" });
+  await apiFetch<ApiItemResponse<AttrRecord | null>>(`/attr/${id}`, {
+    method: "DELETE",
+  });
 }

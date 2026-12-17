@@ -15,8 +15,17 @@ const fs = require("fs");
 const path = require("path");
 const sharp = require("sharp");
 const {
-  uploadsRoot, folderPath, folderVariants, makeVariants, variantName, VARIANTS, MAIN_SIZE, resizeImage,
-  isWebpCopy, webpCopyName, makeWebpCopy,
+  uploadsRoot,
+  folderPath,
+  folderVariants,
+  makeVariants,
+  variantName,
+  VARIANTS,
+  MAIN_SIZE,
+  resizeImage,
+  isWebpCopy,
+  webpCopyName,
+  makeWebpCopy,
 } = require("../helper/fileHelper");
 
 const force = process.argv.includes("--force");
@@ -37,25 +46,42 @@ const resizeMain = async (file) => {
 };
 
 (async () => {
-  const dirs = fs.readdirSync(uploadsRoot, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const dirs = fs
+    .readdirSync(uploadsRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
   const total = { images: 0, made: 0, shrunk: 0, webp: 0, failed: 0 };
-  for (const folder of dirs.filter((d) => only.length === 0 || only.includes(d))) {
+  for (const folder of dirs.filter(
+    (d) => only.length === 0 || only.includes(d),
+  )) {
     const dir = folderPath(folder);
     const names = fs
       .readdirSync(dir)
-      .filter((name) => RESIZABLE.test(name) && !isWebpCopy(name) && !prefixes.some((p) => name.startsWith(p)));
+      .filter(
+        (name) =>
+          RESIZABLE.test(name) &&
+          !isWebpCopy(name) &&
+          !prefixes.some((p) => name.startsWith(p)),
+      );
     const count = { made: 0, shrunk: 0, webp: 0, failed: 0 };
     for (const name of names) {
       try {
-        const wanted = folderVariants(folder).map((variant) => path.join(dir, variantName(variant, name)));
+        const wanted = folderVariants(folder).map((variant) =>
+          path.join(dir, variantName(variant, name)),
+        );
         // Хувилбартай нь хамт хуучин WEBP хуулбаруудыг устгана (шинээр үүсгэнэ)
-        if (force) for (const file of wanted) for (const f of [file, webpCopyName(file)]) fs.rmSync(f, { force: true });
+        if (force)
+          for (const file of wanted)
+            for (const f of [file, webpCopyName(file)])
+              fs.rmSync(f, { force: true });
         const missing = wanted.filter((file) => !fs.existsSync(file));
         // Хувилбаруудыг эх (том) зургаас нь эхэлж үүсгээд, дараа нь main-ийг багасгана
         if (missing.length) await makeVariants(folder, name);
         count.made += missing.filter((file) => fs.existsSync(file)).length;
-        if (missing.some((file) => !fs.existsSync(file))) throw new Error("хувилбар үүссэнгүй");
-        if (shrinkMain && (await resizeMain(path.join(dir, name)))) count.shrunk++;
+        if (missing.some((file) => !fs.existsSync(file)))
+          throw new Error("хувилбар үүссэнгүй");
+        if (shrinkMain && (await resizeMain(path.join(dir, name))))
+          count.shrunk++;
         // main + хувилбар бүрийн WEBP хуулбар (эх нь шинэчлэгдсэн бол дахин үүсгэнэ)
         if (webp)
           for (const file of [path.join(dir, name), ...wanted])
@@ -72,7 +98,8 @@ const resizeMain = async (file) => {
           (webp ? `, ${count.webp} WEBP хуулбар` : ""),
       );
     total.images += names.length;
-    for (const key of ["made", "shrunk", "webp", "failed"]) total[key] += count[key];
+    for (const key of ["made", "shrunk", "webp", "failed"])
+      total[key] += count[key];
   }
   console.log(
     `Нийт ${total.images} зураг: ${total.made} хувилбар үүсгэв` +

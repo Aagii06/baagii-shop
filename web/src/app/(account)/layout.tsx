@@ -65,7 +65,9 @@ export default function AccountLayout({
           {/* Phones have no sidebar: orders and addresses lead back to
               /profile, where their menu lives. Cart and saved are bottom-bar
               tabs (MobileBottomNav) and need no back link. */}
-          {!["/profile", "/cart", "/saved"].some((p) => pathname.startsWith(p)) && (
+          {!["/profile", "/cart", "/saved"].some((p) =>
+            pathname.startsWith(p),
+          ) && (
             <Link
               href="/profile"
               className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted lg:hidden"
@@ -74,7 +76,11 @@ export default function AccountLayout({
               {t("seller.backToProfile")}
             </Link>
           )}
-          {needsAuth && (authLoading || !isAuthed) ? <PageLoader className="px-0 py-0 sm:py-0" /> : children}
+          {needsAuth && (authLoading || !isAuthed) ? (
+            <PageLoader className="px-0 py-0 sm:py-0" />
+          ) : (
+            children
+          )}
         </div>
       </div>
     </div>

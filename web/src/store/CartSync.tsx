@@ -17,18 +17,23 @@ export default function CartSync() {
   const nextExpiry = useCartStore((s) =>
     s.items.reduce<number | null>(
       (soonest, item) =>
-        item.expiresAt != null && (soonest == null || item.expiresAt < soonest) ? item.expiresAt : soonest,
-      null
-    )
+        item.expiresAt != null && (soonest == null || item.expiresAt < soonest)
+          ? item.expiresAt
+          : soonest,
+      null,
+    ),
   );
 
   useEffect(() => {
     if (nextExpiry == null) return;
     // A second of slack so the backend sees the line as expired too.
-    const timer = window.setTimeout(() => {
-      lastRefresh.current = Date.now();
-      refreshCart();
-    }, Math.max(0, nextExpiry - Date.now()) + 1000);
+    const timer = window.setTimeout(
+      () => {
+        lastRefresh.current = Date.now();
+        refreshCart();
+      },
+      Math.max(0, nextExpiry - Date.now()) + 1000,
+    );
     return () => window.clearTimeout(timer);
   }, [nextExpiry, refreshCart]);
 

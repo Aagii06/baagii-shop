@@ -24,7 +24,12 @@ module.exports = (sequelize, DataTypes) => {
       order_number: { type: DataTypes.INTEGER, defaultValue: 0 },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "productVariants", modelName: "productVariants", timestamps: false },
+    {
+      sequelize,
+      tableName: "productVariants",
+      modelName: "productVariants",
+      timestamps: false,
+    },
   );
 
   return productVariants;

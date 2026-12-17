@@ -15,7 +15,12 @@ module.exports = (sequelize, DataTypes) => {
       holder: { type: DataTypes.STRING },
       sort: { type: DataTypes.INTEGER },
     },
-    { sequelize, tableName: "storeBankAccounts", modelName: "storeBankAccounts", timestamps: false },
+    {
+      sequelize,
+      tableName: "storeBankAccounts",
+      modelName: "storeBankAccounts",
+      timestamps: false,
+    },
   );
 
   return storeBankAccounts;

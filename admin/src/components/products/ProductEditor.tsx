@@ -6,7 +6,14 @@ import { categoryAttrs, type Category } from "@/lib/api/categories";
 import type { PostDetail, PostInput } from "@/lib/api/posts";
 import { valueKey } from "@/lib/attributes";
 import { toNumber } from "@/lib/utils";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useDirty } from "@/lib/useDirty";
 
 // Numbers are kept as strings while editing so a field can be cleared.
@@ -99,33 +106,60 @@ export function productErrors(form: ProductFormState): ProductErrors {
 }
 
 /** A sale price entered below the price. */
-const discounted = (price: string, salePrice: string) => salePrice !== "" && Number(salePrice) < (Number(price) || 0);
+const discounted = (price: string, salePrice: string) =>
+  salePrice !== "" && Number(salePrice) < (Number(price) || 0);
 /** A sale price above the price. */
-const overPrice = (price: string, salePrice: string) => salePrice !== "" && Number(salePrice) > (Number(price) || 0);
+const overPrice = (price: string, salePrice: string) =>
+  salePrice !== "" && Number(salePrice) > (Number(price) || 0);
 
 /** Variants that are sold, or the product itself while nothing is picked. */
-const pricedRows = (form: ProductFormState, attrs: ProductAttr[], variants: VariantRow[]) =>
-  attrs.some((attr) => attr.values.length > 0) ? variants.filter((row) => !row.off) : [form];
+const pricedRows = (
+  form: ProductFormState,
+  attrs: ProductAttr[],
+  variants: VariantRow[],
+) =>
+  attrs.some((attr) => attr.values.length > 0)
+    ? variants.filter((row) => !row.off)
+    : [form];
 
 /** Whether the product or any of its variants is discounted — the period is asked for then. */
-export function hasDiscount(form: ProductFormState, attrs: ProductAttr[], variants: VariantRow[]) {
-  return [form, ...pricedRows(form, attrs, variants)].some((row) => discounted(row.price, row.salePrice));
+export function hasDiscount(
+  form: ProductFormState,
+  attrs: ProductAttr[],
+  variants: VariantRow[],
+) {
+  return [form, ...pricedRows(form, attrs, variants)].some((row) =>
+    discounted(row.price, row.salePrice),
+  );
 }
 
 /** Whether this variant's sale price is above its price. */
-export const variantOverPrice = (row: VariantRow) => overPrice(row.price, row.salePrice);
+export const variantOverPrice = (row: VariantRow) =>
+  overPrice(row.price, row.salePrice);
 
-export type SaleErrors = Partial<Record<"salePrice" | "variants" | "salePeriod", string>>;
+export type SaleErrors = Partial<
+  Record<"salePrice" | "variants" | "salePeriod", string>
+>;
 
 /** Sale prices above the price, and a discount without a valid period. */
-export function saleErrors(form: ProductFormState, attrs: ProductAttr[], variants: VariantRow[]): SaleErrors {
+export function saleErrors(
+  form: ProductFormState,
+  attrs: ProductAttr[],
+  variants: VariantRow[],
+): SaleErrors {
   const errors: SaleErrors = {};
-  if (overPrice(form.price, form.salePrice)) errors.salePrice = tr("pf.saleOverPrice");
-  if (attrs.some((attr) => attr.values.length > 0) && variants.some((row) => !row.off && variantOverPrice(row)))
+  if (overPrice(form.price, form.salePrice))
+    errors.salePrice = tr("pf.saleOverPrice");
+  if (
+    attrs.some((attr) => attr.values.length > 0) &&
+    variants.some((row) => !row.off && variantOverPrice(row))
+  )
     errors.variants = tr("pf.variantSaleOverPrice");
   if (hasDiscount(form, attrs, variants)) {
-    if (!form.saleStart || !form.saleEnd) errors.salePeriod = tr("pf.salePeriodRequired");
-    else if (form.saleStart > form.saleEnd) errors.salePeriod = tr("pf.salePeriodOrder");
+    if (!form.saleStart || !form.saleEnd)
+      errors.salePeriod = tr("pf.salePeriodRequired");
+    else if (form.saleStart > form.saleEnd)
+      errors.salePeriod = tr("pf.salePeriodOrder");
   }
   return errors;
 }
@@ -147,14 +181,16 @@ export function comboKey(values: Record<string, string>) {
 function combinations(attrs: ProductAttr[]): Record<string, string>[] {
   return attrs
     .filter((attr) => attr.values.length > 0)
-    .reduce<Record<string, string>[]>(
-      (combos, attr) => combos.flatMap((combo) => attr.values.map((v) => ({ ...combo, [attr.key]: v.value }))),
-      [{}]
-    );
+    .reduce<
+      Record<string, string>[]
+    >((combos, attr) => combos.flatMap((combo) => attr.values.map((v) => ({ ...combo, [attr.key]: v.value }))), [{}]);
 }
 
 /** A new combination starts at 0 in stock, priced like the product. */
-function newVariantRow(values: Record<string, string>, form: ProductFormState): VariantRow {
+function newVariantRow(
+  values: Record<string, string>,
+  form: ProductFormState,
+): VariantRow {
   return {
     key: comboKey(values),
     id: null,
@@ -170,16 +206,27 @@ const attrKey = (attrId: number) => String(attrId);
 
 /** An attribute of the catalogue, before any of its values are picked. */
 function emptyAttr(attr: Attr): ProductAttr {
-  return { key: attrKey(attr.id), attrId: attr.id, name: attr.name, viewType: attr.viewType, values: [] };
+  return {
+    key: attrKey(attr.id),
+    attrId: attr.id,
+    name: attr.name,
+    viewType: attr.viewType,
+    values: [],
+  };
 }
 
 // Posts from before categories had attributes may keep several variants
 // apart by name alone; those names become the values of this attribute.
 const VARIANT_NAME_ATTR = "variant-name";
 
-function initialAttrs(post: PostDetail | null, catalogue: Attr[]): ProductAttr[] {
+function initialAttrs(
+  post: PostDetail | null,
+  catalogue: Attr[],
+): ProductAttr[] {
   const products = post?.postProducts ?? [];
-  const postAttrs = [...(post?.postAttrs ?? [])].sort((a, b) => a.orderNumber - b.orderNumber);
+  const postAttrs = [...(post?.postAttrs ?? [])].sort(
+    (a, b) => a.orderNumber - b.orderNumber,
+  );
   if (postAttrs.length === 0) {
     return products.length > 1
       ? [
@@ -188,7 +235,11 @@ function initialAttrs(post: PostDetail | null, catalogue: Attr[]): ProductAttr[]
             attrId: null,
             name: tr("pf.variantDefault"),
             viewType: "text",
-            values: products.map((p) => ({ value: p.variantName, color: null, attrValueId: null })),
+            values: products.map((p) => ({
+              value: p.variantName,
+              color: null,
+              attrValueId: null,
+            })),
           },
         ]
       : [];
@@ -198,7 +249,11 @@ function initialAttrs(post: PostDetail | null, catalogue: Attr[]): ProductAttr[]
     const known = catalogue.find((a) => a.id === attr.attrId);
     const values: AttrValue[] = [...(attr.postAttrValues ?? [])]
       .sort((a, b) => a.orderNumber - b.orderNumber)
-      .map((v) => ({ value: v.value, color: v.color, attrValueId: v.attrValueId }));
+      .map((v) => ({
+        value: v.value,
+        color: v.color,
+        attrValueId: v.attrValueId,
+      }));
     // Values a variant uses without being listed on the attribute.
     for (const p of products) {
       const value = p.attr?.[attr.attrId];
@@ -210,13 +265,18 @@ function initialAttrs(post: PostDetail | null, catalogue: Attr[]): ProductAttr[]
       key: attrKey(attr.attrId),
       attrId: attr.attrId,
       name: known?.name ?? attr.attrName,
-      viewType: known?.viewType ?? (attr.viewType === "image" ? "image" : "text"),
+      viewType:
+        known?.viewType ?? (attr.viewType === "image" ? "image" : "text"),
       values,
     };
   });
 }
 
-function initialRows(post: PostDetail | null, attrs: ProductAttr[], form: ProductFormState) {
+function initialRows(
+  post: PostDetail | null,
+  attrs: ProductAttr[],
+  form: ProductFormState,
+) {
   const rows: Record<string, VariantRow> = {};
   for (const p of post?.postProducts ?? []) {
     const values: Record<string, string> = {};
@@ -250,15 +310,24 @@ function initialRows(post: PostDetail | null, attrs: ProductAttr[], form: Produc
  * product's own, else one attribute value's ("color=ХАР"). Keyed apart from
  * the values so a colour turned off and on again gets its images back.
  */
-export const imageKey = (attrKey = "", value = "") => (attrKey ? `${attrKey}=${valueKey(value)}` : "");
+export const imageKey = (attrKey = "", value = "") =>
+  attrKey ? `${attrKey}=${valueKey(value)}` : "";
 
 function initialImages(post: PostDetail | null, attrs: ProductAttr[]) {
   const images: Record<string, string[]> = { "": post?.images ?? [] };
   for (const attr of attrs) {
-    const postAttr = post?.postAttrs?.find((a) => attr.attrId != null && a.attrId === attr.attrId);
+    const postAttr = post?.postAttrs?.find(
+      (a) => attr.attrId != null && a.attrId === attr.attrId,
+    );
     for (const v of postAttr?.postAttrValues ?? []) {
       // The cover first; the API often repeats it in `images`.
-      const list = [...new Set([v.image, ...(v.images ?? [])].filter((id): id is string => Boolean(id)))];
+      const list = [
+        ...new Set(
+          [v.image, ...(v.images ?? [])].filter((id): id is string =>
+            Boolean(id),
+          ),
+        ),
+      ];
       if (list.length > 0) images[imageKey(attr.key, v.value)] = list;
     }
   }
@@ -281,12 +350,18 @@ function toPostInput(
   attrs: ProductAttr[],
   variants: VariantRow[],
   images: Record<string, string[]>,
-  files: Map<string, File>
+  files: Map<string, File>,
 ): PostInput {
   const used = attrs.filter((attr) => attr.values.length > 0);
   const own = images[""] ?? [];
-  const valueImages = (attrKey: string, value: string) => images[imageKey(attrKey, value)] ?? [];
-  const saved = [...own, ...used.flatMap((attr) => attr.values.flatMap((v) => valueImages(attr.key, v.value)))];
+  const valueImages = (attrKey: string, value: string) =>
+    images[imageKey(attrKey, value)] ?? [];
+  const saved = [
+    ...own,
+    ...used.flatMap((attr) =>
+      attr.values.flatMap((v) => valueImages(attr.key, v.value)),
+    ),
+  ];
   // Without a discount the period is dropped.
   const onSale = hasDiscount(form, attrs, variants);
   return {
@@ -313,9 +388,13 @@ function toPostInput(
         id: row.id,
         values: used.map((attr) => row.values[attr.key]),
         qty: Number(row.qty) || 0,
-        ...(used.length > 0 ? prices(row.price, row.salePrice) : prices(form.price, form.salePrice)),
+        ...(used.length > 0
+          ? prices(row.price, row.salePrice)
+          : prices(form.price, form.salePrice)),
       })),
-    newFiles: Object.fromEntries(saved.flatMap((ref) => (files.has(ref) ? [[ref, files.get(ref)!]] : []))),
+    newFiles: Object.fromEntries(
+      saved.flatMap((ref) => (files.has(ref) ? [[ref, files.get(ref)!]] : [])),
+    ),
   };
 }
 
@@ -325,18 +404,26 @@ function deriveDraft(
   catalogue: Attr[],
   form: ProductFormState,
   allAttrs: ProductAttr[],
-  rows: Record<string, VariantRow>
+  rows: Record<string, VariantRow>,
 ) {
-  const fromCategory = categoryAttrs(categories, form.categoryId ? Number(form.categoryId) : null)
+  const fromCategory = categoryAttrs(
+    categories,
+    form.categoryId ? Number(form.categoryId) : null,
+  )
     .map((id) => catalogue.find((attr) => attr.id === id))
     .filter((attr): attr is Attr => Boolean(attr))
     .map(emptyAttr);
   const byKey = new Map(allAttrs.map((attr) => [attr.key, attr]));
   const attrs = [
     ...fromCategory.map((attr) => byKey.get(attr.key) ?? attr),
-    ...allAttrs.filter((attr) => !fromCategory.some((a) => a.key === attr.key) && attr.values.length > 0),
+    ...allAttrs.filter(
+      (attr) =>
+        !fromCategory.some((a) => a.key === attr.key) && attr.values.length > 0,
+    ),
   ];
-  const variants = combinations(attrs).map((values) => rows[comboKey(values)] ?? newVariantRow(values, form));
+  const variants = combinations(attrs).map(
+    (values) => rows[comboKey(values)] ?? newVariantRow(values, form),
+  );
   return { fromCategory, attrs, variants };
 }
 
@@ -348,7 +435,10 @@ interface ProductEditor {
   /** `/products/new` or `/products/{id}` — the form; variants live under `/variants`. */
   basePath: string;
   form: ProductFormState;
-  setField: <K extends keyof ProductFormState>(key: K, value: ProductFormState[K]) => void;
+  setField: <K extends keyof ProductFormState>(
+    key: K,
+    value: ProductFormState[K],
+  ) => void;
   /** The category's attributes, then any others the product already has values for. */
   attrs: ProductAttr[];
   /** Whether `key` is one of the category's attributes (not left over from another). */
@@ -401,8 +491,16 @@ export function ProductEditorProvider({
     return () => picked.forEach((_, url) => URL.revokeObjectURL(url));
   }, []);
 
-  const value = useMemo<Omit<ProductEditor, "dirty" | "snapshot" | "markSaved">>(() => {
-    const { fromCategory, attrs, variants } = deriveDraft(categories, catalogue, form, allAttrs, rows);
+  const value = useMemo<
+    Omit<ProductEditor, "dirty" | "snapshot" | "markSaved">
+  >(() => {
+    const { fromCategory, attrs, variants } = deriveDraft(
+      categories,
+      catalogue,
+      form,
+      allAttrs,
+      rows,
+    );
 
     return {
       post,
@@ -420,9 +518,11 @@ export function ProductEditorProvider({
             Object.fromEntries(
               Object.entries(prev).map(([k, row]) => [
                 k,
-                row[field] === previous ? { ...row, [field]: String(fieldValue) } : row,
-              ])
-            )
+                row[field] === previous
+                  ? { ...row, [field]: String(fieldValue) }
+                  : row,
+              ]),
+            ),
           );
         }
       },
@@ -434,12 +534,15 @@ export function ProductEditorProvider({
         setAllAttrs((prev) =>
           prev.some((a) => a.key === key)
             ? prev.map((a) => (a.key === key ? { ...a, values } : a))
-            : [...prev, { ...attr, values }]
+            : [...prev, { ...attr, values }],
         );
       },
       variants,
       updateVariant: (row, patch) =>
-        setRows((prev) => ({ ...prev, [row.key]: { ...(prev[row.key] ?? row), ...patch } })),
+        setRows((prev) => ({
+          ...prev,
+          [row.key]: { ...(prev[row.key] ?? row), ...patch },
+        })),
       images,
       addImages: (key, picked) => {
         const refs = picked.map((file) => {
@@ -447,33 +550,53 @@ export function ProductEditorProvider({
           files.current.set(url, file);
           return url;
         });
-        setImages((prev) => ({ ...prev, [key]: [...(prev[key] ?? []), ...refs] }));
+        setImages((prev) => ({
+          ...prev,
+          [key]: [...(prev[key] ?? []), ...refs],
+        }));
       },
       removeImage: (key, ref) => {
-        setImages((prev) => ({ ...prev, [key]: (prev[key] ?? []).filter((r) => r !== ref) }));
+        setImages((prev) => ({
+          ...prev,
+          [key]: (prev[key] ?? []).filter((r) => r !== ref),
+        }));
         if (files.current.delete(ref)) URL.revokeObjectURL(ref);
       },
-      toPostInput: () => toPostInput(form, attrs, variants, images, files.current),
+      toPostInput: () =>
+        toPostInput(form, attrs, variants, images, files.current),
     };
   }, [post, categories, catalogue, form, allAttrs, rows, images]);
 
   // The draft as it would be saved. Picked files show up in `images` as their
   // `blob:` URLs, so the files themselves are left out.
   const draft = useMemo(() => {
-    const { attrs, variants } = deriveDraft(categories, catalogue, form, allAttrs, rows);
+    const { attrs, variants } = deriveDraft(
+      categories,
+      catalogue,
+      form,
+      allAttrs,
+      rows,
+    );
     return toPostInput(form, attrs, variants, images, new Map());
   }, [categories, catalogue, form, allAttrs, rows, images]);
   const { dirty, snapshot, markSaved } = useDirty(draft);
   const editor = useMemo<ProductEditor>(
     () => ({ ...value, dirty, snapshot, markSaved }),
-    [value, dirty, snapshot, markSaved]
+    [value, dirty, snapshot, markSaved],
   );
 
-  return <ProductEditorContext.Provider value={editor}>{children}</ProductEditorContext.Provider>;
+  return (
+    <ProductEditorContext.Provider value={editor}>
+      {children}
+    </ProductEditorContext.Provider>
+  );
 }
 
 export function useProductEditor() {
   const ctx = useContext(ProductEditorContext);
-  if (!ctx) throw new Error("useProductEditor must be used inside <ProductEditorProvider>");
+  if (!ctx)
+    throw new Error(
+      "useProductEditor must be used inside <ProductEditorProvider>",
+    );
   return ctx;
 }

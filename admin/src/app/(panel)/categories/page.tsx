@@ -19,7 +19,14 @@ import {
 import { attrsSummary } from "@/lib/attributes";
 import { useApi } from "@/lib/useApi";
 import { cn, formatQty } from "@/lib/utils";
-import { ChevronRight, GripVertical, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronRight,
+  GripVertical,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -29,7 +36,13 @@ type Flat = Category & { depth: number };
 type Drop = { id: number; place: "before" | "after" | "inside" } | "root";
 
 const sameDrop = (a: Drop | null, b: Drop | null) =>
-  a === b || (a !== null && b !== null && a !== "root" && b !== "root" && a.id === b.id && a.place === b.place);
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a !== "root" &&
+    b !== "root" &&
+    a.id === b.id &&
+    a.place === b.place);
 
 function CategoryRow({
   category,
@@ -62,7 +75,9 @@ function CategoryRow({
     const ok = await confirm({
       title: t("cat.deleteTitle"),
       description: `${t("cat.deleteDesc", { name: category.name })}${
-        category.children.length > 0 ? t("cat.deleteHasChildren", { count: category.children.length }) : ""
+        category.children.length > 0
+          ? t("cat.deleteHasChildren", { count: category.children.length })
+          : ""
       } ${t("common.irreversible")}`,
       confirmLabel: t("common.delete"),
       tone: "danger",
@@ -70,7 +85,8 @@ function CategoryRow({
     if (!ok) return;
     setDeleting(true);
     try {
-      if (await run(() => deleteCategory(category.id), t("cat.deleted"))) onChanged();
+      if (await run(() => deleteCategory(category.id), t("cat.deleted")))
+        onChanged();
     } finally {
       setDeleting(false);
     }
@@ -82,7 +98,7 @@ function CategoryRow({
       className={cn(
         "relative flex items-center gap-2 py-3.5 pr-4 transition-colors",
         dragging && "opacity-40",
-        over === "inside" && "bg-primary-soft ring-2 ring-inset ring-primary"
+        over === "inside" && "bg-primary-soft ring-2 ring-inset ring-primary",
       )}
       style={indent}
     >
@@ -92,7 +108,7 @@ function CategoryRow({
           aria-hidden
           className={cn(
             "pointer-events-none absolute right-4 h-0.5 rounded-full bg-primary",
-            over === "before" ? "-top-px" : "-bottom-px"
+            over === "before" ? "-top-px" : "-bottom-px",
           )}
           style={{ left: `${16 + category.depth * 20}px` }}
         />
@@ -101,11 +117,15 @@ function CategoryRow({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={t(open ? "cat.collapseAria" : "cat.expandAria", { name: category.name })}
+          aria-label={t(open ? "cat.collapseAria" : "cat.expandAria", {
+            name: category.name,
+          })}
           onClick={onToggle}
           className="-ml-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ChevronRight className={cn("size-5 transition-transform", open && "rotate-90")} />
+          <ChevronRight
+            className={cn("size-5 transition-transform", open && "rotate-90")}
+          />
         </button>
       ) : (
         // A leaf has nothing to fold; keeps the names lined up.
@@ -124,13 +144,16 @@ function CategoryRow({
         <GripVertical className="size-5" />
       </button>
       <span
-        className={cn("min-w-0 grow", category.children.length > 0 && "cursor-pointer")}
+        className={cn(
+          "min-w-0 grow",
+          category.children.length > 0 && "cursor-pointer",
+        )}
         onClick={category.children.length > 0 ? onToggle : undefined}
       >
         <span
           className={cn(
             "block truncate text-[15px]",
-            category.depth === 0 ? "font-bold" : "font-semibold"
+            category.depth === 0 ? "font-bold" : "font-semibold",
           )}
         >
           {category.name}
@@ -139,14 +162,22 @@ function CategoryRow({
           {category.children.length > 0 ? (
             t("cat.subCount", { count: formatQty(category.children.length) })
           ) : (
-            <span className={cn(category.attrs.length > 0 && "font-semibold text-primary-ink")}>
+            <span
+              className={cn(
+                category.attrs.length > 0 && "font-semibold text-primary-ink",
+              )}
+            >
               {attrsSummary(category.attrs.map((attr) => attr.name))}
             </span>
           )}
         </span>
       </span>
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/categories/${category.id}`} aria-label={t("cat.editAria", { name: category.name })} title={t("common.edit")}>
+        <Link
+          href={`/categories/${category.id}`}
+          aria-label={t("cat.editAria", { name: category.name })}
+          title={t("common.edit")}
+        >
           <Pencil />
         </Link>
       </Button>
@@ -170,7 +201,8 @@ function CategoryRow({
         className="shrink-0"
         aria-label={t("cat.deleteAria", { name: category.name })}
         title={t("common.delete")}
-        loading={deleting} onClick={onDelete}
+        loading={deleting}
+        onClick={onDelete}
       >
         <Trash2 />
       </Button>
@@ -188,7 +220,10 @@ export default function CategoriesPage() {
   const { run } = useToast();
   const confirm = useConfirm();
 
-  const rows = useMemo<Flat[]>(() => (data ? flattenCategories(data) : []), [data]);
+  const rows = useMemo<Flat[]>(
+    () => (data ? flattenCategories(data) : []),
+    [data],
+  );
   // Folded by default: only top-level categories show until one is opened.
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const visibleRows = useMemo(() => {
@@ -211,10 +246,15 @@ export default function CategoriesPage() {
 
   /** The new parent (`null` = top level) and position among its children for a drop, or `null` if nothing would change. */
   const placement = useCallback(
-    (dragged: Flat, drop: Drop): { parent: Flat | null; index: number } | null => {
+    (
+      dragged: Flat,
+      drop: Drop,
+    ): { parent: Flat | null; index: number } | null => {
       const byId = new Map(rows.map((row) => [row.id, row]));
       const childrenOf = (parent: Flat | null) =>
-        (parent ? parent.children : (data ?? [])).filter((c) => c.id !== dragged.id).map((c) => byId.get(c.id)!);
+        (parent ? parent.children : (data ?? []))
+          .filter((c) => c.id !== dragged.id)
+          .map((c) => byId.get(c.id)!);
       let parent: Flat | null;
       let index: number;
       if (drop === "root") {
@@ -227,17 +267,25 @@ export default function CategoriesPage() {
           parent = target;
           index = expanded.has(target.id) ? 0 : childrenOf(target).length;
         } else {
-          parent = target.parentId != null ? (byId.get(target.parentId) ?? null) : null;
-          index = childrenOf(parent).findIndex((c) => c.id === target.id) + (drop.place === "after" ? 1 : 0);
+          parent =
+            target.parentId != null
+              ? (byId.get(target.parentId) ?? null)
+              : null;
+          index =
+            childrenOf(parent).findIndex((c) => c.id === target.id) +
+            (drop.place === "after" ? 1 : 0);
         }
       }
       if (parent && !canMoveUnder(dragged, parent)) return null;
       // Same parent, same spot: nothing to do.
-      const current = (parent ? parent.children : (data ?? [])).findIndex((c) => c.id === dragged.id);
-      if ((parent?.id ?? null) === dragged.parentId && current === index) return null;
+      const current = (parent ? parent.children : (data ?? [])).findIndex(
+        (c) => c.id === dragged.id,
+      );
+      if ((parent?.id ?? null) === dragged.parentId && current === index)
+        return null;
       return { parent, index };
     },
-    [rows, data, expanded]
+    [rows, data, expanded],
   );
 
   const onDrop = useCallback(
@@ -245,7 +293,12 @@ export default function CategoriesPage() {
       const spot = placement(category, drop);
       if (!spot) return;
       const { parent, index } = spot;
-      if (parent && parent.id !== category.parentId && parent.children.length === 0 && parent.attrs.length > 0) {
+      if (
+        parent &&
+        parent.id !== category.parentId &&
+        parent.children.length === 0 &&
+        parent.attrs.length > 0
+      ) {
         const ok = await confirm({
           title: t("cat.moveTitle"),
           description: t("cat.moveClearsAttrs", { name: parent.name }),
@@ -256,7 +309,10 @@ export default function CategoriesPage() {
       setMoveBusy("saving");
       // A fast server would only flash the overlay; keep it up long enough to see.
       const [moved] = await Promise.all([
-        run(() => moveCategoryTo(category.id, parent?.id ?? null, index), t("cat.moved")),
+        run(
+          () => moveCategoryTo(category.id, parent?.id ?? null, index),
+          t("cat.moved"),
+        ),
         new Promise((resolve) => setTimeout(resolve, 500)),
       ]);
       if (moved) {
@@ -268,11 +324,12 @@ export default function CategoriesPage() {
         setMoveBusy(null);
       }
     },
-    [placement, confirm, run, reload, t]
+    [placement, confirm, run, reload, t],
   );
 
   // The overlay stays until the reloaded list has landed.
-  const showMoveBusy = moveBusy === "saving" || (moveBusy === "reloading" && loading);
+  const showMoveBusy =
+    moveBusy === "saving" || (moveBusy === "reloading" && loading);
 
   // Dragging works with a pointer or a finger: the handle starts it, and
   // everything after is tracked on the window. The top or bottom quarter of
@@ -285,7 +342,9 @@ export default function CategoriesPage() {
     let frame = 0;
 
     const targetAt = (x: number, y: number): Drop | null => {
-      const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop]");
+      const el = document
+        .elementFromPoint(x, y)
+        ?.closest<HTMLElement>("[data-drop]");
       const zone = el?.dataset.drop;
       if (!el || !zone) return null;
       let drop: Drop;
@@ -297,16 +356,38 @@ export default function CategoriesPage() {
         const at = (y - rect.top) / rect.height;
         // The deepest level takes no subcategories, so it only splits in half.
         const nests = canMoveUnder(dragged, target);
-        const place = nests ? (at < 0.25 ? "before" : at > 0.75 ? "after" : "inside") : at < 0.5 ? "before" : "after";
+        const place = nests
+          ? at < 0.25
+            ? "before"
+            : at > 0.75
+              ? "after"
+              : "inside"
+          : at < 0.5
+            ? "before"
+            : "after";
         // Below an open parent is above its first child: drop inside it instead.
-        drop = { id: target.id, place: place === "after" && expanded.has(target.id) && nests ? "inside" : place };
+        drop = {
+          id: target.id,
+          place:
+            place === "after" && expanded.has(target.id) && nests
+              ? "inside"
+              : place,
+        };
       }
       return placement(dragged, drop) ? drop : null;
     };
     const onMove = (e: PointerEvent) => {
       pointerY = e.clientY;
       const over = targetAt(e.clientX, e.clientY);
-      setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, over: sameDrop(d.over, over) ? d.over : over });
+      setDrag(
+        (d) =>
+          d && {
+            ...d,
+            x: e.clientX,
+            y: e.clientY,
+            over: sameDrop(d.over, over) ? d.over : over,
+          },
+      );
     };
     const onUp = (e: PointerEvent) => {
       const over = targetAt(e.clientX, e.clientY);
@@ -372,7 +453,13 @@ export default function CategoriesPage() {
                 reload();
               }}
               dragging={category.id === dragId}
-              over={drag?.over && drag.over !== "root" && drag.over.id === category.id ? drag.over.place : null}
+              over={
+                drag?.over &&
+                drag.over !== "root" &&
+                drag.over.id === category.id
+                  ? drag.over.place
+                  : null
+              }
               onDragStart={(id, x, y) => setDrag({ id, x, y, over: null })}
               open={expanded.has(category.id)}
               onToggle={() => toggle(category.id)}
@@ -389,7 +476,9 @@ export default function CategoriesPage() {
               data-drop="root"
               className={cn(
                 "fixed inset-x-4 bottom-24 z-40 mx-auto flex h-14 max-w-sm items-center justify-center rounded-2xl border-2 border-dashed bg-background/95 text-sm font-semibold shadow-soft backdrop-blur transition-colors",
-                drag.over === "root" ? "border-primary bg-primary-soft text-primary-ink" : "border-border text-muted-foreground"
+                drag.over === "root"
+                  ? "border-primary bg-primary-soft text-primary-ink"
+                  : "border-border text-muted-foreground",
               )}
             >
               {t("cat.dropRoot")}

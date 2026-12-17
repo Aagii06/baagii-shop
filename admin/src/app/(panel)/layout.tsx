@@ -11,14 +11,21 @@ import { useEffect } from "react";
 
 // Client-side guard: the token lives in localStorage, so the server can't
 // see it. The backend still enforces auth on every request.
-export default function PanelLayout({ children }: { children: React.ReactNode }) {
+export default function PanelLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { status, role } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (status === "anonymous") {
-      const next = pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
+      const next =
+        pathname && pathname !== "/"
+          ? `?next=${encodeURIComponent(pathname)}`
+          : "";
       router.replace(`/login${next}`);
     }
   }, [status, pathname, router]);

@@ -45,8 +45,10 @@ export default function Thumb({
     <span
       className={cn(
         "relative block shrink-0 overflow-hidden rounded-lg border border-border",
-        missing ? "flex items-center justify-center bg-muted" : loadedSrc !== src && "img-skeleton",
-        className
+        missing
+          ? "flex items-center justify-center bg-muted"
+          : loadedSrc !== src && "img-skeleton",
+        className,
       )}
       style={size ? { width: size, height: size } : undefined}
     >
@@ -55,7 +57,11 @@ export default function Thumb({
       ) : missing ? (
         // Small fixed boxes get the small logo file, everything else the medium one.
         <Image
-          src={size && size <= 96 ? "/images/no-image-sm.png" : "/images/no-image-md.png"}
+          src={
+            size && size <= 96
+              ? "/images/no-image-sm.png"
+              : "/images/no-image-md.png"
+          }
           alt=""
           fill
           sizes={size ? `${size}px` : "(min-width: 28rem) 28rem, 100vw"}
@@ -68,11 +74,16 @@ export default function Thumb({
           alt={alt}
           fill
           sizes={size ? `${size}px` : "(min-width: 28rem) 28rem, 100vw"}
-          className={cn("object-cover transition-opacity", loadedSrc === src ? "opacity-100" : "opacity-0")}
+          className={cn(
+            "object-cover transition-opacity",
+            loadedSrc === src ? "opacity-100" : "opacity-0",
+          )}
           loading={eager ? "eager" : undefined}
           unoptimized
           onLoad={() => setLoadedSrc(src)}
-          onError={() => setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]))}
+          onError={() =>
+            setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]))
+          }
         />
       )}
     </span>

@@ -3,10 +3,22 @@
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Card } from "@/components/ui/card";
-import { ChevronRight, CreditCard, LayoutGrid, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import {
+  ChevronRight,
+  CreditCard,
+  LayoutGrid,
+  SlidersHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 
-const MENU: { href: string; labelKey: string; descKey: string; icon: LucideIcon; tone: string }[] = [
+const MENU: {
+  href: string;
+  labelKey: string;
+  descKey: string;
+  icon: LucideIcon;
+  tone: string;
+}[] = [
   {
     href: "/categories",
     labelKey: "common.category",
@@ -53,8 +65,12 @@ export default function SettingsPage() {
                     <Icon className="size-5" />
                   </span>
                   <span className="min-w-0 grow">
-                    <span className="block truncate text-[15px] font-bold">{t(labelKey)}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{t(descKey)}</span>
+                    <span className="block truncate text-[15px] font-bold">
+                      {t(labelKey)}
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {t(descKey)}
+                    </span>
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                 </Link>

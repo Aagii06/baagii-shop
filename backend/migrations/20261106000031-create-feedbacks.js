@@ -17,7 +17,11 @@ module.exports = {
         email: { type: Sequelize.STRING(150), allowNull: false },
         subject: { type: Sequelize.STRING(200), allowNull: false },
         message: { type: Sequelize.TEXT, allowNull: false },
-        status: { type: Sequelize.STRING(10), allowNull: false, defaultValue: "new" },
+        status: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+          defaultValue: "new",
+        },
         // Илгээгчийн IP (спам шалгахад)
         ip: { type: Sequelize.STRING(64) },
 

@@ -53,17 +53,25 @@ export interface PaymentSettingsInput {
 }
 
 export async function getPaymentSettings(): Promise<PaymentSettings> {
-  const res = await apiFetch<ApiItemResponse<PaymentSettings>>("/paymentSetting");
+  const res =
+    await apiFetch<ApiItemResponse<PaymentSettings>>("/paymentSetting");
   return res.data;
 }
 
 /** Readable by any signed-in staff member (the new-order page needs it). */
 export async function getDeliverySettings(): Promise<DeliverySettings> {
-  const res = await apiFetch<ApiItemResponse<DeliverySettings>>("/paymentSetting/delivery");
+  const res = await apiFetch<ApiItemResponse<DeliverySettings>>(
+    "/paymentSetting/delivery",
+  );
   return res.data;
 }
 
-export async function savePaymentSettings(input: PaymentSettingsInput): Promise<PaymentSettings> {
-  const res = await apiFetch<ApiItemResponse<PaymentSettings>>("/paymentSetting", { method: "PUT", body: input });
+export async function savePaymentSettings(
+  input: PaymentSettingsInput,
+): Promise<PaymentSettings> {
+  const res = await apiFetch<ApiItemResponse<PaymentSettings>>(
+    "/paymentSetting",
+    { method: "PUT", body: input },
+  );
   return res.data;
 }

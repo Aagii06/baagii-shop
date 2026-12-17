@@ -23,7 +23,9 @@ export default function RelatedProducts({ product }: RelatedProductsProps) {
         const sameCategory = product.category
           ? others.filter((p) => p.category === product.category)
           : [];
-        setRelated((sameCategory.length > 0 ? sameCategory : others).slice(0, 4));
+        setRelated(
+          (sameCategory.length > 0 ? sameCategory : others).slice(0, 4),
+        );
       })
       .catch(() => setRelated([]));
   }, [product.id, product.category]);

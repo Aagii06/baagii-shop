@@ -6,7 +6,13 @@ const bar = "block rounded-md bg-muted";
  * Placeholder shaped like the partner-requests summary strip and list, shown
  * while it loads. `stats` off leaves out the strip (already shown, e.g. on a tab switch).
  */
-export default function PartnerRequestsSkeleton({ rows = 5, stats = true }: { rows?: number; stats?: boolean }) {
+export default function PartnerRequestsSkeleton({
+  rows = 5,
+  stats = true,
+}: {
+  rows?: number;
+  stats?: boolean;
+}) {
   return (
     <div aria-hidden className="animate-pulse">
       {stats && (

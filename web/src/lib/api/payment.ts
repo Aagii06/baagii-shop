@@ -39,12 +39,16 @@ export interface QpayInvoice {
 }
 
 export async function getPaymentMethods(): Promise<PaymentMethods> {
-  const res = await apiFetch<ApiItemResponse<PaymentMethods>>("/payment/methods");
+  const res =
+    await apiFetch<ApiItemResponse<PaymentMethods>>("/payment/methods");
   return res.data;
 }
 
 /** Reuses the order's open invoice while the amount is unchanged. */
 export async function createQpayInvoice(orderId: string): Promise<QpayInvoice> {
-  const res = await apiFetch<ApiItemResponse<QpayInvoice>>(`/order/${orderId}/qpay`, { method: "POST" });
+  const res = await apiFetch<ApiItemResponse<QpayInvoice>>(
+    `/order/${orderId}/qpay`,
+    { method: "POST" },
+  );
   return res.data;
 }

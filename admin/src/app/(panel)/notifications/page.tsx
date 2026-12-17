@@ -1,7 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -10,7 +14,22 @@ import {
   type NotificationType,
 } from "@/lib/api/notifications";
 import { cn, formatWhen } from "@/lib/utils";
-import { ArrowLeft, Bell, CheckCheck, CircleDollarSign, CircleX, Clock, Handshake, Loader2, MessageSquareText, PackageCheck, PackageMinus, ReceiptText, Undo2, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Bell,
+  CheckCheck,
+  CircleDollarSign,
+  CircleX,
+  Clock,
+  Handshake,
+  Loader2,
+  MessageSquareText,
+  PackageCheck,
+  PackageMinus,
+  ReceiptText,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -18,13 +37,25 @@ const PAGE_SIZE = 30;
 
 const ICON: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   order: { icon: ReceiptText, tone: "bg-tint-blue text-tint-blue-ink" },
-  order_paid: { icon: CircleDollarSign, tone: "bg-tint-mint text-tint-mint-ink" },
-  order_confirmed: { icon: PackageCheck, tone: "bg-tint-mint text-tint-mint-ink" },
-  order_cancelled: { icon: CircleX, tone: "bg-destructive/10 text-destructive" },
+  order_paid: {
+    icon: CircleDollarSign,
+    tone: "bg-tint-mint text-tint-mint-ink",
+  },
+  order_confirmed: {
+    icon: PackageCheck,
+    tone: "bg-tint-mint text-tint-mint-ink",
+  },
+  order_cancelled: {
+    icon: CircleX,
+    tone: "bg-destructive/10 text-destructive",
+  },
   order_returned: { icon: Undo2, tone: "bg-tint-peach text-tint-peach-ink" },
   order_overdue: { icon: Clock, tone: "bg-tint-peach text-tint-peach-ink" },
   partner: { icon: Handshake, tone: "bg-tint-peach text-tint-peach-ink" },
-  feedback: { icon: MessageSquareText, tone: "bg-primary-soft text-primary-ink" },
+  feedback: {
+    icon: MessageSquareText,
+    tone: "bg-primary-soft text-primary-ink",
+  },
   low_stock: { icon: PackageMinus, tone: "bg-destructive/10 text-destructive" },
 };
 
@@ -49,9 +80,10 @@ export default function NotificationsPage() {
           setCount(page.count);
           setUnread(page.unread);
         },
-        (err: unknown) => setError(err instanceof Error ? err : new Error(String(err)))
+        (err: unknown) =>
+          setError(err instanceof Error ? err : new Error(String(err))),
       ),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -74,7 +106,10 @@ export default function NotificationsPage() {
     setLoadingMore(true);
     try {
       const page = await getNotifications(rows.length, PAGE_SIZE);
-      setRows((prev) => [...(prev ?? []), ...page.rows.filter((r) => !prev?.some((p) => p.id === r.id))]);
+      setRows((prev) => [
+        ...(prev ?? []),
+        ...page.rows.filter((r) => !prev?.some((p) => p.id === r.id)),
+      ]);
       setCount(page.count);
     } catch {
       // The button stays; tapping it again retries.
@@ -85,7 +120,11 @@ export default function NotificationsPage() {
 
   function open(item: AppNotification) {
     if (!item.read) {
-      setRows((prev) => prev?.map((r) => (r.id === item.id ? { ...r, read: true } : r)) ?? prev);
+      setRows(
+        (prev) =>
+          prev?.map((r) => (r.id === item.id ? { ...r, read: true } : r)) ??
+          prev,
+      );
       setUnread((n) => Math.max(0, n - 1));
       void markNotificationRead(item.id).catch(() => {});
     }
@@ -109,7 +148,9 @@ export default function NotificationsPage() {
         >
           <ArrowLeft className="size-5" />
         </button>
-        <h1 className="min-w-0 grow truncate text-lg font-extrabold leading-tight">{t("nt.title")}</h1>
+        <h1 className="min-w-0 grow truncate text-lg font-extrabold leading-tight">
+          {t("nt.title")}
+        </h1>
       </header>
 
       {/* Always here (disabled with nothing unread), so "mark all read" is easy to find. */}
@@ -118,12 +159,16 @@ export default function NotificationsPage() {
           <span
             className={cn(
               "grid h-6 min-w-6 place-items-center rounded-full px-2 font-mono text-xs font-bold",
-              unread > 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              unread > 0
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
             )}
           >
             {unread}
           </span>
-          <span className="min-w-0 grow truncate text-sm font-medium text-muted-foreground">{t("nt.unreadCount")}</span>
+          <span className="min-w-0 grow truncate text-sm font-medium text-muted-foreground">
+            {t("nt.unreadCount")}
+          </span>
           <button
             type="button"
             onClick={readAll}
@@ -144,7 +189,11 @@ export default function NotificationsPage() {
         <LoadingState />
       ) : rows.length === 0 ? (
         <div className="pt-4">
-          <EmptyState icon={Bell} title={t("nt.empty")} description={t("nt.emptyHint")} />
+          <EmptyState
+            icon={Bell}
+            title={t("nt.empty")}
+            description={t("nt.emptyHint")}
+          />
         </div>
       ) : (
         <>
@@ -158,24 +207,41 @@ export default function NotificationsPage() {
                     onClick={() => open(item)}
                     className={cn(
                       "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60",
-                      !item.read && "bg-primary-soft/40"
+                      !item.read && "bg-primary-soft/40",
                     )}
                   >
-                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", tone)}>
+                    <span
+                      className={cn(
+                        "grid size-10 shrink-0 place-items-center rounded-full",
+                        tone,
+                      )}
+                    >
                       <Icon className="size-5" />
                     </span>
                     <span className="min-w-0 grow">
-                      <span className={cn("block text-[15px] leading-snug", item.read ? "font-medium" : "font-bold")}>
+                      <span
+                        className={cn(
+                          "block text-[15px] leading-snug",
+                          item.read ? "font-medium" : "font-bold",
+                        )}
+                      >
                         {item.title}
                       </span>
                       {item.body && (
-                        <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{item.body}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
+                          {item.body}
+                        </span>
                       )}
                       <span className="mt-1 block font-mono text-xs text-muted-foreground">
                         {formatWhen(item.createdAt)}
                       </span>
                     </span>
-                    {!item.read && <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" />}
+                    {!item.read && (
+                      <span
+                        aria-hidden
+                        className="mt-2 size-2.5 shrink-0 rounded-full bg-primary"
+                      />
+                    )}
                   </button>
                 </li>
               );

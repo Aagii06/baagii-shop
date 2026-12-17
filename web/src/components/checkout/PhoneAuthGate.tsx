@@ -39,7 +39,10 @@ export default function PhoneAuthGate() {
   const phoneValid = digitsOnly(phone).length === PHONE_LENGTH;
   const codeValid = code.length === CODE_LENGTH;
   const phoneError =
-    error ?? (phoneTouched && phone.length > 0 && !phoneValid ? t("checkout.auth.invalidPhone") : null);
+    error ??
+    (phoneTouched && phone.length > 0 && !phoneValid
+      ? t("checkout.auth.invalidPhone")
+      : null);
 
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +56,11 @@ export default function PhoneAuthGate() {
       await requestOtp(phone.trim());
       setStep("code");
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("checkout.auth.invalidPhone"));
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("checkout.auth.invalidPhone"),
+      );
     } finally {
       setBusy(false);
     }
@@ -87,7 +94,10 @@ export default function PhoneAuthGate() {
       {step === "phone" ? (
         <form onSubmit={handleSendCode} noValidate className="mt-6 space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor={`${phoneErrorId}-input`} className="text-sm font-medium text-foreground">
+            <label
+              htmlFor={`${phoneErrorId}-input`}
+              className="text-sm font-medium text-foreground"
+            >
               {t("checkout.auth.phoneLabel")}
             </label>
             <PhoneInput
@@ -124,7 +134,10 @@ export default function PhoneAuthGate() {
       ) : (
         <form onSubmit={handleVerify} noValidate className="mt-6 space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor={`${codeErrorId}-input`} className="text-sm font-medium text-foreground">
+            <label
+              htmlFor={`${codeErrorId}-input`}
+              className="text-sm font-medium text-foreground"
+            >
               {t("checkout.auth.codeLabel")}
             </label>
             <Input
@@ -142,7 +155,10 @@ export default function PhoneAuthGate() {
               }}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? codeErrorId : undefined}
-              className={cn("text-center text-lg tracking-[0.5em]", error && invalidField)}
+              className={cn(
+                "text-center text-lg tracking-[0.5em]",
+                error && invalidField,
+              )}
             />
             {error ? (
               <p id={codeErrorId} className="text-xs text-destructive">

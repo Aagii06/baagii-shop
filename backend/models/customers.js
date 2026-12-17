@@ -17,7 +17,12 @@ module.exports = (sequelize, DataTypes) => {
       email: { type: DataTypes.STRING },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "customers", modelName: "customers", timestamps: false },
+    {
+      sequelize,
+      tableName: "customers",
+      modelName: "customers",
+      timestamps: false,
+    },
   );
 
   return customers;

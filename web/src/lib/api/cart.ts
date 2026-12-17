@@ -72,7 +72,7 @@ export async function addProductToCart(payload: AddProductToCartPayload) {
     {
       method: "POST",
       body: { cartDetailId: 0, ...payload },
-    }
+    },
   );
   // Per the doc `data` is nullable even on success; a successful add/update
   // always carries the line, so treat a missing body as a failure.
@@ -93,14 +93,14 @@ export function deleteCart(cartId: number) {
 
 export async function getActiveCarts() {
   const res = await apiFetch<ApiListResponse<ApiActiveCart>>(
-    "/cart/getActiveCarts"
+    "/cart/getActiveCarts",
   );
   return res.data.rows;
 }
 
 export async function getCartsProductCnt() {
   const res = await apiFetch<ApiItemResponse<number>>(
-    "/cart/getCartsProductCnt"
+    "/cart/getCartsProductCnt",
   );
   return res.data;
 }
@@ -118,11 +118,11 @@ export interface CreatePaymentAndInvoicePayload {
 // Return shape unconfirmed (generic Swagger placeholder). Not yet wired
 // into the checkout flow — see conversation for why.
 export async function createPaymentAndInvoice(
-  payload: CreatePaymentAndInvoicePayload
+  payload: CreatePaymentAndInvoicePayload,
 ) {
   const res = await apiFetch<ApiItemResponse<unknown>>(
     "/cart/createPaymentAndInvoice",
-    { method: "POST", body: payload }
+    { method: "POST", body: payload },
   );
   return res.data;
 }

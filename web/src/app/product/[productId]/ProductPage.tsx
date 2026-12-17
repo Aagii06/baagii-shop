@@ -40,11 +40,13 @@ import Link from "next/link";
 
 function findMatchingVariant(
   variants: ProductVariant[],
-  selectedAttrs: Record<number, string>
+  selectedAttrs: Record<number, string>,
 ) {
   return (
     variants.find((v) =>
-      Object.entries(selectedAttrs).every(([attrId, value]) => v.attrs[Number(attrId)] === value)
+      Object.entries(selectedAttrs).every(
+        ([attrId, value]) => v.attrs[Number(attrId)] === value,
+      ),
     ) ?? null
   );
 }
@@ -63,7 +65,9 @@ export default function ProductPage() {
   const productId = useRouteId("productId", 1);
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const [selectedAttrs, setSelectedAttrs] = useState<Record<number, string>>({});
+  const [selectedAttrs, setSelectedAttrs] = useState<Record<number, string>>(
+    {},
+  );
   const [activeThumb, setActiveThumb] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -79,7 +83,12 @@ export default function ProductPage() {
       .then((p) => {
         if (!cancelled) {
           setProduct(p);
-          trackViewItem({ id: p.id, name: p.name, price: p.price, category: p.category });
+          trackViewItem({
+            id: p.id,
+            name: p.name,
+            price: p.price,
+            category: p.category,
+          });
           addViewed(p);
           setSelectedAttrs(p.variants[0]?.attrs ?? {});
           setActiveThumb(0);
@@ -97,8 +106,9 @@ export default function ProductPage() {
   }, [productId, addViewed]);
 
   const currentVariant = useMemo(
-    () => (product ? findMatchingVariant(product.variants, selectedAttrs) : null),
-    [product, selectedAttrs]
+    () =>
+      product ? findMatchingVariant(product.variants, selectedAttrs) : null,
+    [product, selectedAttrs],
   );
 
   useEffect(() => {
@@ -131,14 +141,14 @@ export default function ProductPage() {
     new Set(
       product.attrs
         .flatMap((attr) =>
-          attr.values.filter((v) => selectedAttrs[attr.id] === v.value)
+          attr.values.filter((v) => selectedAttrs[attr.id] === v.value),
         )
         .flatMap((v) => [v.image, ...(v.images ?? [])])
-        .filter((url): url is string => !!url)
-    )
+        .filter((url): url is string => !!url),
+    ),
   );
   const images =
-    selectedAttrImages.length > 0 ? selectedAttrImages : product.images ?? [];
+    selectedAttrImages.length > 0 ? selectedAttrImages : (product.images ?? []);
 
   const handleGalleryScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -156,7 +166,7 @@ export default function ProductPage() {
   };
   const price = currentVariant?.price ?? product.price;
   const originalPrice = currentVariant?.originalPrice ?? product.originalPrice;
-  const stock = currentVariant ? currentVariant.stock : product.stock ?? 0;
+  const stock = currentVariant ? currentVariant.stock : (product.stock ?? 0);
   const canAddToCart =
     (!hasVariants || currentVariant !== null) &&
     stock > 0 &&
@@ -223,7 +233,11 @@ export default function ProductPage() {
                 ))}
               </div>
             ) : (
-              <SafeImage alt={product.name} fallback="lg" className="w-full aspect-square object-contain bg-white" />
+              <SafeImage
+                alt={product.name}
+                fallback="lg"
+                className="w-full aspect-square object-contain bg-white"
+              />
             )}
             {images.length > 0 && (
               <button
@@ -281,7 +295,9 @@ export default function ProductPage() {
                       aria-label={`Go to image ${i + 1}`}
                       className={cn(
                         "h-1.5 rounded-full transition-all",
-                        i === activeThumb ? "w-4 bg-primary" : "w-1.5 bg-foreground/25"
+                        i === activeThumb
+                          ? "w-4 bg-primary"
+                          : "w-1.5 bg-foreground/25",
                       )}
                     />
                   ))}
@@ -297,7 +313,7 @@ export default function ProductPage() {
                   onClick={() => setActiveThumb(i)}
                   className={cn(
                     "h-16 w-16 shrink-0 rounded-lg overflow-hidden border-2 transition-colors",
-                    activeThumb === i ? "border-primary" : "border-transparent"
+                    activeThumb === i ? "border-primary" : "border-transparent",
                   )}
                 >
                   <SafeImage
@@ -380,14 +396,16 @@ export default function ProductPage() {
                     return (
                       <button
                         key={val.value}
-                        onClick={() => handleSelectAttrValue(attr.id, val.value)}
+                        onClick={() =>
+                          handleSelectAttrValue(attr.id, val.value)
+                        }
                         title={val.value}
                         aria-label={val.value}
                         className={cn(
                           "h-14 w-14 rounded-lg overflow-hidden border-2 transition-shadow",
                           isSelected
                             ? "border-primary shadow-[0_0_0_2px_var(--background)]"
-                            : "border-border"
+                            : "border-border",
                         )}
                         style={
                           val.image
@@ -415,7 +433,7 @@ export default function ProductPage() {
                         "px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors",
                         isSelected
                           ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-foreground hover:border-primary/50"
+                          : "border-border text-foreground hover:border-primary/50",
                       )}
                     >
                       {val.value}
@@ -450,7 +468,7 @@ export default function ProductPage() {
                       {String(product[key])}
                     </span>
                   </div>
-                )
+                ),
             )}
           </div>
         </div>
@@ -463,10 +481,12 @@ export default function ProductPage() {
             <span
               className={cn(
                 "text-sm font-medium",
-                stock > 0 ? "text-emerald-600" : "text-destructive"
+                stock > 0 ? "text-emerald-600" : "text-destructive",
               )}
             >
-              {stock > 0 ? t("product.inStock", { count: stock }) : t("product.outOfStock")}
+              {stock > 0
+                ? t("product.inStock", { count: stock })
+                : t("product.outOfStock")}
             </span>
           </div>
 
@@ -486,7 +506,9 @@ export default function ProductPage() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setQuantity((q) => Math.min(stock || q + 1, q + 1))}
+              onClick={() =>
+                setQuantity((q) => Math.min(stock || q + 1, q + 1))
+              }
               disabled={stock > 0 && quantity >= stock}
               className="h-10 w-10 rounded-l-none"
             >
@@ -500,7 +522,7 @@ export default function ProductPage() {
               "w-full transition-all duration-300",
               justAdded
                 ? "bg-emerald-600 text-white hover:bg-emerald-600"
-                : "brand-gradient text-white hover:opacity-90"
+                : "brand-gradient text-white hover:opacity-90",
             )}
             onClick={handleAddToCart}
             disabled={isAdding || !canAddToCart}
@@ -544,7 +566,11 @@ export default function ProductPage() {
             </div>
           </div>
 
-          <ShareButtons title={product.name} compact className="justify-center pt-4 border-t border-border" />
+          <ShareButtons
+            title={product.name}
+            compact
+            className="justify-center pt-4 border-t border-border"
+          />
         </div>
       </div>
 

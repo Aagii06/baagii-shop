@@ -8,7 +8,17 @@ import { formatPhone } from "@/components/ui/phone-input";
 import { sendEmailCode } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
-import { AlertCircle, Check, ChevronRight, Loader2, LogOut, Pencil, Store, UserRound, X } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  ChevronRight,
+  Loader2,
+  LogOut,
+  Pencil,
+  Store,
+  UserRound,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -67,13 +77,15 @@ export default function ProfilePage() {
   const loggingOut = useRef(false);
   const signedOut = !loading && !isAuthed;
   useEffect(() => {
-    if (signedOut && !loggingOut.current) router.replace("/signin?next=/profile");
+    if (signedOut && !loggingOut.current)
+      router.replace("/signin?next=/profile");
   }, [signedOut, router]);
 
   if (signedOut) return null;
 
   const email = emailInput.trim().toLowerCase();
-  const emailChanged = email.length > 0 && email !== (storedEmail ?? "").toLowerCase();
+  const emailChanged =
+    email.length > 0 && email !== (storedEmail ?? "").toLowerCase();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   // Phone-signed-in shoppers can add an email; admin accounts change it in the admin panel.
   const canEditEmail = !user && phone != null;
@@ -109,7 +121,9 @@ export default function ProfilePage() {
       setResendIn(30);
       setDialogOpen(true);
     } catch (err) {
-      setEmailError(err instanceof Error ? err.message : t("profile.email.error"));
+      setEmailError(
+        err instanceof Error ? err.message : t("profile.email.error"),
+      );
     } finally {
       setSendingCode(false);
     }
@@ -207,7 +221,10 @@ export default function ProfilePage() {
 
           {canEditEmail ? (
             <div className="space-y-1.5">
-              <label htmlFor="profile-email" className="text-sm font-medium text-foreground">
+              <label
+                htmlFor="profile-email"
+                className="text-sm font-medium text-foreground"
+              >
                 {t("profile.email.label")}
               </label>
               <div className="relative">
@@ -237,19 +254,26 @@ export default function ProfilePage() {
                     disabled={sendingCode}
                     className="absolute right-1 top-1/2 flex h-[calc(100%-8px)] -translate-y-1/2 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
-                    {sendingCode && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {sendingCode && (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    )}
                     {t("profile.email.sendCode")}
                   </button>
                 )}
               </div>
               {emailError ? (
-                <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive animate-in fade-in">
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive animate-in fade-in"
+                >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{emailError}</span>
                 </div>
               ) : (
                 emailChanged && (
-                  <p className="text-xs text-muted-foreground">{t("profile.email.hint")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("profile.email.hint")}
+                  </p>
                 )
               )}
             </div>
@@ -281,15 +305,25 @@ export default function ProfilePage() {
       ) : (
         <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-xl font-bold text-accent-foreground">
-            {storedName?.trim() ? storedName.trim().charAt(0).toUpperCase() : <UserRound className="h-6 w-6" />}
+            {storedName?.trim() ? (
+              storedName.trim().charAt(0).toUpperCase()
+            ) : (
+              <UserRound className="h-6 w-6" />
+            )}
           </span>
           <span className="min-w-0 grow">
-            <span className="block truncate text-[17px] font-bold text-foreground">{displayName}</span>
+            <span className="block truncate text-[17px] font-bold text-foreground">
+              {displayName}
+            </span>
             {formattedPhone && (
-              <span className="mt-0.5 block truncate font-mono text-sm text-muted-foreground">{formattedPhone}</span>
+              <span className="mt-0.5 block truncate font-mono text-sm text-muted-foreground">
+                {formattedPhone}
+              </span>
             )}
             {storedEmail && (
-              <span className="mt-0.5 block truncate text-sm text-muted-foreground">{storedEmail}</span>
+              <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                {storedEmail}
+              </span>
             )}
             {justSaved && (
               <span className="mt-1 flex items-center gap-1 text-sm text-green-600">

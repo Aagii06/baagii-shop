@@ -8,35 +8,53 @@ import { valueKey, valueRank } from "@/lib/attributes";
 import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useProductEditor, type AttrValue, type ProductAttr } from "./ProductEditor";
+import {
+  useProductEditor,
+  type AttrValue,
+  type ProductAttr,
+} from "./ProductEditor";
 
 /** A colour's dot; hatched when the value has no hex. */
-export function Swatch({ color, className }: { color: string | null; className?: string }) {
+export function Swatch({
+  color,
+  className,
+}: {
+  color: string | null;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
       className={cn(
         "inline-block size-4 shrink-0 rounded-full border border-black/15",
         !color && "img-placeholder",
-        className
+        className,
       )}
       style={color ? { backgroundColor: color } : undefined}
     />
   );
 }
 
-const has = (values: AttrValue[], value: string) => values.some((v) => valueKey(v.value) === valueKey(value));
+const has = (values: AttrValue[], value: string) =>
+  values.some((v) => valueKey(v.value) === valueKey(value));
 
 /** Adds `value` in catalogue order, or removes it if picked. */
 function toggle(def: Attr | undefined, values: AttrValue[], value: AttrValue) {
   return has(values, value.value)
     ? values.filter((v) => valueKey(v.value) !== valueKey(value.value))
-    : [...values, value].sort((a, b) => valueRank(def, a.value) - valueRank(def, b.value));
+    : [...values, value].sort(
+        (a, b) => valueRank(def, a.value) - valueRank(def, b.value),
+      );
 }
 
 /** The catalogue's values (keeping a picked one's own colour), then values typed in on the product. */
-function offeredValues(def: Attr | undefined, picked: AttrValue[]): AttrValue[] {
-  const catalogue = [...(def?.values ?? [])].sort((a, b) => a.orderNumber - b.orderNumber);
+function offeredValues(
+  def: Attr | undefined,
+  picked: AttrValue[],
+): AttrValue[] {
+  const catalogue = [...(def?.values ?? [])].sort(
+    (a, b) => a.orderNumber - b.orderNumber,
+  );
   return [
     ...catalogue.map(
       (option) =>
@@ -44,9 +62,14 @@ function offeredValues(def: Attr | undefined, picked: AttrValue[]): AttrValue[] 
           value: option.value,
           color: option.color,
           attrValueId: option.id,
-        }
+        },
     ),
-    ...picked.filter((v) => !catalogue.some((option) => valueKey(option.value) === valueKey(v.value))),
+    ...picked.filter(
+      (v) =>
+        !catalogue.some(
+          (option) => valueKey(option.value) === valueKey(v.value),
+        ),
+    ),
   ];
 }
 
@@ -68,7 +91,7 @@ function Chip({
         "inline-flex h-11 min-w-[4.5rem] items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3.5 text-sm font-bold transition-colors",
         on
           ? "border-primary bg-primary-soft text-primary-ink"
-          : "border-dashed border-border bg-transparent text-muted-foreground hover:bg-muted"
+          : "border-dashed border-border bg-transparent text-muted-foreground hover:bg-muted",
       )}
     >
       {children}
@@ -115,7 +138,13 @@ function AddValue({
         }}
         className="h-11"
       />
-      <Button type="button" variant="outline" className="h-11 shrink-0 px-4" disabled={!draft.trim()} onClick={add}>
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 shrink-0 px-4"
+        disabled={!draft.trim()}
+        onClick={add}
+      >
         <Plus />
         {t("common.add")}
       </Button>
@@ -128,7 +157,13 @@ function AddValue({
  * `viewType: "image"`), plus any typed in. "Бүгдийг сонгох" picks the whole
  * catalogue list, for sizes where most are sold.
  */
-export function AttrPicker({ attr, onChange }: { attr: ProductAttr; onChange: (values: AttrValue[]) => void }) {
+export function AttrPicker({
+  attr,
+  onChange,
+}: {
+  attr: ProductAttr;
+  onChange: (values: AttrValue[]) => void;
+}) {
   const { t } = useLanguage();
   const { catalogue } = useProductEditor();
   const def = catalogue.find((a) => a.id === attr.attrId);
@@ -139,7 +174,13 @@ export function AttrPicker({ attr, onChange }: { attr: ProductAttr; onChange: (v
 
   function add(value: string) {
     if (!has(attr.values, value)) {
-      onChange(toggle(def, attr.values, { value, color: isColor ? hex : null, attrValueId: null }));
+      onChange(
+        toggle(def, attr.values, {
+          value,
+          color: isColor ? hex : null,
+          attrValueId: null,
+        }),
+      );
     }
   }
 
@@ -147,9 +188,17 @@ export function AttrPicker({ attr, onChange }: { attr: ProductAttr; onChange: (v
     <div className="space-y-3">
       {offered.length > 0 && (
         <>
-          <div role="group" aria-label={attr.name} className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label={attr.name}
+            className="flex flex-wrap gap-2"
+          >
             {offered.map((v) => (
-              <Chip key={v.value} on={has(attr.values, v.value)} onClick={() => onChange(toggle(def, attr.values, v))}>
+              <Chip
+                key={v.value}
+                on={has(attr.values, v.value)}
+                onClick={() => onChange(toggle(def, attr.values, v))}
+              >
                 {isColor && <Swatch color={v.color} />}
                 {v.value}
               </Chip>

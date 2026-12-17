@@ -4,7 +4,14 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown, Search } from "lucide-react";
-import { Children, isValidElement, useEffect, useId, useRef, useState } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 
 /** From this many options on, the sheet gets a search box. */
@@ -19,16 +26,28 @@ const textOf = (node: React.ReactNode): string =>
         ? String(n)
         : isValidElement<{ children?: React.ReactNode }>(n)
           ? textOf(n.props.children)
-          : ""
+          : "",
     )
     .join("");
 
 /** `<option>` children (conditionals and lists included) → plain items. */
 function readOptions(children: React.ReactNode): OptionItem[] {
   return Children.toArray(children).flatMap((child) => {
-    if (!isValidElement<{ value?: string | number; children?: React.ReactNode }>(child) || child.type !== "option") return [];
+    if (
+      !isValidElement<{ value?: string | number; children?: React.ReactNode }>(
+        child,
+      ) ||
+      child.type !== "option"
+    )
+      return [];
     const label = child.props.children;
-    return [{ value: String(child.props.value ?? textOf(label)), label, text: textOf(label) }];
+    return [
+      {
+        value: String(child.props.value ?? textOf(label)),
+        label,
+        text: textOf(label),
+      },
+    ];
   });
 }
 
@@ -87,10 +106,12 @@ export default function Select({
         className={cn(
           "flex h-12 w-full items-center rounded-full border border-input bg-white px-5 pr-12 text-left text-[15px] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-destructive",
           !current && "text-muted-foreground",
-          className
+          className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate">{selected?.label ?? (current || t("common.select"))}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {selected?.label ?? (current || t("common.select"))}
+        </span>
       </button>
       <ChevronDown
         aria-hidden="true"
@@ -128,7 +149,9 @@ function OptionSheet({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const needle = q.trim().toLowerCase();
-  const rows = needle ? options.filter((o) => o.text.toLowerCase().includes(needle)) : options;
+  const rows = needle
+    ? options.filter((o) => o.text.toLowerCase().includes(needle))
+    : options;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -136,7 +159,9 @@ function OptionSheet({
     // Focus the sheet, not the search box: on a phone the keyboard would cover half the list.
     dialog?.focus();
     // Start with the chosen row in view.
-    listRef.current?.querySelector("[aria-selected='true']")?.scrollIntoView({ block: "center" });
+    listRef.current
+      ?.querySelector("[aria-selected='true']")
+      ?.scrollIntoView({ block: "center" });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -198,20 +223,24 @@ function OptionSheet({
                   className={cn(
                     "flex w-full items-center gap-3 px-5 py-4 text-left text-[15px] hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",
                     active && "font-bold text-primary",
-                    !o.value && !active && "text-muted-foreground"
+                    !o.value && !active && "text-muted-foreground",
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                  {active && <Check className="size-4 shrink-0" strokeWidth={3} />}
+                  {active && (
+                    <Check className="size-4 shrink-0" strokeWidth={3} />
+                  )}
                 </button>
               );
             })
           ) : (
-            <p className="py-10 text-center text-sm text-muted-foreground">{t("common.noResults")}</p>
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              {t("common.noResults")}
+            </p>
           )}
         </div>
       </div>
     </dialog>,
-    document.body
+    document.body,
   );
 }

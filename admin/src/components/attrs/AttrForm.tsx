@@ -6,7 +6,13 @@ import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createAttr, sortedValues, updateAttr, type AttrInput, type AttrRecord } from "@/lib/api/attrs";
+import {
+  createAttr,
+  sortedValues,
+  updateAttr,
+  type AttrInput,
+  type AttrRecord,
+} from "@/lib/api/attrs";
 import { valueKey } from "@/lib/attributes";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useGoBack } from "@/lib/nav/goBack";
@@ -50,14 +56,21 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
       key: v.id != null ? `id-${v.id}` : `saved-${i}`,
       id: v.id,
       name: v.name,
-    }))
+    })),
   );
   const [draft, setDraft] = useState("");
   const [draftError, setDraftError] = useState<string>();
   // The save button stays off until something changes.
-  const { dirty } = useDirty({ name, values: values.map((v) => ({ id: v.id, name: v.name })), draft });
+  const { dirty } = useDirty({
+    name,
+    values: values.map((v) => ({ id: v.id, name: v.name })),
+    draft,
+  });
 
-  const nameError = (nameTouched || submitted) && !name.trim() ? t("af.nameRequired") : undefined;
+  const nameError =
+    (nameTouched || submitted) && !name.trim()
+      ? t("af.nameRequired")
+      : undefined;
   const duplicate = firstDuplicate(values.map((v) => v.name));
   const valuesError = !submitted
     ? undefined
@@ -70,7 +83,9 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
           : undefined;
 
   function updateValue(index: number, patch: Partial<ValueRow>) {
-    setValues((prev) => prev.map((v, i) => (i === index ? { ...v, ...patch } : v)));
+    setValues((prev) =>
+      prev.map((v, i) => (i === index ? { ...v, ...patch } : v)),
+    );
   }
 
   function moveValue(index: number, by: -1 | 1) {
@@ -89,7 +104,10 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
       setDraftError(t("af.exists", { value }));
       return null;
     }
-    const next = [...values, { key: `new-${++newKey.current}`, id: null, name: value }];
+    const next = [
+      ...values,
+      { key: `new-${++newKey.current}`, id: null, name: value },
+    ];
     setValues(next);
     setDraft("");
     setDraftError(undefined);
@@ -103,7 +121,12 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
     // A value typed but not yet added goes in with the rest.
     const rows = addDraft();
     if (!name.trim()) return nameRef.current?.focus();
-    if (!rows || rows.some((v) => !v.name.trim()) || firstDuplicate(rows.map((v) => v.name))) return;
+    if (
+      !rows ||
+      rows.some((v) => !v.name.trim()) ||
+      firstDuplicate(rows.map((v) => v.name))
+    )
+      return;
     if (rows.length === 0) return draftRef.current?.focus();
 
     const input: AttrInput = {
@@ -113,7 +136,7 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
     setSaving(true);
     const saved = await run(
       () => (attr ? updateAttr(attr, input) : createAttr(input)),
-      attr ? t("common.saved") : t("af.added")
+      attr ? t("common.saved") : t("af.added"),
     );
     if (saved) goBack("/attrs");
     else setSaving(false);
@@ -125,7 +148,12 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
         backHref="/attrs"
         title={attr ? t("attrs.edit") : t("attrs.add")}
         aside={
-          <Button type="submit" className="h-10 px-5" disabled={!dirty} loading={saving}>
+          <Button
+            type="submit"
+            className="h-10 px-5"
+            disabled={!dirty}
+            loading={saving}
+          >
             {t("common.save")}
           </Button>
         }
@@ -189,7 +217,9 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
                     size="icon-sm"
                     aria-label={t("af.removeValue", { name: v.name })}
                     className="text-muted-foreground hover:text-destructive"
-                    onClick={() => setValues((prev) => prev.filter((_, k) => k !== i))}
+                    onClick={() =>
+                      setValues((prev) => prev.filter((_, k) => k !== i))
+                    }
                   >
                     <X />
                   </Button>
@@ -219,13 +249,21 @@ export default function AttrForm({ attr }: { attr: AttrRecord | null }) {
                 aria-describedby={draftError ? draftErrorId : undefined}
                 className="min-w-0"
               />
-              <Button type="button" variant="soft" className="shrink-0 px-5" onClick={addDraft}>
+              <Button
+                type="button"
+                variant="soft"
+                className="shrink-0 px-5"
+                onClick={addDraft}
+              >
                 <Plus />
                 {t("common.add")}
               </Button>
             </div>
             {(draftError || valuesError) && (
-              <p id={draftErrorId} className="mt-1.5 px-5 text-sm text-destructive">
+              <p
+                id={draftErrorId}
+                className="mt-1.5 px-5 text-sm text-destructive"
+              >
                 {draftError ?? valuesError}
               </p>
             )}

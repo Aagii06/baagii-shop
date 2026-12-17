@@ -13,7 +13,12 @@ module.exports = (sequelize, DataTypes) => {
       icon: { type: DataTypes.STRING },
       sort_order: { type: DataTypes.INTEGER, defaultValue: 0 },
     },
-    { sequelize, tableName: "addressTypes", modelName: "addressTypes", timestamps: false },
+    {
+      sequelize,
+      tableName: "addressTypes",
+      modelName: "addressTypes",
+      timestamps: false,
+    },
   );
 
   return addressTypes;

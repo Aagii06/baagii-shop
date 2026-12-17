@@ -27,7 +27,9 @@ export default function ForgotPasswordForm() {
   const { status, login } = useAuth();
   const { t } = useLanguage();
   const router = useRouter();
-  const initialPhone = (useSearchParams().get("phone") ?? "").replace(/\D/g, "").slice(0, 8);
+  const initialPhone = (useSearchParams().get("phone") ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 8);
 
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState(initialPhone);
@@ -47,7 +49,10 @@ export default function ForgotPasswordForm() {
 
   useEffect(() => {
     if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const timer = setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [cooldown]);
 
@@ -101,7 +106,12 @@ export default function ForgotPasswordForm() {
       : step === "code"
         ? t("forgot.codeDesc", { phone: formatPhone(phone) })
         : t("forgot.passwordDesc");
-  const submitLabel = step === "phone" ? t("forgot.sendCode") : step === "code" ? t("forgot.verify") : t("forgot.submit");
+  const submitLabel =
+    step === "phone"
+      ? t("forgot.sendCode")
+      : step === "code"
+        ? t("forgot.verify")
+        : t("forgot.submit");
   const clearError = () => setError(null);
 
   return (
@@ -110,14 +120,20 @@ export default function ForgotPasswordForm() {
         <BrandMark />
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-border bg-card p-6 shadow-card">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="rounded-2xl border border-border bg-card p-6 shadow-card"
+      >
         <h1 className="text-xl font-bold">{t("forgot.title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>
 
         <div className="mt-6 space-y-4">
           {step === "phone" && (
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">{t("login.phone")}</span>
+              <span className="mb-1.5 block text-sm font-semibold">
+                {t("login.phone")}
+              </span>
               <Input
                 type="tel"
                 inputMode="numeric"
@@ -177,9 +193,17 @@ export default function ForgotPasswordForm() {
           {step === "password" && (
             <>
               {/* Lets the browser's password manager pair the new password with this account. */}
-              <input type="text" autoComplete="username" value={phone} readOnly hidden />
+              <input
+                type="text"
+                autoComplete="username"
+                value={phone}
+                readOnly
+                hidden
+              />
               <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold">{t("forgot.newPassword")}</span>
+                <span className="mb-1.5 block text-sm font-semibold">
+                  {t("forgot.newPassword")}
+                </span>
                 <div className="relative">
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -195,16 +219,26 @@ export default function ForgotPasswordForm() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+                    aria-label={
+                      showPassword
+                        ? t("login.hidePassword")
+                        : t("login.showPassword")
+                    }
                     aria-pressed={showPassword}
                     className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    {showPassword ? (
+                      <EyeOff className="size-4" />
+                    ) : (
+                      <Eye className="size-4" />
+                    )}
                   </button>
                 </div>
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold">{t("forgot.confirmPassword")}</span>
+                <span className="mb-1.5 block text-sm font-semibold">
+                  {t("forgot.confirmPassword")}
+                </span>
                 <Input
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"

@@ -11,7 +11,7 @@ export default function PlaceholderImage({
     <div
       className={cn(
         "img-placeholder flex items-center justify-center overflow-hidden",
-        className
+        className,
       )}
     >
       {label && (

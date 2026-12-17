@@ -11,26 +11,39 @@ const { loadAccount } = require("./pushHelper");
 const API = "https://analyticsdata.googleapis.com/v1beta/properties";
 const CACHE_MS = 2 * 60 * 1000;
 
-module.exports.propertyIdOf = (shopId) => shopSettings[shopId]?.gaPropertyId || null;
+module.exports.propertyIdOf = (shopId) =>
+  shopSettings[shopId]?.gaPropertyId || null;
 
 let cachedToken = { token: null, expires: 0 };
 const accessToken = async (acc) => {
-  if (cachedToken.token && Date.now() < cachedToken.expires - 60_000) return cachedToken.token;
+  if (cachedToken.token && Date.now() < cachedToken.expires - 60_000)
+    return cachedToken.token;
   const tokenUri = acc.token_uri || "https://oauth2.googleapis.com/token";
-  const assertion = jwt.sign({ scope: "https://www.googleapis.com/auth/analytics.readonly" }, acc.private_key, {
-    algorithm: "RS256",
-    issuer: acc.client_email,
-    audience: tokenUri,
-    expiresIn: 3600,
-  });
+  const assertion = jwt.sign(
+    { scope: "https://www.googleapis.com/auth/analytics.readonly" },
+    acc.private_key,
+    {
+      algorithm: "RS256",
+      issuer: acc.client_email,
+      audience: tokenUri,
+      expiresIn: 3600,
+    },
+  );
   const res = await fetch(tokenUri, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
   });
   const data = await res.json();
-  if (!res.ok || !data.access_token) throw new Error(`GA token: ${res.status} ${JSON.stringify(data)}`);
-  cachedToken = { token: data.access_token, expires: Date.now() + (data.expires_in ?? 3600) * 1000 };
+  if (!res.ok || !data.access_token)
+    throw new Error(`GA token: ${res.status} ${JSON.stringify(data)}`);
+  cachedToken = {
+    token: data.access_token,
+    expires: Date.now() + (data.expires_in ?? 3600) * 1000,
+  };
   return cachedToken.token;
 };
 
@@ -38,20 +51,26 @@ const accessToken = async (acc) => {
 const friendlyError = (status, data) => {
   const reason = data?.error?.details?.find((d) => d.reason)?.reason;
   if (reason === "SERVICE_DISABLED")
-    return "Google Cloud төсөлд \"Google Analytics Data API\" асаагүй байна (Enable хийгээд хэдэн минут хүлээнэ үү)";
+    return 'Google Cloud төсөлд "Google Analytics Data API" асаагүй байна (Enable хийгээд хэдэн минут хүлээнэ үү)';
   if (status === 403)
     return "Service account-д GA4 property дээр эрх алга (Admin → Property access management → Viewer)";
-  if (status === 404) return "GA4 Property ID олдсонгүй (config/constants.js → gaPropertyId)";
-  if (status === 429) return "Google Analytics-ийн хүсэлтийн хязгаар хэтэрлээ, түр хүлээгээд дахин оролдоно уу";
+  if (status === 404)
+    return "GA4 Property ID олдсонгүй (config/constants.js → gaPropertyId)";
+  if (status === 429)
+    return "Google Analytics-ийн хүсэлтийн хязгаар хэтэрлээ, түр хүлээгээд дахин оролдоно уу";
   return null;
 };
 
 const call = async (propertyId, method, body) => {
   const acc = loadAccount();
-  if (!acc) throw "Service account тохируулаагүй байна (FIREBASE_SERVICE_ACCOUNT)";
+  if (!acc)
+    throw "Service account тохируулаагүй байна (FIREBASE_SERVICE_ACCOUNT)";
   const res = await fetch(`${API}/${propertyId}:${method}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${await accessToken(acc)}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${await accessToken(acc)}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => null);
@@ -64,10 +83,30 @@ const call = async (propertyId, method, body) => {
 // Хугацаа: хяналтын самбарын борлуулалтынхтай ижил (өнөөдөр/өчигдөр — цагаар, 7/30 хоног — өдрөөр).
 // GA-ийн "today" нь property-ийн цагийн бүсээр; өдрийн жагсаалтыг +08:00-аар нөхнө.
 const RANGES = {
-  today: { cur: ["today", "today"], prev: ["yesterday", "yesterday"], unit: "hour", days: 1 },
-  yesterday: { cur: ["yesterday", "yesterday"], prev: ["2daysAgo", "2daysAgo"], unit: "hour", days: 1 },
-  week: { cur: ["6daysAgo", "today"], prev: ["13daysAgo", "7daysAgo"], unit: "day", days: 7 },
-  month: { cur: ["29daysAgo", "today"], prev: ["59daysAgo", "30daysAgo"], unit: "day", days: 30 },
+  today: {
+    cur: ["today", "today"],
+    prev: ["yesterday", "yesterday"],
+    unit: "hour",
+    days: 1,
+  },
+  yesterday: {
+    cur: ["yesterday", "yesterday"],
+    prev: ["2daysAgo", "2daysAgo"],
+    unit: "hour",
+    days: 1,
+  },
+  week: {
+    cur: ["6daysAgo", "today"],
+    prev: ["13daysAgo", "7daysAgo"],
+    unit: "day",
+    days: 7,
+  },
+  month: {
+    cur: ["29daysAgo", "today"],
+    prev: ["59daysAgo", "30daysAgo"],
+    unit: "day",
+    days: 30,
+  },
 };
 module.exports.RANGES = RANGES;
 
@@ -76,7 +115,13 @@ const num = (v) => Number(v ?? 0) || 0;
 const dims = (row) => (row.dimensionValues ?? []).map((d) => d.value);
 const mets = (row) => (row.metricValues ?? []).map((m) => num(m.value));
 
-const TOTAL_METRICS = ["activeUsers", "newUsers", "sessions", "screenPageViews", "averageSessionDuration"];
+const TOTAL_METRICS = [
+  "activeUsers",
+  "newUsers",
+  "sessions",
+  "screenPageViews",
+  "averageSessionDuration",
+];
 
 const readTotals = (report) => {
   const empty = () => Object.fromEntries(TOTAL_METRICS.map((m) => [m, 0]));
@@ -91,15 +136,24 @@ const readTotals = (report) => {
 
 const readSeries = (report, range) => {
   const { unit, days } = RANGES[range];
-  const byKey = new Map((report.rows ?? []).map((row) => [dims(row)[0], mets(row)]));
+  const byKey = new Map(
+    (report.rows ?? []).map((row) => [dims(row)[0], mets(row)]),
+  );
   if (unit === "hour") {
-    const day = moment().utcOffset("+0800").startOf("day").subtract(range === "yesterday" ? 1 : 0, "day");
+    const day = moment()
+      .utcOffset("+0800")
+      .startOf("day")
+      .subtract(range === "yesterday" ? 1 : 0, "day");
     return Array.from({ length: 24 }, (_, h) => {
-      const [users = 0, views = 0] = byKey.get(String(h).padStart(2, "0")) ?? [];
+      const [users = 0, views = 0] =
+        byKey.get(String(h).padStart(2, "0")) ?? [];
       return { start: day.clone().add(h, "hours").format(), users, views };
     });
   }
-  const first = moment().utcOffset("+0800").startOf("day").subtract(days - 1, "days");
+  const first = moment()
+    .utcOffset("+0800")
+    .startOf("day")
+    .subtract(days - 1, "days");
   return Array.from({ length: days }, (_, i) => {
     const date = first.clone().add(i, "days");
     const [users = 0, views = 0] = byKey.get(date.format("YYYYMMDD")) ?? [];
@@ -107,7 +161,8 @@ const readSeries = (report, range) => {
   });
 };
 
-const readRows = (report, map) => (report?.rows ?? []).map((row) => map(dims(row), mets(row)));
+const readRows = (report, map) =>
+  (report?.rows ?? []).map((row) => map(dims(row), mets(row)));
 
 // Нэг path олон гарчигтай байж болно — path бүрийг нэг мөр болгоно
 const mergePages = (rows) => {
@@ -129,8 +184,18 @@ const UVS = /uvs|ulaangom|увс|улаангом/i;
 const UB = /ulaanbaatar|ulan ?bator|улаанбаатар/i;
 const readOrigin = (report) => {
   const out = { uvs: 0, ub: 0, other: 0 };
-  for (const [region, city, users] of readRows(report, ([r, c], [u]) => [r, c, u]))
-    out[UVS.test(region) || UVS.test(city) ? "uvs" : UB.test(region) || UB.test(city) ? "ub" : "other"] += users;
+  for (const [region, city, users] of readRows(report, ([r, c], [u]) => [
+    r,
+    c,
+    u,
+  ]))
+    out[
+      UVS.test(region) || UVS.test(city)
+        ? "uvs"
+        : UB.test(region) || UB.test(city)
+          ? "ub"
+          : "other"
+    ] += users;
   return out;
 };
 
@@ -157,7 +222,10 @@ module.exports.overview = async (shopId, range) => {
   const [main, extra, realtime] = await Promise.all([
     call(propertyId, "batchRunReports", {
       requests: [
-        { dateRanges: [dr(cur), dr(prev)], metrics: TOTAL_METRICS.map((name) => ({ name })) },
+        {
+          dateRanges: [dr(cur), dr(prev)],
+          metrics: TOTAL_METRICS.map((name) => ({ name })),
+        },
         {
           dateRanges: current,
           dimensions: [{ name: unit === "hour" ? "hour" : "date" }],
@@ -180,7 +248,11 @@ module.exports.overview = async (shopId, range) => {
         {
           dateRanges: current,
           dimensions: [{ name: "itemName" }],
-          metrics: [{ name: "itemsViewed" }, { name: "itemsAddedToCart" }, { name: "itemsPurchased" }],
+          metrics: [
+            { name: "itemsViewed" },
+            { name: "itemsAddedToCart" },
+            { name: "itemsPurchased" },
+          ],
           orderBys: [{ metric: { metricName: "itemsViewed" }, desc: true }],
           limit: 8,
         },
@@ -193,7 +265,9 @@ module.exports.overview = async (shopId, range) => {
         },
       ],
     }),
-    call(propertyId, "runRealtimeReport", { metrics: [{ name: "activeUsers" }] }).catch((e) => {
+    call(propertyId, "runRealtimeReport", {
+      metrics: [{ name: "activeUsers" }],
+    }).catch((e) => {
       console.log("gaRealtimeError:", e?.message ?? e);
       return null;
     }),
@@ -201,22 +275,35 @@ module.exports.overview = async (shopId, range) => {
 
   const [totals, series, channels, pages, devices] = main.reports ?? [];
   const [items, cities, places] = extra.reports ?? [];
-  const named = (report) => readRows(report, ([name], [value]) => ({ name, value }));
+  const named = (report) =>
+    readRows(report, ([name], [value]) => ({ name, value }));
 
   const data = {
     range,
     unit,
     ...readTotals(totals ?? {}),
-    realtime: realtime ? num(realtime.rows?.[0]?.metricValues?.[0]?.value) : null,
+    realtime: realtime
+      ? num(realtime.rows?.[0]?.metricValues?.[0]?.value)
+      : null,
     series: readSeries(series ?? {}, range),
     channels: named(channels),
     devices: named(devices),
     cities: named(cities).filter((c) => c.name && c.name !== "(not set)"),
     origin: readOrigin(places),
-    pages: mergePages(readRows(pages, ([path, title], [views, users]) => ({ path, title, views, users }))),
-    items: readRows(items, ([name], [viewed, addedToCart, purchased]) => ({ name, viewed, addedToCart, purchased })).filter(
-      (i) => i.name && i.name !== "(not set)",
+    pages: mergePages(
+      readRows(pages, ([path, title], [views, users]) => ({
+        path,
+        title,
+        views,
+        users,
+      })),
     ),
+    items: readRows(items, ([name], [viewed, addedToCart, purchased]) => ({
+      name,
+      viewed,
+      addedToCart,
+      purchased,
+    })).filter((i) => i.name && i.name !== "(not set)"),
   };
   cache.set(key, { at: Date.now(), data });
   return data;

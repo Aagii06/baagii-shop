@@ -36,7 +36,7 @@ export const useSavedStore = create<SavedStore>((set, get) => ({
     set((state) =>
       state.items.some((p) => p.id === product.id)
         ? { items: state.items.filter((p) => p.id !== product.id) }
-        : { items: [product, ...state.items] }
+        : { items: [product, ...state.items] },
     ),
 
   remove: (id) =>

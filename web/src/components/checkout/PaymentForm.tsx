@@ -48,14 +48,32 @@ export default function PaymentForm({
     labelKey: string;
     icon: typeof Landmark | StaticImageData;
   }[] = [
-    ...(bank ? [{ id: "bank" as const, labelKey: "checkout.payment.bank", icon: Landmark }] : []),
-    ...(available.qpay ? [{ id: "qpay" as const, labelKey: "checkout.payment.qpay", icon: qpayLogo }] : []),
+    ...(bank
+      ? [
+          {
+            id: "bank" as const,
+            labelKey: "checkout.payment.bank",
+            icon: Landmark,
+          },
+        ]
+      : []),
+    ...(available.qpay
+      ? [
+          {
+            id: "qpay" as const,
+            labelKey: "checkout.payment.qpay",
+            icon: qpayLogo,
+          },
+        ]
+      : []),
     // Картаар болон бэлнээр төлөх түр хаалттай — дараа сэргээнэ:
     // { id: "card", labelKey: "checkout.payment.card", icon: CreditCard },
     // { id: "cash", labelKey: "checkout.payment.cash", icon: Landmark },
   ];
 
-  const [method, setMethod] = useState<PaymentMethod | undefined>(methods[0]?.id);
+  const [method, setMethod] = useState<PaymentMethod | undefined>(
+    methods[0]?.id,
+  );
 
   /* --- Картаар төлөх түр хаалттай ---------------------------------------
   const [cardNumber, setCardNumber] = useState("");
@@ -105,15 +123,11 @@ export default function PaymentForm({
                 "flex flex-col items-center justify-center gap-2 rounded-xl border-2 py-4 transition-colors",
                 method === m.id
                   ? "border-primary bg-accent/40"
-                  : "border-border hover:border-primary/40"
+                  : "border-border hover:border-primary/40",
               )}
             >
               {"src" in m.icon ? (
-                <Image
-                  src={m.icon}
-                  alt=""
-                  className="h-6 w-6 rounded-md"
-                />
+                <Image src={m.icon} alt="" className="h-6 w-6 rounded-md" />
               ) : (
                 <m.icon className="h-5 w-5 text-foreground" />
               )}
@@ -127,45 +141,50 @@ export default function PaymentForm({
         {method === "bank" && bank && (
           <div className="space-y-3">
             {banks.map((bank, i) => (
-            <div key={bank.accountNumber} className="rounded-xl border border-border divide-y divide-border">
-              {banks.length > 1 && (
-                <div className="px-4 py-2 text-xs font-semibold text-muted-foreground">
-                  {i === 0 ? t("checkout.payment.bank.main") : t("checkout.payment.bank.nth", { n: i + 1 })}
-                </div>
-              )}
-              {[
-                {
-                  label: t("checkout.payment.bank.accountName"),
-                  value: bank.accountName,
-                },
-                {
-                  label: t("checkout.payment.bank.bankName"),
-                  value: bank.bankName,
-                },
-                {
-                  label: t("checkout.payment.bank.accountNumber"),
-                  value: bank.accountNumber,
-                },
-                {
-                  label: t("checkout.payment.bank.iban"),
-                  value: bank.iban,
-                },
-              ]
-                .filter((row) => row.value)
-                .map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-3 px-4 py-2.5"
-                >
-                  <span className="text-sm text-muted-foreground">
-                    {row.label}
-                  </span>
-                  <span className="text-sm font-semibold text-foreground tabular-nums">
-                    {row.value}
-                  </span>
-                </div>
-              ))}
-            </div>
+              <div
+                key={bank.accountNumber}
+                className="rounded-xl border border-border divide-y divide-border"
+              >
+                {banks.length > 1 && (
+                  <div className="px-4 py-2 text-xs font-semibold text-muted-foreground">
+                    {i === 0
+                      ? t("checkout.payment.bank.main")
+                      : t("checkout.payment.bank.nth", { n: i + 1 })}
+                  </div>
+                )}
+                {[
+                  {
+                    label: t("checkout.payment.bank.accountName"),
+                    value: bank.accountName,
+                  },
+                  {
+                    label: t("checkout.payment.bank.bankName"),
+                    value: bank.bankName,
+                  },
+                  {
+                    label: t("checkout.payment.bank.accountNumber"),
+                    value: bank.accountNumber,
+                  },
+                  {
+                    label: t("checkout.payment.bank.iban"),
+                    value: bank.iban,
+                  },
+                ]
+                  .filter((row) => row.value)
+                  .map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between gap-3 px-4 py-2.5"
+                    >
+                      <span className="text-sm text-muted-foreground">
+                        {row.label}
+                      </span>
+                      <span className="text-sm font-semibold text-foreground tabular-nums">
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
+              </div>
             ))}
             <p className="text-xs text-muted-foreground leading-relaxed">
               {t("checkout.payment.bank.note")}

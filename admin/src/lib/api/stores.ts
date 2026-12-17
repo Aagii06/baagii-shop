@@ -107,7 +107,10 @@ export async function createStore(input: StoreInput): Promise<void> {
   await apiFetch("/store", { method: "POST", body: input });
 }
 
-export async function updateStore(id: number, input: StoreInput): Promise<void> {
+export async function updateStore(
+  id: number,
+  input: StoreInput,
+): Promise<void> {
   await apiFetch(`/store/${id}`, { method: "PUT", body: input });
 }
 

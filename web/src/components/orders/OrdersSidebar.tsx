@@ -35,11 +35,15 @@ type SidebarItem = {
  * `menu` — the same links as a tappable list for phones, shown on /profile;
  * leaves out the profile page itself and the not-yet-available entries.
  */
-export default function OrdersSidebar({ variant = "sidebar" }: { variant?: "sidebar" | "menu" }) {
+export default function OrdersSidebar({
+  variant = "sidebar",
+}: {
+  variant?: "sidebar" | "menu";
+}) {
   const { t } = useLanguage();
   const pathname = usePathname();
   const cartCount = useCartStore((s) =>
-    s.items.reduce((total, item) => total + item.quantity, 0)
+    s.items.reduce((total, item) => total + item.quantity, 0),
   );
   const savedCount = useSavedStore((s) => s.items.length);
   const isAuthed = useAuthStore((s) => s.user != null || s.phone != null);
@@ -99,7 +103,9 @@ export default function OrdersSidebar({ variant = "sidebar" }: { variant?: "side
   const visibleItems = isAuthed ? items : items.filter((item) => item.public);
 
   if (variant === "menu") {
-    const menuItems = visibleItems.filter((item) => item.active && item.href !== "/profile");
+    const menuItems = visibleItems.filter(
+      (item) => item.active && item.href !== "/profile",
+    );
     return (
       <nav className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
         {menuItems.map((item) => (
@@ -136,8 +142,8 @@ export default function OrdersSidebar({ variant = "sidebar" }: { variant?: "side
                 isActive
                   ? "bg-accent text-accent-foreground"
                   : item.active
-                  ? "text-foreground hover:bg-muted"
-                  : "text-muted-foreground/60 cursor-default"
+                    ? "text-foreground hover:bg-muted"
+                    : "text-muted-foreground/60 cursor-default",
               )}
             >
               <item.icon className="h-4 w-4 shrink-0" />

@@ -16,8 +16,10 @@ const SKELETON_TILES = 10;
 // height (the name always gets two lines' room) so every card lines up.
 const CARD =
   "flex h-40 w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 md:h-44 md:w-32";
-const LOGO = "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl md:size-20";
-const NAME = "line-clamp-2 min-h-[2.5em] w-full text-center text-xs font-semibold leading-tight md:text-[13px]";
+const LOGO =
+  "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl md:size-20";
+const NAME =
+  "line-clamp-2 min-h-[2.5em] w-full text-center text-xs font-semibold leading-tight md:text-[13px]";
 
 /**
  * Row of store logo tiles under the hero, most products first; stores with
@@ -47,7 +49,10 @@ export default function StoresGrid() {
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("home.stores.title")}
         </h2>
-        <Link href="/stores" className="text-sm font-medium text-primary hover:underline">
+        <Link
+          href="/stores"
+          className="text-sm font-medium text-primary hover:underline"
+        >
           {t("home.allProducts.viewAll")}
         </Link>
       </div>
@@ -88,7 +93,9 @@ export default function StoresGrid() {
                   initialsClassName="text-xl md:text-2xl"
                 />
               </span>
-              <span className={`${NAME} text-foreground transition-colors duration-300 group-hover:text-primary group-focus-visible:text-primary`}>
+              <span
+                className={`${NAME} text-foreground transition-colors duration-300 group-hover:text-primary group-focus-visible:text-primary`}
+              >
                 {store.name}
               </span>
               <span className="-mt-1 text-[11px] text-muted-foreground">

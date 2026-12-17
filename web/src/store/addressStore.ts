@@ -66,7 +66,7 @@ export const useAddressStore = create<AddressStore>((set) => ({
   update: (id, input) =>
     set((state) => ({
       addresses: state.addresses.map((a) =>
-        a.id === id ? { ...a, ...input } : a
+        a.id === id ? { ...a, ...input } : a,
       ),
     })),
 

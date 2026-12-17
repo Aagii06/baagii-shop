@@ -85,9 +85,16 @@ function ReturnItemDialog({
         </h2>
 
         <div className="mt-4 flex items-center gap-3">
-          <Thumb id={item.image} variant="icon" size={44} className="rounded-xl" />
+          <Thumb
+            id={item.image}
+            variant="icon"
+            size={44}
+            className="rounded-xl"
+          />
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold">{item.name}</span>
+            <span className="block truncate text-[15px] font-bold">
+              {item.name}
+            </span>
             <span className="block font-mono text-xs text-muted-foreground">
               {t("oi.pcsPrice", { max, price: formatMNT(item.price) })}
             </span>
@@ -95,7 +102,9 @@ function ReturnItemDialog({
         </div>
 
         <div className="mt-5 flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
-          <span className="text-sm text-muted-foreground">{t("oi.returnQty")}</span>
+          <span className="text-sm text-muted-foreground">
+            {t("oi.returnQty")}
+          </span>
           {max > 1 ? (
             <span className="flex items-center gap-1">
               <Button
@@ -107,7 +116,10 @@ function ReturnItemDialog({
               >
                 <Minus />
               </Button>
-              <span aria-live="polite" className="w-9 text-center font-mono text-[15px] font-bold">
+              <span
+                aria-live="polite"
+                className="w-9 text-center font-mono text-[15px] font-bold"
+              >
                 {qty}
               </span>
               <Button
@@ -127,11 +139,16 @@ function ReturnItemDialog({
 
         <div className="mt-3 flex items-center justify-between px-1 text-sm">
           <span className="text-muted-foreground">{t("oi.returnAmount")}</span>
-          <span className="font-mono font-bold">{formatMNT(qty * item.price)}</span>
+          <span className="font-mono font-bold">
+            {formatMNT(qty * item.price)}
+          </span>
         </div>
 
         {error && (
-          <p role="alert" className="mt-4 flex items-start gap-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mt-4 flex items-start gap-2 text-sm text-destructive"
+          >
             <CircleAlert className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>
@@ -154,7 +171,13 @@ function ReturnItemDialog({
  * The order's lines and totals. While the order isn't returned as a whole,
  * each line with units left has a button that opens the return modal.
  */
-export default function OrderItemsCard({ order, onChanged }: { order: Order; onChanged: () => void }) {
+export default function OrderItemsCard({
+  order,
+  onChanged,
+}: {
+  order: Order;
+  onChanged: () => void;
+}) {
   const { t } = useLanguage();
   const { show } = useToast();
   const [returning, setReturning] = useState<OrderItem | null>(null);
@@ -164,7 +187,9 @@ export default function OrderItemsCard({ order, onChanged }: { order: Order; onC
 
   return (
     <Card className="overflow-hidden">
-      <h2 className="border-b border-border px-4 py-3.5 text-[15px] font-bold">{t("oi.items")}</h2>
+      <h2 className="border-b border-border px-4 py-3.5 text-[15px] font-bold">
+        {t("oi.items")}
+      </h2>
       <ul className="divide-y divide-border">
         {order.items.map((item) => {
           const kept = keptQty(item);
@@ -180,7 +205,7 @@ export default function OrderItemsCard({ order, onChanged }: { order: Order; onC
                 <span
                   className={cn(
                     "block truncate text-[15px]",
-                    kept === 0 && "text-muted-foreground line-through"
+                    kept === 0 && "text-muted-foreground line-through",
                   )}
                 >
                   {item.name}
@@ -221,14 +246,25 @@ export default function OrderItemsCard({ order, onChanged }: { order: Order; onC
         })}
       </ul>
       <dl className="border-t border-border px-4 py-3 text-sm">
-        <SummaryRow label={t("oi.subtotal")} value={formatMNT(orderSubtotal(order))} />
+        <SummaryRow
+          label={t("oi.subtotal")}
+          value={formatMNT(orderSubtotal(order))}
+        />
         {returnedAmount > 0 && (
-          <SummaryRow label={t("oi.returns")} value={`−${formatMNT(returnedAmount)}`} />
+          <SummaryRow
+            label={t("oi.returns")}
+            value={`−${formatMNT(returnedAmount)}`}
+          />
         )}
-        <SummaryRow label={t("oi.delivery")} value={formatMNT(order.deliveryFee)} />
+        <SummaryRow
+          label={t("oi.delivery")}
+          value={formatMNT(order.deliveryFee)}
+        />
         <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
           <dt className="text-base font-extrabold">{t("oi.total")}</dt>
-          <dd className="font-mono text-lg font-bold">{formatMNT(orderTotal(order))}</dd>
+          <dd className="font-mono text-lg font-bold">
+            {formatMNT(orderTotal(order))}
+          </dd>
         </div>
       </dl>
 

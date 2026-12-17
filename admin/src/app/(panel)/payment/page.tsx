@@ -17,7 +17,11 @@ export default function PaymentSettingsPage() {
   return (
     <>
       <DetailHeader backHref="/settings" title={t("pay.title")} />
-      {error ? <ErrorState error={error} onRetry={reload} /> : <PaymentSettingsSkeleton />}
+      {error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : (
+        <PaymentSettingsSkeleton />
+      )}
     </>
   );
 }

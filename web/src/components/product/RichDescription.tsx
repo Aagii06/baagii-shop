@@ -2,7 +2,8 @@
 
 import { createElement, useEffect, useState, type ReactNode } from "react";
 
-const HTML_TAG = /<(?:p|br|strong|b|em|i|u|s|del|ul|ol|li|a|h[1-6]|blockquote|pre|code|hr)\b[^>]*>/i;
+const HTML_TAG =
+  /<(?:p|br|strong|b|em|i|u|s|del|ul|ol|li|a|h[1-6]|blockquote|pre|code|hr)\b[^>]*>/i;
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -25,12 +26,24 @@ const ALLOWED_TAGS = new Set([
   "u",
   "ul",
 ]);
-const BLOCKED_TAGS = new Set(["iframe", "object", "script", "style", "svg", "template"]);
+const BLOCKED_TAGS = new Set([
+  "iframe",
+  "object",
+  "script",
+  "style",
+  "svg",
+  "template",
+]);
 
 /** `<p></p>` гэх мэт текстгүй тайлбар эсэх. */
 export function isEmptyDescription(value: string | null | undefined) {
   if (!value) return true;
-  return value.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() === "";
+  return (
+    value
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .trim() === ""
+  );
 }
 
 function safeHref(value: string | null) {
@@ -51,13 +64,18 @@ function renderNode(node: ChildNode, key: string): ReactNode {
   if (BLOCKED_TAGS.has(tag)) return null;
 
   const children = Array.from(node.childNodes).map((child, index) =>
-    renderNode(child, `${key}-${index}`)
+    renderNode(child, `${key}-${index}`),
   );
 
   if (tag === "a") {
     const href = safeHref(node.getAttribute("href"));
     return href ? (
-      <a key={key} href={href} target="_blank" rel="noopener noreferrer nofollow">
+      <a
+        key={key}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+      >
         {children}
       </a>
     ) : (
@@ -72,7 +90,7 @@ function renderNode(node: ChildNode, key: string): ReactNode {
 function parseDescription(value: string): ReactNode {
   const document = new DOMParser().parseFromString(value, "text/html");
   return Array.from(document.body.childNodes).map((node, index) =>
-    renderNode(node, String(index))
+    renderNode(node, String(index)),
   );
 }
 
@@ -84,7 +102,10 @@ export default function RichDescription({
   className?: string;
 }) {
   const hasHtml = HTML_TAG.test(value);
-  const [parsed, setParsed] = useState<{ value: string; content: ReactNode } | null>(null);
+  const [parsed, setParsed] = useState<{
+    value: string;
+    content: ReactNode;
+  } | null>(null);
 
   useEffect(() => {
     if (hasHtml) setParsed({ value, content: parseDescription(value) });

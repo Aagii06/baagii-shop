@@ -4,7 +4,15 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CircleAlert, Trash2 } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 interface ConfirmOptions {
   title: string;
@@ -29,11 +37,13 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  const [request, setRequest] = useState<(ConfirmOptions & { resolve: (ok: boolean) => void }) | null>(null);
+  const [request, setRequest] = useState<
+    (ConfirmOptions & { resolve: (ok: boolean) => void }) | null
+  >(null);
 
   const confirm = useCallback<Confirm>(
     (options) => new Promise((resolve) => setRequest({ ...options, resolve })),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -73,16 +83,25 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <span
               className={cn(
                 "mx-auto grid size-12 place-items-center rounded-full",
-                danger ? "bg-destructive/10 text-destructive" : "bg-primary-soft text-primary-ink"
+                danger
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-primary-soft text-primary-ink",
               )}
             >
-              {danger ? <Trash2 className="size-5" /> : <CircleAlert className="size-5" />}
+              {danger ? (
+                <Trash2 className="size-5" />
+              ) : (
+                <CircleAlert className="size-5" />
+              )}
             </span>
             <h2 id={titleId} className="mt-4 text-[17px] font-bold">
               {request.title}
             </h2>
             {request.description && (
-              <p id={descriptionId} className="mt-1.5 text-sm text-muted-foreground">
+              <p
+                id={descriptionId}
+                className="mt-1.5 text-sm text-muted-foreground"
+              >
                 {request.description}
               </p>
             )}
@@ -91,7 +110,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               <Button variant="outline" autoFocus onClick={() => close(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button variant={danger ? "destructive" : "default"} onClick={() => close(true)}>
+              <Button
+                variant={danger ? "destructive" : "default"}
+                onClick={() => close(true)}
+              >
                 {request.confirmLabel ?? t("common.yes")}
               </Button>
             </div>

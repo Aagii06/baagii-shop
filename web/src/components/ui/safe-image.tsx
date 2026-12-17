@@ -14,10 +14,7 @@ export const DEFAULT_IMAGES = {
 
 export type FallbackSize = keyof typeof DEFAULT_IMAGES;
 
-type SafeImageProps = Omit<
-  React.ImgHTMLAttributes<HTMLImageElement>,
-  "src"
-> & {
+type SafeImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   /** One URL, or several to try in order (e.g. thumbnail, then original). */
   src?: string | null | (string | null | undefined)[];
   /** Size of the "no image" logo: sm for thumbnails, lg for the main gallery. */
@@ -39,7 +36,7 @@ export default function SafeImage({
   ...rest
 }: SafeImageProps) {
   const candidates = (Array.isArray(src) ? src : [src]).filter(
-    (s): s is string => !!s && !!s.trim()
+    (s): s is string => !!s && !!s.trim(),
   );
   // URLs that failed to load (or loaded as an empty image).
   const [failed, setFailed] = useState<string[]>([]);
@@ -61,7 +58,10 @@ export default function SafeImage({
     const img = ref.current;
     if (!img?.complete) return;
     if (img.naturalWidth === 0) {
-      if (current) setFailed((prev) => (prev.includes(current) ? prev : [...prev, current]));
+      if (current)
+        setFailed((prev) =>
+          prev.includes(current) ? prev : [...prev, current],
+        );
     } else {
       setLoadedSrc(img.getAttribute("src"));
     }
@@ -81,7 +81,7 @@ export default function SafeImage({
         loadedSrc !== shown && "img-placeholder",
         className,
         // The logo sits centered, whatever the caller's fit.
-        useDefault && "object-contain"
+        useDefault && "object-contain",
       )}
       onLoad={(e) => {
         // A response that decodes to nothing counts as a failure too.

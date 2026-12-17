@@ -11,11 +11,15 @@ module.exports.verifyDeadlineFrom = () => null;
 const isPhoneBlocked = () => false;
 module.exports.isPhoneBlocked = isPhoneBlocked;
 
-module.exports.PHONE_BLOCKED_MESSAGE = "Утасны дугаараа хугацаанд нь баталгаажуулаагүй тул таны эрх хаагдсан байна. Админд хандана уу";
+module.exports.PHONE_BLOCKED_MESSAGE =
+  "Утасны дугаараа хугацаанд нь баталгаажуулаагүй тул таны эрх хаагдсан байна. Админд хандана уу";
 
 // Фронтод: { phoneVerified, phoneVerifyDeadline (ISO; ADMIN-д null — хаагдахгүй), phoneBlocked }
 module.exports.phoneVerifyFields = (user) => ({
   phoneVerified: Boolean(user.phone_verified_at),
-  phoneVerifyDeadline: user.phone_verified_at || user.role === roles.admin ? null : toIso(user.phone_verify_deadline),
+  phoneVerifyDeadline:
+    user.phone_verified_at || user.role === roles.admin
+      ? null
+      : toIso(user.phone_verify_deadline),
   phoneBlocked: isPhoneBlocked(user),
 });

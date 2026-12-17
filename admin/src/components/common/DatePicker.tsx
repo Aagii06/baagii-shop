@@ -76,10 +76,12 @@ export default function DatePicker({
         className={cn(
           "flex h-12 w-full items-center rounded-full border border-input bg-white px-5 pr-11 text-left font-mono text-[15px] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-destructive",
           !value && "font-sans text-muted-foreground",
-          className
+          className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate">{value || t("common.select")}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {value || t("common.select")}
+        </span>
       </button>
       <CalendarDays
         aria-hidden="true"
@@ -120,7 +122,8 @@ function CalendarSheet({
   const today = todayIso();
   // The month shown: the picked day's, else the nearest allowed one to today.
   const [month, setMonth] = useState(() => {
-    const start = value || (min && min > today ? min : max && max < today ? max : today);
+    const start =
+      value || (min && min > today ? min : max && max < today ? max : today);
     const [y, m] = start.split("-").map(Number);
     return { y, m: m - 1 };
   });
@@ -145,14 +148,18 @@ function CalendarSheet({
   // Weeks start on Monday.
   const lead = (new Date(month.y, month.m, 1).getDay() + 6) % 7;
   const days = new Date(month.y, month.m + 1, 0).getDate();
-  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  const cells: (number | null)[] = [
+    ...Array(lead).fill(null),
+    ...Array.from({ length: days }, (_, i) => i + 1),
+  ];
   const allowed = (day: string) => (!min || day >= min) && (!max || day <= max);
   const monthLabel =
     locale === "mn"
       ? t("dp.month", { year: month.y, month: month.m + 1 })
-      : new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { month: "long", year: "numeric" }).format(
-          new Date(month.y, month.m, 1)
-        );
+      : new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
+          month: "long",
+          year: "numeric",
+        }).format(new Date(month.y, month.m, 1));
   // Whole months before `min` / after `max` have nothing to pick.
   const firstOfMonth = iso(month.y, month.m, 1);
   const lastOfMonth = iso(month.y, month.m, days);
@@ -228,8 +235,11 @@ function CalendarSheet({
                 onClick={() => onPick(date)}
                 className={cn(
                   "mx-auto grid size-10 place-items-center rounded-full font-mono text-[15px] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:pointer-events-none disabled:text-muted-foreground/40",
-                  date === today && !active && "font-bold text-primary ring-1 ring-primary/40",
-                  active && "bg-primary font-bold text-primary-foreground hover:bg-primary"
+                  date === today &&
+                    !active &&
+                    "font-bold text-primary ring-1 ring-primary/40",
+                  active &&
+                    "bg-primary font-bold text-primary-foreground hover:bg-primary",
                 )}
               >
                 {day}
@@ -242,12 +252,16 @@ function CalendarSheet({
           <Button type="button" variant="outline" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="button" disabled={!allowed(today)} onClick={() => onPick(today)}>
+          <Button
+            type="button"
+            disabled={!allowed(today)}
+            onClick={() => onPick(today)}
+          >
             {t("dp.today")}
           </Button>
         </div>
       </div>
     </dialog>,
-    document.body
+    document.body,
   );
 }

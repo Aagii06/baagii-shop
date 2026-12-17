@@ -1,5 +1,8 @@
 const router = require("express").Router();
-const controller = require("./controller").build({ ownerType: "user", ownerOf: (req) => req.loggedUser.id });
+const controller = require("./controller").build({
+  ownerType: "user",
+  ownerOf: (req) => req.loggedUser.id,
+});
 
 // ADMIN ба SHOPPER хоёулаа — тус бүр өөрийн мэдэгдлийг л харна
 router.get("/", controller.list);

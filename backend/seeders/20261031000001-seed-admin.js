@@ -14,11 +14,16 @@ module.exports = {
       console.log("ADMIN_PASSWORD тохируулаагүй тул админ үүсгэсэнгүй");
       return;
     }
-    const [shops] = await queryInterface.sequelize.query("SELECT id, code FROM shops");
+    const [shops] = await queryInterface.sequelize.query(
+      "SELECT id, code FROM shops",
+    );
     for (const shop of shops) {
-      const phone = process.env[`ADMIN_PHONE_${shop.code.toUpperCase()}`] || ADMIN_PHONE;
+      const phone =
+        process.env[`ADMIN_PHONE_${shop.code.toUpperCase()}`] || ADMIN_PHONE;
       if (!phone) {
-        console.log(`${shop.code}: ADMIN_PHONE_${shop.code.toUpperCase()} тохируулаагүй тул алгаслаа`);
+        console.log(
+          `${shop.code}: ADMIN_PHONE_${shop.code.toUpperCase()} тохируулаагүй тул алгаслаа`,
+        );
         continue;
       }
       const [existing] = await queryInterface.sequelize.query(
@@ -26,12 +31,26 @@ module.exports = {
         { replacements: [shop.id, phone] },
       );
       if (existing.length) {
-        console.log(`${shop.code}: ${phone} дугаартай хэрэглэгч бүртгэлтэй тул алгаслаа`);
+        console.log(
+          `${shop.code}: ${phone} дугаартай хэрэглэгч бүртгэлтэй тул алгаслаа`,
+        );
         continue;
       }
-      const password = await bcrypt.hash(ADMIN_PASSWORD, await bcrypt.genSalt(8));
+      const password = await bcrypt.hash(
+        ADMIN_PASSWORD,
+        await bcrypt.genSalt(8),
+      );
       await queryInterface.bulkInsert("users", [
-        { shop_id: shop.id, username: phone, phone, name: "Админ", password, role: roles.admin, status: "active", created_at: "2026-10-31 00:00:00" },
+        {
+          shop_id: shop.id,
+          username: phone,
+          phone,
+          name: "Админ",
+          password,
+          role: roles.admin,
+          status: "active",
+          created_at: "2026-10-31 00:00:00",
+        },
       ]);
     }
   },

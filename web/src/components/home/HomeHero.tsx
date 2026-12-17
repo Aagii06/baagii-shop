@@ -9,7 +9,16 @@ import { useEffect, useState } from "react";
 import HeroCarousel from "./HeroCarousel";
 
 // Placeholder rows shown while the categories load (one per sidebar slot).
-const SKELETON_WIDTHS = ["70%", "55%", "80%", "60%", "75%", "50%", "65%", "58%"];
+const SKELETON_WIDTHS = [
+  "70%",
+  "55%",
+  "80%",
+  "60%",
+  "75%",
+  "50%",
+  "65%",
+  "58%",
+];
 
 // Top of the home page: categories on the left and the photo carousel.
 export default function HomeHero() {
@@ -27,7 +36,11 @@ export default function HomeHero() {
           <ul className="space-y-0.5" aria-busy={showSkeleton}>
             {showSkeleton &&
               SKELETON_WIDTHS.map((width, i) => (
-                <li key={i} aria-hidden className="flex h-[38px] items-center px-3">
+                <li
+                  key={i}
+                  aria-hidden
+                  className="flex h-[38px] items-center px-3"
+                >
                   <div
                     className="h-3.5 rounded bg-muted animate-pulse"
                     style={{ width }}

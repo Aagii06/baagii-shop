@@ -27,7 +27,7 @@ export default function OrderDetailPage() {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const order = useOrderStore((s) =>
-    s.orders.find((order) => order.id === orderId)
+    s.orders.find((order) => order.id === orderId),
   );
 
   if (!ordersLoaded) {
@@ -57,7 +57,9 @@ export default function OrderDetailPage() {
       replaceOrder(await cancelMyOrder(shownId));
       setAskCancel(false);
     } catch (err) {
-      setCancelError(err instanceof Error ? err.message : t("orders.cancel.error"));
+      setCancelError(
+        err instanceof Error ? err.message : t("orders.cancel.error"),
+      );
     } finally {
       setCancelling(false);
     }
@@ -93,9 +95,7 @@ export default function OrderDetailPage() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 mb-6">
         <OrderProgress
           status={order.status}
-          caption={
-            t(`orders.caption.${order.status}`)
-          }
+          caption={t(`orders.caption.${order.status}`)}
         />
       </div>
 
@@ -117,11 +117,7 @@ export default function OrderDetailPage() {
             >
               {t("orders.cancel.button")}
             </Button>
-            <Button
-              asChild
-              size="sm"
-              className="brand-gradient text-white"
-            >
+            <Button asChild size="sm" className="brand-gradient text-white">
               <Link href={`/checkout/${order.id}/pay`}>
                 {t("orders.detailPage.payNow")}
               </Link>

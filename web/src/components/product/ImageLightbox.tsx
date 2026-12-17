@@ -40,7 +40,8 @@ export default function ImageLightbox({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") latest.current.onClose(latest.current.index);
       else if (e.key === "ArrowLeft") setIndex((i) => Math.max(0, i - 1));
-      else if (e.key === "ArrowRight") setIndex((i) => Math.min(count - 1, i + 1));
+      else if (e.key === "ArrowRight")
+        setIndex((i) => Math.min(count - 1, i + 1));
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -54,7 +55,11 @@ export default function ImageLightbox({
   // Keep the current thumbnail in view.
   useEffect(() => {
     const thumb = stripRef.current?.children[index] as HTMLElement | undefined;
-    thumb?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    thumb?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
   }, [index]);
 
   return createPortal(
@@ -135,7 +140,9 @@ export default function ImageLightbox({
               aria-current={i === index}
               className={cn(
                 "size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition sm:size-16",
-                i === index ? "border-white opacity-100" : "border-transparent opacity-50 hover:opacity-80"
+                i === index
+                  ? "border-white opacity-100"
+                  : "border-transparent opacity-50 hover:opacity-80",
               )}
             >
               <SafeImage
@@ -149,6 +156,6 @@ export default function ImageLightbox({
         </div>
       )}
     </div>,
-    document.body
+    document.body,
   );
 }

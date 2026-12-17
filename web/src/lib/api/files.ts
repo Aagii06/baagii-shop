@@ -23,7 +23,7 @@ export const FILE_BASE_URL = deriveFileBaseUrl();
  */
 export function fileUrl(
   id: string | null | undefined,
-  variant: "original" | "thumbnail" | "grid" | "icon" = "original"
+  variant: "original" | "thumbnail" | "grid" | "icon" = "original",
 ): string | null {
   const value = id?.trim();
   if (!value || value === "null" || value === "undefined") return null;
@@ -31,7 +31,9 @@ export function fileUrl(
   const trimmed = value.replace(/^\//, "");
   // Sizes (backend helper/fileHelper.js): icon — 128px (boxes ≤64px), thumbnail — 300px (≤150px),
   // grid — 600px (product cards), original — up to 800px (each fits a square box, aspect kept). A missing size falls back to a larger one.
-  return variant === "original" ? `${FILE_BASE_URL}/${trimmed}` : `${FILE_BASE_URL}/${variant}/${trimmed}`;
+  return variant === "original"
+    ? `${FILE_BASE_URL}/${trimmed}`
+    : `${FILE_BASE_URL}/${variant}/${trimmed}`;
 }
 
 /** Shorthand for `fileUrl(id, "thumbnail")`. */
@@ -45,7 +47,7 @@ export function fileThumbnailUrl(id: string | null | undefined): string | null {
  */
 export function resizedFileUrl(
   url: string | null | undefined,
-  variant: "thumbnail" | "grid" | "icon"
+  variant: "thumbnail" | "grid" | "icon",
 ): string | null {
   if (!url) return null;
   const prefix = `${FILE_BASE_URL}/`;

@@ -8,7 +8,12 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("orderItems", "settled_qty", { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0, after: "returned_qty" });
+    await queryInterface.addColumn("orderItems", "settled_qty", {
+      type: Sequelize.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+      after: "returned_qty",
+    });
     await queryInterface.createTable(
       "storeSettlementItems",
       {

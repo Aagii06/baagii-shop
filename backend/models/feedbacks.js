@@ -22,7 +22,12 @@ module.exports = (sequelize, DataTypes) => {
       created_at: { type: DataTypes.STRING },
       updated_at: { type: DataTypes.STRING },
     },
-    { sequelize, tableName: "feedbacks", modelName: "feedbacks", timestamps: false },
+    {
+      sequelize,
+      tableName: "feedbacks",
+      modelName: "feedbacks",
+      timestamps: false,
+    },
   );
 
   return feedbacks;

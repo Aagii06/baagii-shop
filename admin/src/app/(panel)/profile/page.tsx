@@ -6,10 +6,31 @@ import { Card } from "@/components/ui/card";
 import Thumb from "@/components/common/Thumb";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { SHOP_URL } from "@/lib/api/config";
-import { ChartLine, ChevronRight, ExternalLink, Handshake, KeyRound, LogOut, MessageSquareText, NotebookPen, Pencil, Settings, Store, UserRound, Users, type LucideIcon } from "lucide-react";
+import {
+  ChartLine,
+  ChevronRight,
+  ExternalLink,
+  Handshake,
+  KeyRound,
+  LogOut,
+  MessageSquareText,
+  NotebookPen,
+  Pencil,
+  Settings,
+  Store,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 
-const MENU: { href: string; labelKey: string; descKey: string; icon: LucideIcon; tone: string }[] = [
+const MENU: {
+  href: string;
+  labelKey: string;
+  descKey: string;
+  icon: LucideIcon;
+  tone: string;
+}[] = [
   {
     href: "/stores",
     labelKey: "st.title",
@@ -66,20 +87,37 @@ export default function ProfilePage() {
   const { t } = useLanguage();
 
   const displayName =
-    [user?.lastName, user?.firstName].filter(Boolean).join(" ") || user?.name || t("profile.user");
+    [user?.lastName, user?.firstName].filter(Boolean).join(" ") ||
+    user?.name ||
+    t("profile.user");
 
   return (
     <>
       <div className="space-y-3 pt-4">
         {/* The account card wears the brand gradient, with soft light blobs for depth. */}
         <section className="brand-gradient relative isolate flex items-center gap-4 overflow-hidden rounded-2xl p-5 text-white shadow-soft">
-          <span aria-hidden className="absolute -right-10 -top-12 -z-10 size-40 rounded-full bg-white/15 blur-sm" />
-          <span aria-hidden className="absolute -bottom-16 left-1/3 -z-10 size-36 rounded-full bg-white/10" />
-          <span aria-hidden className="absolute -left-6 -top-8 -z-10 size-20 rounded-full bg-fuchsia-300/20 blur-md" />
+          <span
+            aria-hidden
+            className="absolute -right-10 -top-12 -z-10 size-40 rounded-full bg-white/15 blur-sm"
+          />
+          <span
+            aria-hidden
+            className="absolute -bottom-16 left-1/3 -z-10 size-36 rounded-full bg-white/10"
+          />
+          <span
+            aria-hidden
+            className="absolute -left-6 -top-8 -z-10 size-20 rounded-full bg-fuchsia-300/20 blur-md"
+          />
 
           {user?.logo ? (
             <span className="shrink-0 rounded-full ring-[3px] ring-white/60">
-              <Thumb id={user.logo} variant="icon" alt="" size={60} className="rounded-full" />
+              <Thumb
+                id={user.logo}
+                variant="icon"
+                alt=""
+                size={60}
+                className="rounded-full"
+              />
             </span>
           ) : (
             <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white/20 text-2xl font-bold ring-[3px] ring-white/50 backdrop-blur">
@@ -87,14 +125,20 @@ export default function ProfilePage() {
             </span>
           )}
           <span className="min-w-0 grow">
-            <span className="block truncate text-lg font-bold">{displayName}</span>
+            <span className="block truncate text-lg font-bold">
+              {displayName}
+            </span>
             {user?.userName && (
-              <span className="mt-0.5 block truncate font-mono text-sm text-white/80">{user.userName}</span>
+              <span className="mt-0.5 block truncate font-mono text-sm text-white/80">
+                {user.userName}
+              </span>
             )}
             {role === "shopper" ? (
               <span className="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">
                 <Store className="size-3.5 shrink-0" />
-                <span className="truncate">{user?.store ? user.store.name : t("profile.noStore")}</span>
+                <span className="truncate">
+                  {user?.store ? user.store.name : t("profile.noStore")}
+                </span>
               </span>
             ) : role ? (
               <span className="mt-1.5 inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">
@@ -123,29 +167,33 @@ export default function ProfilePage() {
         </section>
 
         {role === "admin" && (
-        <Card className="overflow-hidden">
-          <ul className="divide-y divide-border">
-            {MENU.map(({ href, labelKey, descKey, icon: Icon, tone }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 active:bg-muted"
-                >
-                  <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-2xl ring-1 ring-inset transition-transform group-hover:scale-105 ${tone}`}
+          <Card className="overflow-hidden">
+            <ul className="divide-y divide-border">
+              {MENU.map(({ href, labelKey, descKey, icon: Icon, tone }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 active:bg-muted"
                   >
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0 grow">
-                    <span className="block truncate text-[15px] font-bold">{t(labelKey)}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{t(descKey)}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                    <span
+                      className={`grid size-11 shrink-0 place-items-center rounded-2xl ring-1 ring-inset transition-transform group-hover:scale-105 ${tone}`}
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 grow">
+                      <span className="block truncate text-[15px] font-bold">
+                        {t(labelKey)}
+                      </span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {t(descKey)}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
 
         {role === "admin" && (
@@ -157,7 +205,9 @@ export default function ProfilePage() {
               <Handshake className="size-5" />
             </span>
             <span className="min-w-0 grow">
-              <span className="block truncate text-[15px] font-bold">{t("profile.partner")}</span>
+              <span className="block truncate text-[15px] font-bold">
+                {t("profile.partner")}
+              </span>
               <span className="block truncate text-sm text-muted-foreground">
                 {t("profile.partnerDesc")}
               </span>
@@ -178,8 +228,12 @@ export default function ProfilePage() {
               <Store className="size-5" />
             </span>
             <span className="min-w-0 grow">
-              <span className="block truncate text-[15px] font-bold">{t("profile.visitShop")}</span>
-              <span className="block truncate text-sm text-muted-foreground">{t("profile.visitShopDesc")}</span>
+              <span className="block truncate text-[15px] font-bold">
+                {t("profile.visitShop")}
+              </span>
+              <span className="block truncate text-sm text-muted-foreground">
+                {t("profile.visitShopDesc")}
+              </span>
             </span>
             <ExternalLink className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </a>

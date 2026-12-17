@@ -12,7 +12,12 @@ module.exports = (sequelize, DataTypes) => {
       description: { type: DataTypes.STRING },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "doNotes", modelName: "doNotes", timestamps: false },
+    {
+      sequelize,
+      tableName: "doNotes",
+      modelName: "doNotes",
+      timestamps: false,
+    },
   );
 
   return doNotes;

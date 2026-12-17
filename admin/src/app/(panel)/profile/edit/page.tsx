@@ -8,7 +8,12 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import PhoneVerifyButton from "@/components/users/PhoneVerifyButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { changeEmail, sendEmailOtp, sendPhoneOtp, updateMe } from "@/lib/api/auth";
+import {
+  changeEmail,
+  sendEmailOtp,
+  sendPhoneOtp,
+  updateMe,
+} from "@/lib/api/auth";
 import { imageSizeError, uploadFile } from "@/lib/api/files";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Camera, Loader2, Mail, X } from "lucide-react";
@@ -69,14 +74,17 @@ export default function EditProfilePage() {
     phone,
     logo,
     // Compared with the account's address, which a confirmed change updates.
-    email: email.trim().toLowerCase() === currentEmail.toLowerCase() ? "" : email,
+    email:
+      email.trim().toLowerCase() === currentEmail.toLowerCase() ? "" : email,
   });
 
   const phoneChanged = phone !== currentPhone;
   const phoneUnverified = !phoneChanged && user?.phoneVerified === false;
   const codeSent = phoneChanged && codeSentTo === phone;
   // A new (not just cleared) address; it's saved from the code modal only.
-  const emailChanged = Boolean(email.trim()) && email.trim().toLowerCase() !== currentEmail.toLowerCase();
+  const emailChanged =
+    Boolean(email.trim()) &&
+    email.trim().toLowerCase() !== currentEmail.toLowerCase();
   const phoneValid = phone.length === 8;
   const emailValid = EMAIL_RE.test(email.trim());
 
@@ -94,8 +102,10 @@ export default function EditProfilePage() {
     return () => URL.revokeObjectURL(logo);
   }, [logo]);
 
-  const nameError = submitted && !name.trim() ? t("profile.nameRequired") : undefined;
-  const phoneError = submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
+  const nameError =
+    submitted && !name.trim() ? t("profile.nameRequired") : undefined;
+  const phoneError =
+    submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
   const codeError =
     !submitted || !phoneChanged || phone.length < 8
       ? undefined
@@ -111,7 +121,10 @@ export default function EditProfilePage() {
       : emailChanged
         ? t("profile.emailCodeFirst")
         : undefined;
-  const emailCodeError = emailCodeSubmitted && !emailCode.trim() ? t("profile.codeRequired") : undefined;
+  const emailCodeError =
+    emailCodeSubmitted && !emailCode.trim()
+      ? t("profile.codeRequired")
+      : undefined;
 
   async function onSendCode() {
     if (phone.length < 8) {
@@ -160,7 +173,10 @@ export default function EditProfilePage() {
       return emailRef.current?.focus();
     }
     setSending(true);
-    const sent = await run(() => sendEmailOtp(email.trim()), t("profile.codeSent"));
+    const sent = await run(
+      () => sendEmailOtp(email.trim()),
+      t("profile.codeSent"),
+    );
     setSending(false);
     if (!sent) return;
     setEmailCooldown(RESEND_SECONDS);
@@ -192,7 +208,8 @@ export default function EditProfilePage() {
     if (phone.length < 8) return phoneRef.current?.focus();
     if (phoneChanged && !codeSent) return phoneRef.current?.focus();
     if (phoneChanged && !code.trim()) return codeRef.current?.focus();
-    if (email.trim() && !EMAIL_RE.test(email.trim())) return emailRef.current?.focus();
+    if (email.trim() && !EMAIL_RE.test(email.trim()))
+      return emailRef.current?.focus();
     if (emailChanged) return emailRef.current?.focus();
 
     if (saving) return;
@@ -218,7 +235,11 @@ export default function EditProfilePage() {
           backHref="/profile"
           title={t("profile.edit")}
           aside={
-            <Button type="submit" className="h-10 px-5" disabled={saving || !dirty}>
+            <Button
+              type="submit"
+              className="h-10 px-5"
+              disabled={saving || !dirty}
+            >
               {saving && <Loader2 className="animate-spin" />}
               {t("common.save")}
             </Button>
@@ -226,10 +247,20 @@ export default function EditProfilePage() {
         />
 
         <div className="space-y-4">
-          <div role="group" aria-label={t("profile.photo")} className="flex flex-col items-center gap-3 pb-2">
+          <div
+            role="group"
+            aria-label={t("profile.photo")}
+            className="flex flex-col items-center gap-3 pb-2"
+          >
             <div className="relative">
               <label className="group relative block cursor-pointer rounded-full focus-within:ring-4 focus-within:ring-primary/15">
-                <Thumb id={logo} variant="thumbnail" alt={t("profile.photo")} size={96} className="rounded-full" />
+                <Thumb
+                  id={logo}
+                  variant="thumbnail"
+                  alt={t("profile.photo")}
+                  size={96}
+                  className="rounded-full"
+                />
                 <span className="absolute bottom-0 right-0 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm ring-2 ring-white transition-transform group-hover:scale-110">
                   <Camera className="size-4" />
                 </span>
@@ -237,7 +268,9 @@ export default function EditProfilePage() {
                   type="file"
                   accept="image/*"
                   className="sr-only"
-                  aria-label={logo ? t("profile.changePhoto") : t("profile.addPhoto")}
+                  aria-label={
+                    logo ? t("profile.changePhoto") : t("profile.addPhoto")
+                  }
                   onChange={onPickLogo}
                 />
               </label>
@@ -254,7 +287,11 @@ export default function EditProfilePage() {
             </div>
           </div>
 
-          <Field label={t("common.name")} error={nameError} errorId={nameErrorId}>
+          <Field
+            label={t("common.name")}
+            error={nameError}
+            errorId={nameErrorId}
+          >
             <Input
               ref={nameRef}
               value={name}
@@ -269,7 +306,9 @@ export default function EditProfilePage() {
             label={t("st.phone")}
             error={phoneError ?? (codeSent ? undefined : codeError)}
             errorId={phoneErrorId}
-            hint={phoneChanged && !codeSent ? t("profile.phoneHint") : undefined}
+            hint={
+              phoneChanged && !codeSent ? t("profile.phoneHint") : undefined
+            }
           >
             <div className="relative">
               <Input
@@ -277,17 +316,34 @@ export default function EditProfilePage() {
                 type="tel"
                 inputMode="numeric"
                 maxLength={8}
-                className={phoneChanged ? "pr-40 font-mono" : phoneUnverified ? "pr-14 font-mono" : "font-mono"}
+                className={
+                  phoneChanged
+                    ? "pr-40 font-mono"
+                    : phoneUnverified
+                      ? "pr-14 font-mono"
+                      : "font-mono"
+                }
                 value={phone}
-                onChange={(e) => onPhoneChange(e.target.value.replace(/\D/g, ""))}
-                aria-invalid={Boolean(phoneError) || (!codeSent && Boolean(codeError))}
-                aria-describedby={phoneError || codeError ? phoneErrorId : undefined}
+                onChange={(e) =>
+                  onPhoneChange(e.target.value.replace(/\D/g, ""))
+                }
+                aria-invalid={
+                  Boolean(phoneError) || (!codeSent && Boolean(codeError))
+                }
+                aria-describedby={
+                  phoneError || codeError ? phoneErrorId : undefined
+                }
                 required
               />
               {/* Not while switching numbers: the new one is confirmed with its own code. */}
               {!phoneChanged && <PhoneVerifyButton />}
               {phoneChanged && (
-                <button type="button" className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-sm font-semibold text-primary-ink bg-primary/20 transition-colors hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50" disabled={sending || !phoneValid || phoneCooldown > 0} onClick={onSendCode}>
+                <button
+                  type="button"
+                  className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-sm font-semibold text-primary-ink bg-primary/20 transition-colors hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={sending || !phoneValid || phoneCooldown > 0}
+                  onClick={onSendCode}
+                >
                   {codeSent ? t("profile.resendCode") : t("profile.sendCode")}
                   {phoneCooldown > 0 && ` (${phoneCooldown})`}
                 </button>
@@ -336,14 +392,18 @@ export default function EditProfilePage() {
                 aria-describedby={emailError ? emailErrorId : undefined}
               />
               {emailChanged && (
-                <button type="button" className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-sm font-semibold text-primary-ink bg-primary/20 transition-colors hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50" disabled={sending || !emailValid || emailCooldown > 0} onClick={onSendEmailCode}>
+                <button
+                  type="button"
+                  className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-sm font-semibold text-primary-ink bg-primary/20 transition-colors hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={sending || !emailValid || emailCooldown > 0}
+                  onClick={onSendEmailCode}
+                >
                   {t("profile.sendCode")}
                   {emailCooldown > 0 && ` (${emailCooldown})`}
                 </button>
               )}
             </div>
           </Field>
-
         </div>
       </form>
 
@@ -356,12 +416,19 @@ export default function EditProfilePage() {
         }}
         className="inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto w-full max-w-md rounded-t-3xl bg-white p-0 text-foreground shadow-soft outline-none transition duration-200 ease-out backdrop:bg-black/40 starting:open:translate-y-8 starting:open:opacity-0"
       >
-        <form onSubmit={onConfirmEmail} noValidate className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+        <form
+          onSubmit={onConfirmEmail}
+          noValidate
+          className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+        >
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary-ink">
             <Mail className="size-5" />
           </span>
-          <h2 id={emailDialogTitleId} className="mt-4 text-center text-[17px] font-bold">
+          <h2
+            id={emailDialogTitleId}
+            className="mt-4 text-center text-[17px] font-bold"
+          >
             {t("profile.code")}
           </h2>
           <p className="mt-1.5 wrap-break-word text-center text-sm text-muted-foreground">
@@ -381,7 +448,10 @@ export default function EditProfilePage() {
               aria-describedby={emailCodeError ? emailCodeErrorId : undefined}
             />
             {emailCodeError && (
-              <p id={emailCodeErrorId} className="mt-1.5 text-sm text-destructive">
+              <p
+                id={emailCodeErrorId}
+                className="mt-1.5 text-sm text-destructive"
+              >
                 {emailCodeError}
               </p>
             )}
@@ -396,7 +466,11 @@ export default function EditProfilePage() {
             {emailCooldown > 0 && ` (${emailCooldown})`}
           </button>
           <div className="mt-5 grid grid-cols-2 gap-2">
-            <Button type="button" variant="outline" onClick={() => emailDialogRef.current?.close()}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => emailDialogRef.current?.close()}
+            >
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={verifyingEmail}>

@@ -16,7 +16,11 @@ function deadlineText(deadline: string) {
  * confirmed yet; it links to /profile/edit, where the warning button inside
  * the phone field (PhoneVerifyButton) texts a code and checks it.
  */
-export default function PhoneVerifyNotice({ compact = true }: { compact?: boolean }) {
+export default function PhoneVerifyNotice({
+  compact = true,
+}: {
+  compact?: boolean;
+}) {
   const { t } = useLanguage();
   const { user } = useAuth();
 
@@ -24,7 +28,9 @@ export default function PhoneVerifyNotice({ compact = true }: { compact?: boolea
   if (!compact || !user || user.phoneVerified !== false) return null;
 
   const deadline = user.phoneVerifyDeadline;
-  const message = deadline ? t("pv.deadline", { date: deadlineText(deadline) }) : t("pv.reminder");
+  const message = deadline
+    ? t("pv.deadline", { date: deadlineText(deadline) })
+    : t("pv.reminder");
 
   return (
     <Link

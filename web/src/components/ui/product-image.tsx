@@ -14,7 +14,10 @@ export default function ProductImage({
 
   return (
     <div
-      className={cn("flex items-center justify-center overflow-hidden", className)}
+      className={cn(
+        "flex items-center justify-center overflow-hidden",
+        className,
+      )}
       style={{
         backgroundImage: `linear-gradient(135deg, ${visual.from}, ${visual.to})`,
       }}

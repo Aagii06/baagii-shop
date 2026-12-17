@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 // import { Separator } from "@/components/ui/separator"; // "Яагаад бидэнтэй холбогдох вэ?" картад
 import Honeypot from "@/components/ui/honeypot";
-import Recaptcha, { recaptchaEnabled, type RecaptchaHandle } from "@/components/ui/recaptcha";
+import Recaptcha, {
+  recaptchaEnabled,
+  type RecaptchaHandle,
+} from "@/components/ui/recaptcha";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/errors";
 import { sendFeedback } from "@/lib/api/feedback";
@@ -39,7 +42,7 @@ export default function Contact() {
   const openedAt = useRef(Date.now());
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -66,7 +69,9 @@ export default function Contact() {
       // A token works only once, so a fresh tick is needed to retry.
       captchaRef.current?.reset();
       setSubmitError(
-        error instanceof ApiError && error.message ? error.message : t("contact.form.error")
+        error instanceof ApiError && error.message
+          ? error.message
+          : t("contact.form.error"),
       );
       setIsSubmitting(false);
       return;
@@ -98,7 +103,10 @@ export default function Contact() {
     {
       icon: MapPin,
       title: t("contact.info.address.title"),
-      details: [t("contact.info.address.line1"), t("contact.info.address.line2")],
+      details: [
+        t("contact.info.address.line1"),
+        t("contact.info.address.line2"),
+      ],
       description: t("contact.info.address.desc"),
     },
     // TODO: түр нуусан — "Ажиллах цаг"
@@ -241,7 +249,10 @@ export default function Contact() {
                   />
 
                   {submitError && (
-                    <p role="alert" className="text-sm font-medium text-destructive">
+                    <p
+                      role="alert"
+                      className="text-sm font-medium text-destructive"
+                    >
                       {submitError}
                     </p>
                   )}
@@ -289,7 +300,10 @@ export default function Contact() {
                           {info.title}
                         </h4>
                         {info.details.map((detail, idx) => (
-                          <p key={idx} className="text-sm text-muted-foreground">
+                          <p
+                            key={idx}
+                            className="text-sm text-muted-foreground"
+                          >
                             {detail}
                           </p>
                         ))}
@@ -372,7 +386,11 @@ export default function Contact() {
               {t("contact.cta.desc")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
+              <Button
+                asChild
+                size="lg"
+                className="bg-white text-primary hover:bg-white/90"
+              >
                 <a href="tel:91101256">
                   <Phone className="h-4 w-4 mr-2" />
                   {t("contact.cta.call")}

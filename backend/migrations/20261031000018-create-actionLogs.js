@@ -16,7 +16,7 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("actionLogs", ["object_name","object_id"]);
+    await queryInterface.addIndex("actionLogs", ["object_name", "object_id"]);
   },
 
   async down(queryInterface) {

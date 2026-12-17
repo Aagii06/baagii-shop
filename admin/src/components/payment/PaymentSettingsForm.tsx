@@ -8,8 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { MAX_SHOP_BANKS, savePaymentSettings, type PaymentSettings, type ShopBankAccount } from "@/lib/api/paymentSettings";
-import BankAccounts, { bankProblem, type BankDraft } from "@/components/stores/BankAccounts";
+import {
+  MAX_SHOP_BANKS,
+  savePaymentSettings,
+  type PaymentSettings,
+  type ShopBankAccount,
+} from "@/lib/api/paymentSettings";
+import BankAccounts, {
+  bankProblem,
+  type BankDraft,
+} from "@/components/stores/BankAccounts";
 import { toNumber } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -32,16 +40,29 @@ const draftOfAccount = (a: ShopBankAccount): BankDraft => ({
 const accountsOf = (list: BankDraft[]): ShopBankAccount[] =>
   list
     .filter((a) => a.account)
-    .map((a) => ({ bankName: a.name, accountNumber: a.account, accountName: a.holder.trim(), iban: a.iban ?? null }));
+    .map((a) => ({
+      bankName: a.name,
+      accountNumber: a.account,
+      accountName: a.holder.trim(),
+      iban: a.iban ?? null,
+    }));
 
-export default function PaymentSettingsForm({ settings }: { settings: PaymentSettings }) {
+export default function PaymentSettingsForm({
+  settings,
+}: {
+  settings: PaymentSettings;
+}) {
   const { t } = useLanguage();
   const { run } = useToast();
 
-  const [deliveryEnabled, setDeliveryEnabled] = useState(settings.delivery.enabled);
+  const [deliveryEnabled, setDeliveryEnabled] = useState(
+    settings.delivery.enabled,
+  );
   const [deliveryFee, setDeliveryFee] = useState(String(settings.delivery.fee));
   const [bankEnabled, setBankEnabled] = useState(settings.bank.enabled);
-  const [accounts, setAccounts] = useState<BankDraft[]>(() => (settings.bank.accounts ?? []).map(draftOfAccount));
+  const [accounts, setAccounts] = useState<BankDraft[]>(() =>
+    (settings.bank.accounts ?? []).map(draftOfAccount),
+  );
   const bank = { enabled: bankEnabled, accounts: accountsOf(accounts) };
   const [qpay, setQpay] = useState({ ...settings.qpay, password: "" });
   const [hasPassword, setHasPassword] = useState(settings.qpay.hasPassword);
@@ -59,8 +80,12 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
   const [baseline, setBaseline] = useState(current);
   const dirty = current !== baseline;
 
-  const required = (on: boolean, v: string) => (submitted && on && !v.trim() ? t("pay.required") : undefined);
-  const bankEmpty = submitted && bankEnabled && bank.accounts.length === 0 ? t("pay.bankNone") : undefined;
+  const required = (on: boolean, v: string) =>
+    submitted && on && !v.trim() ? t("pay.required") : undefined;
+  const bankEmpty =
+    submitted && bankEnabled && bank.accounts.length === 0
+      ? t("pay.bankNone")
+      : undefined;
   const qpayErrors = {
     username: required(qpay.enabled, qpay.username),
     password: hasPassword ? undefined : required(qpay.enabled, qpay.password),
@@ -71,9 +96,22 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
     e.preventDefault();
     if (saving || !dirty) return;
     setSubmitted(true);
-    const blank = (on: boolean, values: string[]) => on && values.some((v) => !v.trim());
-    if (bankEnabled && (bank.accounts.length === 0 || accounts.some((a) => bankProblem(a, t, true)))) return;
-    if (blank(qpay.enabled, [qpay.username, qpay.invoiceCode, hasPassword ? "x" : qpay.password])) return;
+    const blank = (on: boolean, values: string[]) =>
+      on && values.some((v) => !v.trim());
+    if (
+      bankEnabled &&
+      (bank.accounts.length === 0 ||
+        accounts.some((a) => bankProblem(a, t, true)))
+    )
+      return;
+    if (
+      blank(qpay.enabled, [
+        qpay.username,
+        qpay.invoiceCode,
+        hasPassword ? "x" : qpay.password,
+      ])
+    )
+      return;
     if (deliveryEnabled && !deliveryFee) return;
 
     setSaving(true);
@@ -87,7 +125,14 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
         });
         setHasPassword(saved.qpay.hasPassword);
         setQpay((q) => ({ ...q, password: "" }));
-        setBaseline(JSON.stringify({ deliveryEnabled, deliveryFee, bank, qpay: { ...qpay, password: "", hasPassword: undefined } }));
+        setBaseline(
+          JSON.stringify({
+            deliveryEnabled,
+            deliveryFee,
+            bank,
+            qpay: { ...qpay, password: "", hasPassword: undefined },
+          }),
+        );
       }, t("common.saved"));
     } finally {
       setSaving(false);
@@ -100,10 +145,19 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
         backHref="/settings"
         title={t("pay.title")}
         aside={
-          <Button type="submit" className="relative h-10 px-5" disabled={saving || !dirty} aria-busy={saving}>
+          <Button
+            type="submit"
+            className="relative h-10 px-5"
+            disabled={saving || !dirty}
+            aria-busy={saving}
+          >
             {/* The label keeps the button's width; the spinner sits over it while saving. */}
-            <span className={saving ? "invisible" : undefined}>{t("common.save")}</span>
-            {saving && <Loader2 className="absolute inset-0 m-auto animate-spin" />}
+            <span className={saving ? "invisible" : undefined}>
+              {t("common.save")}
+            </span>
+            {saving && (
+              <Loader2 className="absolute inset-0 m-auto animate-spin" />
+            )}
           </Button>
         }
       />
@@ -117,13 +171,18 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
             onChange={setDeliveryEnabled}
           />
           {deliveryEnabled && (
-            <Field label={t("on.deliveryFee")} error={submitted && !deliveryFee ? t("pay.required") : undefined}>
+            <Field
+              label={t("on.deliveryFee")}
+              error={submitted && !deliveryFee ? t("pay.required") : undefined}
+            >
               <Input
                 inputMode="numeric"
                 className="font-mono"
                 value={deliveryFee}
                 onFocus={(e) => e.currentTarget.select()}
-                onChange={(e) => setDeliveryFee(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) =>
+                  setDeliveryFee(e.target.value.replace(/\D/g, ""))
+                }
               />
             </Field>
           )}
@@ -138,7 +197,9 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
           />
           {bankEnabled && (
             <>
-              <p className="text-xs text-muted-foreground">{t("pay.bankAccountsHint", { max: MAX_SHOP_BANKS })}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("pay.bankAccountsHint", { max: MAX_SHOP_BANKS })}
+              </p>
               <BankAccounts
                 bare
                 value={accounts}
@@ -147,7 +208,9 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
                 requireAll
                 holderLabel={t("pay.accountName")}
               />
-              {bankEmpty && <p className="text-sm text-destructive">{bankEmpty}</p>}
+              {bankEmpty && (
+                <p className="text-sm text-destructive">{bankEmpty}</p>
+              )}
             </>
           )}
         </Card>
@@ -165,7 +228,9 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
                 <Input
                   value={qpay.username}
                   autoComplete="off"
-                  onChange={(e) => setQpay((q) => ({ ...q, username: e.target.value }))}
+                  onChange={(e) =>
+                    setQpay((q) => ({ ...q, username: e.target.value }))
+                  }
                   className="font-mono"
                 />
               </Field>
@@ -179,14 +244,21 @@ export default function PaymentSettingsForm({ settings }: { settings: PaymentSet
                   autoComplete="new-password"
                   value={qpay.password}
                   placeholder={hasPassword ? "••••••••" : undefined}
-                  onChange={(e) => setQpay((q) => ({ ...q, password: e.target.value }))}
+                  onChange={(e) =>
+                    setQpay((q) => ({ ...q, password: e.target.value }))
+                  }
                 />
               </Field>
-              <Field label={t("pay.qpayInvoiceCode")} error={qpayErrors.invoiceCode}>
+              <Field
+                label={t("pay.qpayInvoiceCode")}
+                error={qpayErrors.invoiceCode}
+              >
                 <Input
                   value={qpay.invoiceCode}
                   autoComplete="off"
-                  onChange={(e) => setQpay((q) => ({ ...q, invoiceCode: e.target.value }))}
+                  onChange={(e) =>
+                    setQpay((q) => ({ ...q, invoiceCode: e.target.value }))
+                  }
                   className="font-mono"
                 />
               </Field>

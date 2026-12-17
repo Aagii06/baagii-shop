@@ -9,11 +9,24 @@ import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { deleteUser, extendPhoneVerify, getUsers, type User, type UserRole } from "@/lib/api/users";
+import {
+  deleteUser,
+  extendPhoneVerify,
+  getUsers,
+  type User,
+  type UserRole,
+} from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useApi } from "@/lib/useApi";
 import { formatDate, formatPhone } from "@/lib/utils";
-import { Pencil, Plus, Trash2, TriangleAlert, Unlock, Users } from "lucide-react";
+import {
+  Pencil,
+  Plus,
+  Trash2,
+  TriangleAlert,
+  Unlock,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -44,7 +57,8 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
   async function onExtend() {
     setExtending(true);
     try {
-      if (await run(() => extendPhoneVerify(user.id), t("us.pvExtended"))) onChanged();
+      if (await run(() => extendPhoneVerify(user.id), t("us.pvExtended")))
+        onChanged();
     } finally {
       setExtending(false);
     }
@@ -55,9 +69,13 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
       <span className="min-w-0 grow">
         <span className="flex items-center gap-2">
           <span className="truncate text-[15px] font-bold">{name}</span>
-          <Badge className="shrink-0 px-2 py-0.5">{t(`us.role.${user.role}`)}</Badge>
+          <Badge className="shrink-0 px-2 py-0.5">
+            {t(`us.role.${user.role}`)}
+          </Badge>
           {user.phoneBlocked && (
-            <Badge variant="dark" className="shrink-0 px-2 py-0.5">{t("us.pvBlocked")}</Badge>
+            <Badge variant="dark" className="shrink-0 px-2 py-0.5">
+              {t("us.pvBlocked")}
+            </Badge>
           )}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -71,7 +89,8 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
               <title>{t("us.pvPending")}</title>
             </TriangleAlert>
           )}
-          {user.role === "shopper" && ` · ${user.store?.name ?? t("us.noStore")}`}
+          {user.role === "shopper" &&
+            ` · ${user.store?.name ?? t("us.noStore")}`}
         </span>
         {user.phoneVerifyDeadline && !user.phoneBlocked && (
           <span className="mt-0.5 block truncate text-xs text-warning">
@@ -93,7 +112,11 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
         </Button>
       )}
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/users/edit?id=${user.id}`} aria-label={t("us.editAria", { name })} title={t("common.edit")}>
+        <Link
+          href={`/users/edit?id=${user.id}`}
+          aria-label={t("us.editAria", { name })}
+          title={t("common.edit")}
+        >
           <Pencil />
         </Link>
       </Button>
@@ -103,7 +126,8 @@ function UserRow({ user, onChanged }: { user: User; onChanged: () => void }) {
         className="shrink-0"
         aria-label={t("us.deleteAria", { name })}
         title={t("common.delete")}
-        loading={deleting} onClick={onDelete}
+        loading={deleting}
+        onClick={onDelete}
       >
         <Trash2 />
       </Button>
@@ -117,7 +141,10 @@ export default function UsersPage() {
   const { data, error, reload } = useApi(getUsers);
   const [role, setRole] = useState<UserRole | "all">("all");
   // The signed-in user edits themselves from the profile, not from this list.
-  const rows = data?.filter((user) => user.id !== me?.id && (role === "all" || user.role === role)) ?? [];
+  const rows =
+    data?.filter(
+      (user) => user.id !== me?.id && (role === "all" || user.role === role),
+    ) ?? [];
 
   return (
     <>

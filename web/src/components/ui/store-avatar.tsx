@@ -45,7 +45,7 @@ export default function StoreAvatar({
           aria-hidden
           className={cn(
             "grid size-full place-items-center rounded-[inherit] bg-primary/10 text-lg font-bold text-primary select-none",
-            initialsClassName
+            initialsClassName,
           )}
         >
           {storeInitials(name)}

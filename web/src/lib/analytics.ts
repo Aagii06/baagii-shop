@@ -5,13 +5,15 @@ import { SHOP_ID } from "@/lib/api/config";
 
 const GA_IDS: Record<string, string> = { "1": "G-RV30LD4SYX" };
 
-export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || GA_IDS[String(SHOP_ID)] || "";
+export const GA_ID =
+  process.env.NEXT_PUBLIC_GA_ID || GA_IDS[String(SHOP_ID)] || "";
 
 // Google Tag Manager — Pixel, Ads гэх мэт нэмэлт tag-уудад. GA4 нь дээрх gtag.js-ээр кодонд
 // ачаалагддаг тул GTM дотор GA4 tag битгий нэм (хуудас үзэлт давхар тоологдоно).
 const GTM_IDS: Record<string, string> = { "1": "GTM-KCJFK9BT" };
 
-export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || GTM_IDS[String(SHOP_ID)] || "";
+export const GTM_ID =
+  process.env.NEXT_PUBLIC_GTM_ID || GTM_IDS[String(SHOP_ID)] || "";
 
 declare global {
   interface Window {
@@ -45,16 +47,29 @@ function track(event: string, params: Record<string, unknown>) {
   }
 }
 
-const valueOf = (items: AnalyticsItem[]) => items.reduce((sum, i) => sum + i.price * (i.quantity ?? 1), 0);
+const valueOf = (items: AnalyticsItem[]) =>
+  items.reduce((sum, i) => sum + i.price * (i.quantity ?? 1), 0);
 
 export const trackViewItem = (item: AnalyticsItem) =>
-  track("view_item", { currency: "MNT", value: item.price, items: [toGaItem(item)] });
+  track("view_item", {
+    currency: "MNT",
+    value: item.price,
+    items: [toGaItem(item)],
+  });
 
 export const trackAddToCart = (item: AnalyticsItem) =>
-  track("add_to_cart", { currency: "MNT", value: valueOf([item]), items: [toGaItem(item)] });
+  track("add_to_cart", {
+    currency: "MNT",
+    value: valueOf([item]),
+    items: [toGaItem(item)],
+  });
 
 export const trackBeginCheckout = (items: AnalyticsItem[], value: number) =>
-  track("begin_checkout", { currency: "MNT", value, items: items.map(toGaItem) });
+  track("begin_checkout", {
+    currency: "MNT",
+    value,
+    items: items.map(toGaItem),
+  });
 
 /** Захиалга үүсэхэд; transaction_id = захиалгын дугаар (UVS-261124-K7M3QX) */
 export const trackPurchase = (order: {

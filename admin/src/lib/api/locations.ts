@@ -18,7 +18,9 @@ const cache = new Map<string, Promise<Area[]>>();
 function areas(path: string): Promise<Area[]> {
   let rows = cache.get(path);
   if (!rows) {
-    rows = apiFetch<ApiListResponse<Area>>(path).then((res) => res.data?.rows ?? []);
+    rows = apiFetch<ApiListResponse<Area>>(path).then(
+      (res) => res.data?.rows ?? [],
+    );
     rows.catch(() => cache.delete(path));
     cache.set(path, rows);
   }
@@ -26,5 +28,7 @@ function areas(path: string): Promise<Area[]> {
 }
 
 export const getCities = () => areas("/location/cities");
-export const getDistricts = (cityId: number) => areas(`/location/districts?cityId=${cityId}`);
-export const getSubDistricts = (districtId: number) => areas(`/location/subDistricts?districtId=${districtId}`);
+export const getDistricts = (cityId: number) =>
+  areas(`/location/districts?cityId=${cityId}`);
+export const getSubDistricts = (districtId: number) =>
+  areas(`/location/subDistricts?districtId=${districtId}`);

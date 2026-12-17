@@ -24,7 +24,12 @@ import { useDirty } from "@/lib/useDirty";
 /** "Хар, Цагаан, Саарал, Цайвар цэнхэр…" — tells apart attributes of the same name. */
 function valuesPreview(attr: Attr) {
   const values = [...attr.values].sort((a, b) => a.orderNumber - b.orderNumber);
-  return values.slice(0, 4).map((v) => v.value).join(", ") + (values.length > 4 ? "…" : "");
+  return (
+    values
+      .slice(0, 4)
+      .map((v) => v.value)
+      .join(", ") + (values.length > 4 ? "…" : "")
+  );
 }
 
 /**
@@ -67,18 +72,28 @@ export default function CategoryForm({
   const isLeaf = !category || category.children.length === 0;
   // Ids gone from the catalogue are dropped: they have no card to turn them off.
   const [attrs, setAttrs] = useState<number[]>(() =>
-    category && isLeaf ? category.attrs.map((attr) => attr.id).filter((id) => catalogue.some((a) => a.id === id)) : []
+    category && isLeaf
+      ? category.attrs
+          .map((attr) => attr.id)
+          .filter((id) => catalogue.some((a) => a.id === id))
+      : [],
   );
   const full = attrs.length >= MAX_ATTRS;
   // The save button stays off until something changes.
   const { dirty } = useDirty({ name, attrs });
-  const nameOf = (id: number) => catalogue.find((a) => a.id === id)?.name ?? `#${id}`;
+  const nameOf = (id: number) =>
+    catalogue.find((a) => a.id === id)?.name ?? `#${id}`;
 
-  const nameError = nameTouched && !name.trim() ? t("cf.nameRequired") : undefined;
+  const nameError =
+    nameTouched && !name.trim() ? t("cf.nameRequired") : undefined;
 
   function toggleAttr(id: number) {
     setAttrs((prev) =>
-      prev.includes(id) ? prev.filter((k) => k !== id) : prev.length < MAX_ATTRS ? [...prev, id] : prev
+      prev.includes(id)
+        ? prev.filter((k) => k !== id)
+        : prev.length < MAX_ATTRS
+          ? [...prev, id]
+          : prev,
     );
   }
 
@@ -105,7 +120,7 @@ export default function CategoryForm({
         }
         await updateCategory(category, input);
       },
-      category ? t("common.saved") : t("cf.added")
+      category ? t("common.saved") : t("cf.added"),
     );
     if (saved) goBack("/categories");
     else setSaving(false);
@@ -115,9 +130,20 @@ export default function CategoryForm({
     <form onSubmit={onSubmit} noValidate>
       <DetailHeader
         backHref="/categories"
-        title={category ? t("cat.edit") : parentId != null ? t("cat.addSub") : t("cat.add")}
+        title={
+          category
+            ? t("cat.edit")
+            : parentId != null
+              ? t("cat.addSub")
+              : t("cat.add")
+        }
         aside={
-          <Button type="submit" className="h-10 px-5" disabled={!dirty} loading={saving}>
+          <Button
+            type="submit"
+            className="h-10 px-5"
+            disabled={!dirty}
+            loading={saving}
+          >
             {t("common.save")}
           </Button>
         }
@@ -147,9 +173,7 @@ export default function CategoryForm({
           <div>
             <h2 className="text-[15px] font-bold">{t("cf.options")}</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {isLeaf
-                ? t("cf.optionsLeaf")
-                : t("cf.optionsParent")}
+              {isLeaf ? t("cf.optionsLeaf") : t("cf.optionsParent")}
             </p>
           </div>
 
@@ -160,7 +184,11 @@ export default function CategoryForm({
                   {t("cf.optionsEmpty")}
                 </p>
               ) : (
-                <div role="group" aria-label={t("cf.optionsGroup")} className="grid grid-cols-2 gap-2">
+                <div
+                  role="group"
+                  aria-label={t("cf.optionsGroup")}
+                  className="grid grid-cols-2 gap-2"
+                >
                   {catalogue.map((attr) => {
                     const order = attrs.indexOf(attr.id);
                     const on = order !== -1;
@@ -173,19 +201,28 @@ export default function CategoryForm({
                         onClick={() => toggleAttr(attr.id)}
                         className={cn(
                           "flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors disabled:opacity-45",
-                          on ? "border-primary bg-primary-soft" : "border-border bg-white hover:bg-muted"
+                          on
+                            ? "border-primary bg-primary-soft"
+                            : "border-border bg-white hover:bg-muted",
                         )}
                       >
                         <span
                           className={cn(
                             "mt-px grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px] font-bold",
-                            on ? "border-primary bg-primary text-primary-foreground" : "border-input"
+                            on
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-input",
                           )}
                         >
                           {on && order + 1}
                         </span>
                         <span className="min-w-0">
-                          <span className={cn("block text-sm font-bold", on && "text-primary-ink")}>
+                          <span
+                            className={cn(
+                              "block text-sm font-bold",
+                              on && "text-primary-ink",
+                            )}
+                          >
                             {attr.name}
                           </span>
                           <span className="block text-xs leading-snug text-muted-foreground">
@@ -200,7 +237,10 @@ export default function CategoryForm({
 
               <p className="px-1 text-xs text-muted-foreground">
                 {t("cf.order", { max: MAX_ATTRS })}{" "}
-                <Link href="/attrs" className="font-semibold text-primary-ink underline-offset-4 hover:underline">
+                <Link
+                  href="/attrs"
+                  className="font-semibold text-primary-ink underline-offset-4 hover:underline"
+                >
                   {t("cf.orderLink")}
                 </Link>
                 {t("cf.orderEnd")}
@@ -217,7 +257,10 @@ export default function CategoryForm({
                   <span>
                     {t("cf.whenAdding")}{" "}
                     <b>
-                      {attrs.map((id) => t("cf.pickStep", { name: nameOf(id) })).join(" → ")} → {t("cf.qtyPriceEnd")}
+                      {attrs
+                        .map((id) => t("cf.pickStep", { name: nameOf(id) }))
+                        .join(" → ")}{" "}
+                      → {t("cf.qtyPriceEnd")}
                     </b>
                   </span>
                 )}

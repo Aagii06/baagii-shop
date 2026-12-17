@@ -48,7 +48,8 @@ export const ru: Dict = {
   "seller.title": "Стать продавцом",
   "seller.backToProfile": "Назад в профиль",
   "seller.backHome": "На главную",
-  "seller.desc": "Укажите данные магазина и подтвердите телефон. После одобрения заявки ваш магазин откроется.",
+  "seller.desc":
+    "Укажите данные магазина и подтвердите телефон. После одобрения заявки ваш магазин откроется.",
   "seller.submit": "Отправить заявку",
   "seller.doneTitle": "Заявка отправлена",
   "seller.doneDesc": "Мы скоро свяжемся с вами.",
@@ -252,7 +253,8 @@ export const ru: Dict = {
   "cart.empty.secure": "Безопасная оплата",
   "cart.recommendations.title": "Рекомендуем вам",
   "cart.emptyCheckout.title": "Ваша корзина пуста",
-  "cart.emptyCheckout.desc": "Добавьте товары в корзину перед оформлением заказа.",
+  "cart.emptyCheckout.desc":
+    "Добавьте товары в корзину перед оформлением заказа.",
 
   "checkout.step.cart": "Корзина",
   "checkout.step.shipping": "Доставка",
@@ -322,9 +324,11 @@ export const ru: Dict = {
   "checkout.payment.notFound.title": "Заказ не найден",
   "checkout.payment.notFound.cta": "Перейти к заказам",
   "checkout.payment.cancelled.title": "Заказ отменён",
-  "checkout.payment.cancelled.desc": "Заказ {id} отменён, так как не был оплачен.",
+  "checkout.payment.cancelled.desc":
+    "Заказ {id} отменён, так как не был оплачен.",
   "checkout.payment.returned.title": "Заказ возвращён",
-  "checkout.payment.returned.desc": "Заказ {id} возвращён, оплата не требуется.",
+  "checkout.payment.returned.desc":
+    "Заказ {id} возвращён, оплата не требуется.",
   "checkout.payment.alreadyPaid.title": "Заказ уже оплачен",
   "checkout.payment.alreadyPaid.desc": "Заказ {id} уже подтверждён.",
   "checkout.payment.alreadyPaid.cta": "Просмотреть заказ",
@@ -367,7 +371,8 @@ export const ru: Dict = {
   "saved.saveAria": "Сохранить",
   "saved.removeAria": "Убрать из избранного",
   "saved.empty.title": "Нет избранных товаров",
-  "saved.empty.desc": "Нажимайте на сердечко у понравившихся товаров, чтобы сохранить их здесь.",
+  "saved.empty.desc":
+    "Нажимайте на сердечко у понравившихся товаров, чтобы сохранить их здесь.",
   "saved.empty.cta": "Смотреть товары",
   "saved.clear": "Очистить всё",
 
@@ -379,7 +384,8 @@ export const ru: Dict = {
   "addresses.default": "Основной адрес",
   "addresses.setDefault": "Сделать основным",
   "addresses.empty.title": "Нет сохранённых адресов",
-  "addresses.empty.desc": "Добавьте адрес доставки, чтобы оформлять заказы быстрее.",
+  "addresses.empty.desc":
+    "Добавьте адрес доставки, чтобы оформлять заказы быстрее.",
   "addresses.form.newTitle": "Новый адрес",
   "addresses.form.editTitle": "Изменить адрес",
   "addresses.form.label": "Название (Дом, Работа, ...)",
@@ -414,13 +420,16 @@ export const ru: Dict = {
   "orders.caption.confirmed": "Скоро будет доставлен",
   "orders.detailPage.back": "Назад к заказам",
   "orders.detailPage.placedAt": "Оформлен {date}",
-  "orders.detailPage.unpaidNotice": "Оплата по этому заказу ещё не произведена.",
+  "orders.detailPage.unpaidNotice":
+    "Оплата по этому заказу ещё не произведена.",
   "orders.detailPage.payNow": "Оплатить сейчас",
-  "orders.deadline.warning": "Если не оплатить в течение {hours} ч, заказ будет автоматически отменён, а товары вернутся в наличие.",
+  "orders.deadline.warning":
+    "Если не оплатить в течение {hours} ч, заказ будет автоматически отменён, а товары вернутся в наличие.",
   "orders.deadline.expired": "Время оплаты истекло, заказ скоро будет отменён.",
   "orders.cancel.button": "Отменить заказ",
   "orders.cancel.title": "Отменить заказ {id}?",
-  "orders.cancel.desc": "Заказ не оплачен, поэтому он будет отменён, а товары вернутся в наличие. Это действие нельзя отменить.",
+  "orders.cancel.desc":
+    "Заказ не оплачен, поэтому он будет отменён, а товары вернутся в наличие. Это действие нельзя отменить.",
   "orders.cancel.confirm": "Да, отменить",
   "orders.cancel.keep": "Нет",
   "orders.cancel.error": "Не удалось отменить. Попробуйте снова",
@@ -475,7 +484,8 @@ export const ru: Dict = {
   "contact.form.subject": "Тема",
   "contact.form.subjectPlaceholder": "Чем мы можем помочь?",
   "contact.form.message": "Отзыв или пожелание",
-  "contact.form.messagePlaceholder": "Напишите ваш вопрос или пожелание здесь...",
+  "contact.form.messagePlaceholder":
+    "Напишите ваш вопрос или пожелание здесь...",
   "contact.form.sending": "Отправка...",
   "contact.form.sent": "Отправлено!",
   "contact.form.send": "Отправить",
@@ -504,7 +514,8 @@ export const ru: Dict = {
   "contact.faq.badge": "Частые вопросы",
   "contact.faq.title": "Ответы, которые помогут",
   "contact.faq.q1": "Какие условия доставки?",
-  "contact.faq.a1": "Мы доставляем заказы в пределах Увс аймака. Стандартная доставка занимает 1-2 дня.",
+  "contact.faq.a1":
+    "Мы доставляем заказы в пределах Увс аймака. Стандартная доставка занимает 1-2 дня.",
   "contact.faq.q2": "Как отследить мой заказ?",
   "contact.faq.a2":
     "После подтверждения заказа вы можете отслеживать его статус в реальном времени в разделе «Мои заказы».",
@@ -517,13 +528,16 @@ export const ru: Dict = {
   "contact.cta.desc": "Наша команда поддержки готова помочь.",
   "contact.cta.call": "Позвонить",
   "contact.cta.chat": "Написать в чат",
-  "checkout.payment.noMethods": "Онлайн-оплата сейчас недоступна. Свяжитесь с магазином.",
+  "checkout.payment.noMethods":
+    "Онлайн-оплата сейчас недоступна. Свяжитесь с магазином.",
   "checkout.payment.bank.done": "Я перевёл {amount}",
-  "checkout.payment.qpay.note": "Далее появится QR-код. Отсканируйте его банковским приложением или оплатите прямо с телефона.",
+  "checkout.payment.qpay.note":
+    "Далее появится QR-код. Отсканируйте его банковским приложением или оплатите прямо с телефона.",
   "checkout.payment.qpay.title": "Оплата через QPay",
   "checkout.payment.qpay.back": "Назад",
   "checkout.payment.qpay.qrAlt": "QR-код QPay",
-  "checkout.payment.qpay.scan": "Отсканируйте QR-код банковским приложением. После оплаты страница перейдёт автоматически.",
+  "checkout.payment.qpay.scan":
+    "Отсканируйте QR-код банковским приложением. После оплаты страница перейдёт автоматически.",
   "checkout.payment.qpay.apps": "Оплатить в приложении банка",
   "checkout.payment.qpay.check": "Проверить оплату",
   "checkout.payment.qpay.notYet": "Оплата ещё не поступила.",

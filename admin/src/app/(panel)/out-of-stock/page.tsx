@@ -9,7 +9,12 @@ import ProductListSkeleton from "@/components/products/ProductListSkeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { getPosts, isSoldOut, updateStock, type PostDetail } from "@/lib/api/posts";
+import {
+  getPosts,
+  isSoldOut,
+  updateStock,
+  type PostDetail,
+} from "@/lib/api/posts";
 import { useApi } from "@/lib/useApi";
 import { formatMNT, toNumber } from "@/lib/utils";
 import { EyeOff, PackageCheck, PackagePlus, Pencil } from "lucide-react";
@@ -26,18 +31,28 @@ export default function OutOfStockPage() {
   // Rows handled here, dropped without waiting for a reload.
   const [done, setDone] = useState<number[]>([]);
 
-  const rows = (data ?? []).filter((post) => isSoldOut(post) && !done.includes(post.id));
+  const rows = (data ?? []).filter(
+    (post) => isSoldOut(post) && !done.includes(post.id),
+  );
 
   return (
     <>
-      <DetailHeader backHref="/" title={t("oos.title")} subtitle={data ? String(rows.length) : undefined} />
+      <DetailHeader
+        backHref="/"
+        title={t("oos.title")}
+        subtitle={data ? String(rows.length) : undefined}
+      />
 
       {error && !data ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data ? (
         <ProductListSkeleton flush />
       ) : rows.length === 0 ? (
-        <EmptyState icon={PackageCheck} title={t("oos.empty")} description={t("oos.emptyHint")} />
+        <EmptyState
+          icon={PackageCheck}
+          title={t("oos.empty")}
+          description={t("oos.emptyHint")}
+        />
       ) : (
         <ul className="-mx-4 -mt-4 divide-y divide-border border-b border-border bg-white">
           {rows.map((post) => (
@@ -48,12 +63,24 @@ export default function OutOfStockPage() {
                 className="flex w-full items-stretch bg-white pr-4 text-left transition-colors hover:bg-muted/50"
               >
                 <span className="relative flex w-20 shrink-0 self-stretch">
-                  <Thumb id={post.images?.[0]} variant="thumbnail" className="min-h-[72px] w-20 shrink-0 self-stretch rounded-none border-0" />
+                  <Thumb
+                    id={post.images?.[0]}
+                    variant="thumbnail"
+                    className="min-h-[72px] w-20 shrink-0 self-stretch rounded-none border-0"
+                  />
                 </span>
                 <span className="min-w-0 grow self-center py-3 pl-3.5 pr-2">
-                  <span className="block truncate text-[15px] font-semibold">{post.name}</span>
-                  {post.storeName && <span className="mt-0.5 block truncate text-xs text-foreground/70">{post.storeName}</span>}
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground">{formatMNT(toNumber(post.price))}</span>
+                  <span className="block truncate text-[15px] font-semibold">
+                    {post.name}
+                  </span>
+                  {post.storeName && (
+                    <span className="mt-0.5 block truncate text-xs text-foreground/70">
+                      {post.storeName}
+                    </span>
+                  )}
+                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
+                    {formatMNT(toNumber(post.price))}
+                  </span>
                 </span>
                 <span className="shrink-0 self-center rounded-lg bg-destructive/10 px-2.5 py-1 font-mono text-xs font-bold text-destructive">
                   {t("dash.soldOut")}
@@ -112,7 +139,10 @@ function StockSheet({
   async function addStock() {
     if (!post) return;
     const add = variants
-      .map((v) => ({ variantId: v.id, qty: Math.floor(Number(qty[v.id] || 0)) }))
+      .map((v) => ({
+        variantId: v.id,
+        qty: Math.floor(Number(qty[v.id] || 0)),
+      }))
       .filter((a) => a.qty > 0);
     if (add.length === 0) {
       setMissing(true);
@@ -133,14 +163,24 @@ function StockSheet({
     if (!post) return;
     // The confirm sheet opens above this one; close this first so they don't stack.
     dialogRef.current?.close();
-    const ok = await confirm({ title: t("oos.hideConfirm"), description: t("oos.hideDesc"), confirmLabel: t("oos.hide") });
+    const ok = await confirm({
+      title: t("oos.hideConfirm"),
+      description: t("oos.hideDesc"),
+      confirmLabel: t("oos.hide"),
+    });
     if (!ok) {
       dialogRef.current?.showModal();
       return;
     }
     setBusy("hide");
     try {
-      if (await run(() => updateStock(post.id, { isActive: false }), t("oos.hidden"))) onDone(post.id);
+      if (
+        await run(
+          () => updateStock(post.id, { isActive: false }),
+          t("oos.hidden"),
+        )
+      )
+        onDone(post.id);
       else dialogRef.current?.showModal();
     } finally {
       setBusy(null);
@@ -164,26 +204,42 @@ function StockSheet({
         <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
           <div className="flex items-center gap-3">
-            <Thumb id={post.images?.[0]} variant="thumbnail" className="size-14 shrink-0 rounded-xl" />
+            <Thumb
+              id={post.images?.[0]}
+              variant="thumbnail"
+              className="size-14 shrink-0 rounded-xl"
+            />
             <div className="min-w-0">
               <h2 id={titleId} className="truncate text-base font-bold">
                 {post.name}
               </h2>
-              <p className="mt-0.5 text-xs font-semibold text-destructive">{t("dash.soldOut")}</p>
+              <p className="mt-0.5 text-xs font-semibold text-destructive">
+                {t("dash.soldOut")}
+              </p>
             </div>
           </div>
 
-          <p className="mt-5 text-sm text-muted-foreground">{single ? t("oos.addQty") : t("oos.hint")}</p>
+          <p className="mt-5 text-sm text-muted-foreground">
+            {single ? t("oos.addQty") : t("oos.hint")}
+          </p>
           <ul className="mt-2 space-y-2">
             {variants.map((v) => (
               <li key={v.id} className="flex items-center gap-3">
-                {!single && <span className="min-w-0 grow truncate text-[15px]">{v.variantName}</span>}
+                {!single && (
+                  <span className="min-w-0 grow truncate text-[15px]">
+                    {v.variantName}
+                  </span>
+                )}
                 <Input
                   type="number"
                   inputMode="numeric"
                   min={0}
                   step={1}
-                  aria-label={single ? t("oos.addQty") : `${v.variantName} — ${t("oos.addQty")}`}
+                  aria-label={
+                    single
+                      ? t("oos.addQty")
+                      : `${v.variantName} — ${t("oos.addQty")}`
+                  }
                   placeholder={t("oos.addQty")}
                   value={qty[v.id] ?? ""}
                   onChange={(e) => {
@@ -195,13 +251,26 @@ function StockSheet({
               </li>
             ))}
           </ul>
-          {missing && <p className="mt-2 text-sm text-destructive">{t("oos.enterQty")}</p>}
+          {missing && (
+            <p className="mt-2 text-sm text-destructive">{t("oos.enterQty")}</p>
+          )}
 
-          <Button className="mt-5 w-full" loading={busy === "add"} disabled={busy != null} onClick={addStock}>
+          <Button
+            className="mt-5 w-full"
+            loading={busy === "add"}
+            disabled={busy != null}
+            onClick={addStock}
+          >
             <PackagePlus />
             {t("oos.addStock")}
           </Button>
-          <Button variant="danger" className="mt-2.5 w-full" loading={busy === "hide"} disabled={busy != null} onClick={hide}>
+          <Button
+            variant="danger"
+            className="mt-2.5 w-full"
+            loading={busy === "hide"}
+            disabled={busy != null}
+            onClick={hide}
+          >
             <EyeOff />
             {t("oos.hide")}
           </Button>

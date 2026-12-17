@@ -14,7 +14,13 @@ export const ACCOUNT_RE = /^(MN\d{18}|\d{6,20})$/i;
 
 /** One row being edited; `key` keeps React's identity while rows are removed.
  *  `iban` is carried through unchanged (older saved accounts have one). */
-export type BankDraft = { key: string; name: string; account: string; holder: string; iban?: string | null };
+export type BankDraft = {
+  key: string;
+  name: string;
+  account: string;
+  holder: string;
+  iban?: string | null;
+};
 
 export const draftOf = (b: StoreBank): BankDraft => ({
   key: String(b.id ?? Math.random()),
@@ -23,15 +29,25 @@ export const draftOf = (b: StoreBank): BankDraft => ({
   holder: b.holder ?? "",
 });
 
-export const newDraft = (): BankDraft => ({ key: `new-${Math.random()}`, name: "", account: "", holder: "" });
+export const newDraft = (): BankDraft => ({
+  key: `new-${Math.random()}`,
+  name: "",
+  account: "",
+  holder: "",
+});
 
 /** The problem with one row, if any. A row left fully empty is dropped on save.
  *  `requireAll`: the bank and the holder's name are required too. */
-export function bankProblem(b: BankDraft, t: (key: string) => string, requireAll = false): string | undefined {
+export function bankProblem(
+  b: BankDraft,
+  t: (key: string) => string,
+  requireAll = false,
+): string | undefined {
   if (!b.account && !b.name && !b.holder.trim()) return undefined;
   if (!b.account) return t("st.bankAccountRequired");
   if (!ACCOUNT_RE.test(b.account)) return t("st.bankAccountInvalid");
-  if (requireAll && (!b.name || !b.holder.trim())) return t("st.bankAllRequired");
+  if (requireAll && (!b.name || !b.holder.trim()))
+    return t("st.bankAllRequired");
   return undefined;
 }
 
@@ -39,7 +55,11 @@ export function bankProblem(b: BankDraft, t: (key: string) => string, requireAll
 export const banksInput = (list: BankDraft[]) =>
   list
     .filter((b) => b.account)
-    .map((b) => ({ name: b.name || null, account: b.account, holder: b.holder.trim() || null }));
+    .map((b) => ({
+      name: b.name || null,
+      account: b.account,
+      holder: b.holder.trim() || null,
+    }));
 
 function BankRow({
   index,
@@ -64,15 +84,29 @@ function BankRow({
         <span className="text-xs font-semibold text-muted-foreground">
           {index === 0 ? t("st.bankMain") : t("st.bankN", { n: index + 1 })}
         </span>
-        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} aria-label={t("st.bankRemove")} title={t("st.bankRemove")}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onRemove}
+          aria-label={t("st.bankRemove")}
+          title={t("st.bankRemove")}
+        >
           <Trash2 className="size-4" />
         </Button>
       </div>
       <Field label={t("st.bankName")}>
-        <Select title={t("st.bankName")} value={value.name} onChange={(name) => onChange({ ...value, name })} aria-label={t("st.bankName")}>
+        <Select
+          title={t("st.bankName")}
+          value={value.name}
+          onChange={(name) => onChange({ ...value, name })}
+          aria-label={t("st.bankName")}
+        >
           <option value="">{t("st.bankNone")}</option>
           {/* Keep a saved bank that's no longer on the list. */}
-          {value.name && !(BANKS as readonly string[]).includes(value.name) && <option value={value.name}>{value.name}</option>}
+          {value.name && !(BANKS as readonly string[]).includes(value.name) && (
+            <option value={value.name}>{value.name}</option>
+          )}
           {BANKS.map((b) => (
             <option key={b} value={b}>
               {b}
@@ -83,7 +117,12 @@ function BankRow({
       <Field label={t("st.bankAccount")} error={error} errorId={errorId}>
         <Input
           value={value.account}
-          onChange={(e) => onChange({ ...value, account: e.target.value.replace(/\s+/g, "").toUpperCase() })}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              account: e.target.value.replace(/\s+/g, "").toUpperCase(),
+            })
+          }
           autoComplete="off"
           maxLength={20}
           placeholder={t("st.bankAccount")}
@@ -93,7 +132,12 @@ function BankRow({
         />
       </Field>
       <Field label={holderLabel}>
-        <Input value={value.holder} onChange={(e) => onChange({ ...value, holder: e.target.value })} maxLength={150} autoComplete="off" />
+        <Input
+          value={value.holder}
+          onChange={(e) => onChange({ ...value, holder: e.target.value })}
+          maxLength={150}
+          autoComplete="off"
+        />
       </Field>
     </div>
   );
@@ -127,14 +171,22 @@ export default function BankAccounts({
 }) {
   const { t } = useLanguage();
   return (
-    <div className={bare ? "space-y-3" : "space-y-3 rounded-2xl border border-border p-4"}>
+    <div
+      className={
+        bare ? "space-y-3" : "space-y-3 rounded-2xl border border-border p-4"
+      }
+    >
       {(title ?? !bare) && (
         <div>
           <h3 className="text-sm font-bold">{title ?? t("st.bank")}</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">{hint ?? t("st.bankHint", { max: MAX_STORE_BANKS })}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {hint ?? t("st.bankHint", { max: MAX_STORE_BANKS })}
+          </p>
         </div>
       )}
-      {value.length === 0 && <p className="text-sm text-muted-foreground">{t("st.bankEmpty")}</p>}
+      {value.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t("st.bankEmpty")}</p>
+      )}
       {value.map((b, i) => (
         <BankRow
           key={b.key}
@@ -142,12 +194,19 @@ export default function BankAccounts({
           value={b}
           error={showErrors ? bankProblem(b, t, requireAll) : undefined}
           holderLabel={holderLabel ?? t("st.bankHolder")}
-          onChange={(nb) => onChange(value.map((x) => (x.key === b.key ? nb : x)))}
+          onChange={(nb) =>
+            onChange(value.map((x) => (x.key === b.key ? nb : x)))
+          }
           onRemove={() => onChange(value.filter((x) => x.key !== b.key))}
         />
       ))}
       {value.length < MAX_STORE_BANKS && (
-        <Button type="button" variant="soft" size="sm" onClick={() => onChange([...value, newDraft()])}>
+        <Button
+          type="button"
+          variant="soft"
+          size="sm"
+          onClick={() => onChange([...value, newDraft()])}
+        >
           <Plus />
           {t("st.bankAdd")}
         </Button>

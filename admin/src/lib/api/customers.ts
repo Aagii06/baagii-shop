@@ -22,6 +22,9 @@ export async function getCustomers(): Promise<Customer[]> {
 }
 
 /** Soft-deletes a customer with no orders. Fails on a wrong password or if they have orders. */
-export async function deleteCustomer(id: number, password: string): Promise<void> {
+export async function deleteCustomer(
+  id: number,
+  password: string,
+): Promise<void> {
   await apiFetch(`/customer/${id}`, { method: "DELETE", body: { password } });
 }

@@ -8,7 +8,13 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import StoreSelect from "@/components/stores/StoreSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createUser, sendPhoneReminder, updateUser, type User, type UserRole } from "@/lib/api/users";
+import {
+  createUser,
+  sendPhoneReminder,
+  updateUser,
+  type User,
+  type UserRole,
+} from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import PhoneVerifyButton from "@/components/users/PhoneVerifyButton";
 import { Loader2, TriangleAlert } from "lucide-react";
@@ -46,7 +52,9 @@ export default function UserForm({ user }: { user: User | null }) {
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [role, setRole] = useState<UserRole>(user?.role ?? "shopper");
-  const [storeId, setStoreId] = useState(user?.store ? String(user.store.id) : "");
+  const [storeId, setStoreId] = useState(
+    user?.store ? String(user.store.id) : "",
+  );
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   // The save button stays off until something changes.
@@ -66,12 +74,25 @@ export default function UserForm({ user }: { user: User | null }) {
     setReminding(false);
   }
 
-  const nameError = submitted && !name.trim() ? t("us.nameRequired") : undefined;
-  const phoneError = submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
-  const emailError = submitted && email.trim() && !EMAIL_RE.test(email.trim()) ? t("st.emailInvalid") : undefined;
-  const storeError = submitted && role === "shopper" && !storeId ? t("pr.storeRequired") : undefined;
-  const passwordShort = user ? password.length > 0 && password.length < MIN_PASSWORD : password.length < MIN_PASSWORD;
-  const passwordError = submitted && passwordShort ? t("pr.passwordShort", { min: MIN_PASSWORD }) : undefined;
+  const nameError =
+    submitted && !name.trim() ? t("us.nameRequired") : undefined;
+  const phoneError =
+    submitted && phone.length < 8 ? t("checkout.phoneInvalid") : undefined;
+  const emailError =
+    submitted && email.trim() && !EMAIL_RE.test(email.trim())
+      ? t("st.emailInvalid")
+      : undefined;
+  const storeError =
+    submitted && role === "shopper" && !storeId
+      ? t("pr.storeRequired")
+      : undefined;
+  const passwordShort = user
+    ? password.length > 0 && password.length < MIN_PASSWORD
+    : password.length < MIN_PASSWORD;
+  const passwordError =
+    submitted && passwordShort
+      ? t("pr.passwordShort", { min: MIN_PASSWORD })
+      : undefined;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,8 +100,10 @@ export default function UserForm({ user }: { user: User | null }) {
     setSubmitted(true);
     if (!name.trim()) return nameRef.current?.focus();
     if (phone.length < 8) return phoneRef.current?.focus();
-    if (email.trim() && !EMAIL_RE.test(email.trim())) return emailRef.current?.focus();
-    if (role === "shopper" && !storeId) return document.getElementById(storeSelectId)?.focus();
+    if (email.trim() && !EMAIL_RE.test(email.trim()))
+      return emailRef.current?.focus();
+    if (role === "shopper" && !storeId)
+      return document.getElementById(storeSelectId)?.focus();
     if (passwordShort) return passwordRef.current?.focus();
 
     const input = {
@@ -94,7 +117,7 @@ export default function UserForm({ user }: { user: User | null }) {
     setSaving(true);
     const saved = await run(
       () => (user ? updateUser(user.id, input) : createUser(input)),
-      user ? t("common.saved") : t("us.added")
+      user ? t("common.saved") : t("us.added"),
     );
     if (saved) goBack("/users");
     else setSaving(false);
@@ -106,7 +129,12 @@ export default function UserForm({ user }: { user: User | null }) {
         backHref="/users"
         title={user ? t("us.edit") : t("us.add")}
         aside={
-          <Button type="submit" className="h-10 px-5" disabled={!dirty} loading={saving}>
+          <Button
+            type="submit"
+            className="h-10 px-5"
+            disabled={!dirty}
+            loading={saving}
+          >
             {t("common.save")}
           </Button>
         }
@@ -114,9 +142,13 @@ export default function UserForm({ user }: { user: User | null }) {
 
       <div className="space-y-4">
         <div className="min-w-0">
-          <span className="mb-1.5 block text-sm text-muted-foreground">{t("us.role")}</span>
+          <span className="mb-1.5 block text-sm text-muted-foreground">
+            {t("us.role")}
+          </span>
           {isMe ? (
-            <p className="px-5 text-sm text-muted-foreground">{t("us.roleSelf")}</p>
+            <p className="px-5 text-sm text-muted-foreground">
+              {t("us.roleSelf")}
+            </p>
           ) : (
             <ChipTabs
               label={t("us.role")}
@@ -132,7 +164,11 @@ export default function UserForm({ user }: { user: User | null }) {
 
         {role === "shopper" && (
           <div>
-            <Field label={t("pr.store")} error={storeError} errorId={storeErrorId}>
+            <Field
+              label={t("pr.store")}
+              error={storeError}
+              errorId={storeErrorId}
+            >
               <StoreSelect
                 id={storeSelectId}
                 value={storeId}
@@ -162,7 +198,12 @@ export default function UserForm({ user }: { user: User | null }) {
           />
         </Field>
 
-        <Field label={t("pr.phone")} hint={t("us.phoneHint")} error={phoneError} errorId={phoneErrorId}>
+        <Field
+          label={t("pr.phone")}
+          hint={t("us.phoneHint")}
+          error={phoneError}
+          errorId={phoneErrorId}
+        >
           <div className="relative">
             <Input
               ref={phoneRef}
@@ -188,7 +229,11 @@ export default function UserForm({ user }: { user: User | null }) {
                   title={`${t("us.pvPending")} · ${t("us.pvRemind")}`}
                   className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-warning-soft text-warning transition-colors hover:bg-warning/20 disabled:opacity-60"
                 >
-                  {reminding ? <Loader2 className="size-5 animate-spin" /> : <TriangleAlert className="size-5" />}
+                  {reminding ? (
+                    <Loader2 className="size-5 animate-spin" />
+                  ) : (
+                    <TriangleAlert className="size-5" />
+                  )}
                 </button>
               ))}
           </div>

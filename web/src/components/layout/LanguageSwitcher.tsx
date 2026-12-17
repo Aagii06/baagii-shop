@@ -57,7 +57,10 @@ export default function LanguageSwitcher({
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={() => setOpen(false)}
       />
-      <div ref={sheetRef} className="relative w-full rounded-t-2xl border-t border-border bg-popover text-foreground shadow-xl">
+      <div
+        ref={sheetRef}
+        className="relative w-full rounded-t-2xl border-t border-border bg-popover text-foreground shadow-xl"
+      >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2
             id="language-modal-title"
@@ -90,7 +93,7 @@ export default function LanguageSwitcher({
                   "flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm transition-colors",
                   active
                     ? "border-primary bg-primary/5 font-semibold"
-                    : "border-border hover:bg-muted"
+                    : "border-border hover:bg-muted",
                 )}
               >
                 <span className="flex items-center gap-3">
@@ -120,7 +123,7 @@ export default function LanguageSwitcher({
           "flex items-center gap-1 text-xs font-medium transition-colors",
           variant === "dark"
             ? "text-white/90 hover:text-white"
-            : "text-foreground/80 hover:text-foreground"
+            : "text-foreground/80 hover:text-foreground",
         )}
       >
         <Globe className="h-3.5 w-3.5" />

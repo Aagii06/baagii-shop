@@ -6,6 +6,9 @@ export const LOAD_MORE_MARGIN = "0px 0px 40px 0px";
 
 /** Waits at least `ms` for `promise`, so a fast page still shows its skeleton rows. */
 export async function atLeast<T>(promise: Promise<T>, ms = 400): Promise<T> {
-  const [value] = await Promise.all([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
+  const [value] = await Promise.all([
+    promise,
+    new Promise((resolve) => setTimeout(resolve, ms)),
+  ]);
   return value;
 }

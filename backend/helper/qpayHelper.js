@@ -2,20 +2,30 @@ const crypto = require("crypto");
 const { paymentSettings, qpayInvoices, orders } = require("../models");
 const { findOrder } = require("./orderHelper");
 const { now, toNumber } = require("./helper");
-const { notify, notifyOrderCustomer, notifyOrderStores } = require("./notificationHelper");
+const {
+  notify,
+  notifyOrderCustomer,
+  notifyOrderStores,
+} = require("./notificationHelper");
 const { saveLog } = require("../utils/logHelper");
 const { orderStatuses } = require("../config/constants");
 
 // QPay merchant API v2. Тохиргоо нь дэлгүүр бүрийн paymentSettings-д (админ самбараас).
 // Нэхэмжлэх үүсгээд QR/банкны холбоосыг вэбд өгнө; төлөгдсөнийг payment/check-ээр
 // (вэбийн polling эсвэл QPay-ийн callback) шалгаж захиалгыг төлөгдсөн болгоно.
-const baseUrl = (s) => (s.qpay_sandbox ? "https://merchant-sandbox.qpay.mn" : "https://merchant.qpay.mn");
+const baseUrl = (s) =>
+  s.qpay_sandbox
+    ? "https://merchant-sandbox.qpay.mn"
+    : "https://merchant.qpay.mn";
 
 // shop_id → { key, token, expiresAt }. Нэвтрэх мэдээлэл солигдвол key зөрж дахин авна
 const tokens = new Map();
 
 const qpayFetch = async (url, options) => {
-  const res = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+  const res = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(15000),
+  });
   const text = await res.text();
   let data;
   try {
@@ -33,14 +43,20 @@ const qpayFetch = async (url, options) => {
 const getToken = async (s) => {
   const key = `${baseUrl(s)}|${s.qpay_username}|${s.qpay_password}`;
   const cached = tokens.get(s.shop_id);
-  if (cached?.key === key && cached.expiresAt > Date.now() + 60 * 1000) return cached.token;
+  if (cached?.key === key && cached.expiresAt > Date.now() + 60 * 1000)
+    return cached.token;
   const data = await qpayFetch(`${baseUrl(s)}/v2/auth/token`, {
     method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${s.qpay_username}:${s.qpay_password}`).toString("base64")}` },
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${s.qpay_username}:${s.qpay_password}`).toString("base64")}`,
+    },
   });
   // expires_in нь unix секунд (заримдаа үлдсэн секунд) — аль нь ч байсан 50 минутаас хэтрүүлэхгүй
   const exp = Number(data.expires_in) || 0;
-  const expiresAt = Math.min(exp > 1e9 ? exp * 1000 : Date.now() + exp * 1000, Date.now() + 50 * 60 * 1000);
+  const expiresAt = Math.min(
+    exp > 1e9 ? exp * 1000 : Date.now() + exp * 1000,
+    Date.now() + 50 * 60 * 1000,
+  );
   tokens.set(s.shop_id, { key, token: data.access_token, expiresAt });
   return data.access_token;
 };
@@ -48,11 +64,20 @@ const getToken = async (s) => {
 const authed = async (s, path, body) =>
   qpayFetch(`${baseUrl(s)}${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${await getToken(s)}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${await getToken(s)}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(body),
   });
 
-const qpayReady = (s) => Boolean(s?.qpay_enabled && s.qpay_username && s.qpay_password && s.qpay_invoice_code);
+const qpayReady = (s) =>
+  Boolean(
+    s?.qpay_enabled &&
+    s.qpay_username &&
+    s.qpay_password &&
+    s.qpay_invoice_code,
+  );
 module.exports.qpayReady = qpayReady;
 
 // Админ "Шалгах" дарахад: нэвтрэх мэдээлэл зөв эсэх
@@ -64,7 +89,12 @@ module.exports.testQpay = async (s) => {
 const orderTotal = (order) =>
   Math.max(
     0,
-    order.items.reduce((sum, item) => sum + item.qty * toNumber(item.price), 0) + toNumber(order.delivery_fee) - toNumber(order.coupon_amount),
+    order.items.reduce(
+      (sum, item) => sum + item.qty * toNumber(item.price),
+      0,
+    ) +
+      toNumber(order.delivery_fee) -
+      toNumber(order.coupon_amount),
   );
 
 const toWebInvoice = (invoice) => ({
@@ -85,11 +115,16 @@ module.exports.createInvoice = async (shopId, order) => {
   const amount = orderTotal(order);
   if (amount <= 0) throw "Төлөх дүн 0 байна";
 
-  const existing = await qpayInvoices.findOne({ where: { shop_id: shopId, order_id: order.id, status: "pending" }, order: [["id", "desc"]] });
+  const existing = await qpayInvoices.findOne({
+    where: { shop_id: shopId, order_id: order.id, status: "pending" },
+    order: [["id", "desc"]],
+  });
   if (existing && toNumber(existing.amount) === amount) return existing;
 
   const senderInvoiceNo = `${shopId}-${order.id}-${crypto.randomBytes(8).toString("hex")}`;
-  const publicUrl = (process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5021}`).replace(/\/$/, "");
+  const publicUrl = (
+    process.env.PUBLIC_API_URL || `http://localhost:${process.env.PORT || 5021}`
+  ).replace(/\/$/, "");
   const data = await authed(s, "/v2/invoice", {
     invoice_code: s.qpay_invoice_code,
     sender_invoice_no: senderInvoiceNo,
@@ -110,7 +145,14 @@ module.exports.createInvoice = async (shopId, order) => {
     qr_text: data.qr_text,
     qr_image: data.qr_image,
     short_url: data.qPay_shortUrl,
-    urls: JSON.stringify((data.urls ?? []).map(({ name, description, logo, link }) => ({ name, description, logo, link }))),
+    urls: JSON.stringify(
+      (data.urls ?? []).map(({ name, description, logo, link }) => ({
+        name,
+        description,
+        logo,
+        link,
+      })),
+    ),
     created_at: at,
     updated_at: at,
   });
@@ -119,8 +161,11 @@ module.exports.createInvoice = async (shopId, order) => {
 // QPay-ээс төлөгдсөн эсэхийг асууж, төлөгдсөн бол нэхэмжлэх, захиалгыг тэмдэглэнэ
 const checkInvoice = async (invoice) => {
   // Цуцалсан захиалгын нэхэмжлэхийг дахин төлөгдсөнд тооцохгүй
-  if (invoice.status === "paid" || invoice.status === "cancelled") return invoice;
-  const s = await paymentSettings.findOne({ where: { shop_id: invoice.shop_id } });
+  if (invoice.status === "paid" || invoice.status === "cancelled")
+    return invoice;
+  const s = await paymentSettings.findOne({
+    where: { shop_id: invoice.shop_id },
+  });
   if (!qpayReady(s)) return invoice;
   const data = await authed(s, "/v2/payment/check", {
     object_type: "INVOICE",
@@ -128,24 +173,49 @@ const checkInvoice = async (invoice) => {
     offset: { page_number: 1, page_limit: 100 },
   });
   const paid = (data.rows ?? []).filter((r) => r.payment_status === "PAID");
-  const paidAmount = paid.reduce((sum, r) => sum + toNumber(r.payment_amount), 0);
-  if (paid.length === 0 || paidAmount < toNumber(invoice.amount)) return invoice;
+  const paidAmount = paid.reduce(
+    (sum, r) => sum + toNumber(r.payment_amount),
+    0,
+  );
+  if (paid.length === 0 || paidAmount < toNumber(invoice.amount))
+    return invoice;
 
   const at = now();
-  await invoice.update({ status: "paid", payment_id: String(paid[0].payment_id), paid_at: at, updated_at: at });
+  await invoice.update({
+    status: "paid",
+    payment_id: String(paid[0].payment_id),
+    paid_at: at,
+    updated_at: at,
+  });
   const [changed] = await orders.update(
     { payment_method: "qpay", paid_at: at, updated_at: at },
-    { where: { id: invoice.order_id, shop_id: invoice.shop_id, paid_at: null } },
+    {
+      where: { id: invoice.order_id, shop_id: invoice.shop_id, paid_at: null },
+    },
   );
   // Анх төлөгдөхөд л (дахин шалгахад давтахгүй)
   if (changed > 0) {
     // items-тэй нь (дэлгүүр бүрт мэдэгдэхэд хэрэгтэй)
-    const order = await findOrder({ id: invoice.order_id, shop_id: invoice.shop_id });
+    const order = await findOrder({
+      id: invoice.order_id,
+      shop_id: invoice.shop_id,
+    });
     // Төлбөр баталгаажсан тул хүлээгдэж буй захиалга автоматаар баталгаажна (админ "Батлах"-тай адил,
     // дэлгүүрүүдэд "бэлтгэнэ үү" мэдэгдэл очно). Худалдан авагчид "төлөгдлөө" мэдэгдэл л очно.
     if (order?.status === orderStatuses.pending) {
-      await order.update({ status: orderStatuses.confirmed, confirmed_at: at, updated_at: at });
-      await saveLog({ shop_id: invoice.shop_id, object_name: "orders", object_id: order.id, log_action: orderStatuses.confirmed, modify_data: JSON.stringify({ by: "qpay" }), created_at: at });
+      await order.update({
+        status: orderStatuses.confirmed,
+        confirmed_at: at,
+        updated_at: at,
+      });
+      await saveLog({
+        shop_id: invoice.shop_id,
+        object_name: "orders",
+        object_id: order.id,
+        log_action: orderStatuses.confirmed,
+        modify_data: JSON.stringify({ by: "qpay" }),
+        created_at: at,
+      });
       notifyOrderStores(order, "confirmed");
     }
     if (order) notifyOrderCustomer(order, "paid", invoice.amount);
@@ -164,7 +234,9 @@ module.exports.checkInvoice = checkInvoice;
 // Худалдан авагч захиалгаа цуцлахын өмнө: хүлээгдэж буй нэхэмжлэх төлөгдсөн эсэхийг QPay-ээс шалгаж,
 // төлөгдөөгүй бол QPay дээр болон манайд хүчингүй болгоно. Аль нэг нь төлөгдсөн байвал true буцаана.
 module.exports.voidOrderInvoices = async (shopId, orderId) => {
-  const pending = await qpayInvoices.findAll({ where: { shop_id: shopId, order_id: orderId, status: "pending" } });
+  const pending = await qpayInvoices.findAll({
+    where: { shop_id: shopId, order_id: orderId, status: "pending" },
+  });
   if (pending.length === 0) return false;
   for (const invoice of pending) {
     await checkInvoice(invoice);
@@ -190,7 +262,10 @@ module.exports.voidOrderInvoices = async (shopId, orderId) => {
 
 // Захиалгын сүүлийн нэхэмжлэхийг шалгана (вэбийн polling)
 module.exports.checkOrder = async (shopId, orderId) => {
-  const invoice = await qpayInvoices.findOne({ where: { shop_id: shopId, order_id: orderId }, order: [["id", "desc"]] });
+  const invoice = await qpayInvoices.findOne({
+    where: { shop_id: shopId, order_id: orderId },
+    order: [["id", "desc"]],
+  });
   if (invoice) await checkInvoice(invoice);
   return findOrder({ id: orderId, shop_id: shopId });
 };

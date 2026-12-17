@@ -4,7 +4,11 @@ import { useState } from "react";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useConfirm } from "@/components/common/Confirm";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
 import OrderItemsCard from "@/components/orders/OrderItemsCard";
@@ -79,8 +83,15 @@ export default function OrderDetailPage() {
   // Every step asks first (returning has its own wording below).
   async function askStatus(to: OrderStatus, label: string) {
     const ok = await confirm({
-      title: t(to === "confirmed" ? "orders.confirmAskTitle" : "orders.deliverAskTitle", { id: shown.orderNumber }),
-      description: t(to === "confirmed" ? "orders.confirmAskDesc" : "orders.deliverAskDesc"),
+      title: t(
+        to === "confirmed"
+          ? "orders.confirmAskTitle"
+          : "orders.deliverAskTitle",
+        { id: shown.orderNumber },
+      ),
+      description: t(
+        to === "confirmed" ? "orders.confirmAskDesc" : "orders.deliverAskDesc",
+      ),
       confirmLabel: label,
     });
     if (ok) changeStatus(to, t("orders.statusUpdated"));
@@ -89,7 +100,9 @@ export default function OrderDetailPage() {
   async function returnOrder() {
     const ok = await confirm({
       title: t("orders.returnTitle", { id: shown.id }),
-      description: shown.paidAt ? t("orders.returnPaidDesc") : t("orders.returnDesc"),
+      description: shown.paidAt
+        ? t("orders.returnPaidDesc")
+        : t("orders.returnDesc"),
       confirmLabel: t("orders.return"),
       tone: "danger",
     });
@@ -102,7 +115,12 @@ export default function OrderDetailPage() {
         backHref="/orders"
         title={<span className="font-mono">{order.orderNumber}</span>}
         subtitle={`${formatDate(order.createdAt)} · ${formatTime(order.createdAt)}`}
-        aside={<OrderStatusBadge status={order.status} className="px-3 py-1 text-sm" />}
+        aside={
+          <OrderStatusBadge
+            status={order.status}
+            className="px-3 py-1 text-sm"
+          />
+        }
       />
 
       <div className="space-y-3">
@@ -116,7 +134,9 @@ export default function OrderDetailPage() {
           >
             {formatPhone(order.customer.phone)}
           </a>
-          <p className="mt-1.5 text-sm text-foreground/80">{order.customer.address}</p>
+          <p className="mt-1.5 text-sm text-foreground/80">
+            {order.customer.address}
+          </p>
         </Card>
 
         <OrderItemsCard order={order} onChanged={reload} />
@@ -130,9 +150,17 @@ export default function OrderDetailPage() {
                 <li key={step} className="flex items-center gap-3 text-[15px]">
                   <span
                     aria-hidden
-                    className={cn("size-2.5 shrink-0 rounded-full", reachedAt ? "bg-primary" : "bg-input")}
+                    className={cn(
+                      "size-2.5 shrink-0 rounded-full",
+                      reachedAt ? "bg-primary" : "bg-input",
+                    )}
                   />
-                  <span className={cn("grow", !reachedAt && "text-muted-foreground")}>
+                  <span
+                    className={cn(
+                      "grow",
+                      !reachedAt && "text-muted-foreground",
+                    )}
+                  >
                     {ORDER_STEP_LABEL[step]}
                   </span>
                   <span className="font-mono text-xs text-muted-foreground">

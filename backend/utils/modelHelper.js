@@ -26,7 +26,8 @@ const getFilterValue = (opString, filterValue) => {
 };
 
 // Фронт camelCase (categoryId) илгээнэ, багана нь snake_case (category_id)
-const toColumn = (fieldName) => fieldName.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
+const toColumn = (fieldName) =>
+  fieldName.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
 
 const getFieldName = (fieldName) => {
   fieldName = toColumn(fieldName);

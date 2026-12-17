@@ -20,7 +20,13 @@ import {
   type SalesRange,
   type SalesSummary,
 } from "@/lib/api/orders";
-import { getPosts, isPublished, isSoldOut, LOW_STOCK_THRESHOLD, type PostDetail } from "@/lib/api/posts";
+import {
+  getPosts,
+  isPublished,
+  isSoldOut,
+  LOW_STOCK_THRESHOLD,
+  type PostDetail,
+} from "@/lib/api/posts";
 import { useApi } from "@/lib/useApi";
 import {
   cn,
@@ -52,7 +58,13 @@ const RANGES: { value: SalesRange; labelKey: string }[] = [
   { value: "month", labelKey: "dash.range.month" },
 ];
 
-function CardTitleRow({ title, aside }: { title: string; aside?: React.ReactNode }) {
+function CardTitleRow({
+  title,
+  aside,
+}: {
+  title: string;
+  aside?: React.ReactNode;
+}) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
       <h2 className="text-[15px] font-bold">{title}</h2>
@@ -63,7 +75,10 @@ function CardTitleRow({ title, aside }: { title: string; aside?: React.ReactNode
 
 type Tone = "brand" | "blue" | "mint" | "peach";
 
-const TONES: Record<Tone, { card: string; icon: string; label: string; blob: string }> = {
+const TONES: Record<
+  Tone,
+  { card: string; icon: string; label: string; blob: string }
+> = {
   // Brand gradient: the headline number (revenue).
   brand: {
     card: "brand-gradient text-white border-transparent",
@@ -111,15 +126,34 @@ function StatTile({
   const c = TONES[tone];
   const body = (
     <>
-      <span aria-hidden className={cn("pointer-events-none absolute -right-6 -top-6 size-24 rounded-full", c.blob)} />
-      <span aria-hidden className={cn("pointer-events-none absolute -bottom-8 right-6 size-14 rounded-full", c.blob)} />
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute -right-6 -top-6 size-24 rounded-full",
+          c.blob,
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute -bottom-8 right-6 size-14 rounded-full",
+          c.blob,
+        )}
+      />
       <div className="relative flex items-start justify-between gap-2">
         <p className={cn("text-sm font-medium", c.label)}>{label}</p>
-        <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl shadow-sm", c.icon)}>
+        <span
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-xl shadow-sm",
+            c.icon,
+          )}
+        >
           <Icon className="size-4" strokeWidth={2.25} />
         </span>
       </div>
-      <p className="relative mt-3 truncate font-mono text-2xl font-bold leading-none tracking-tight">{value}</p>
+      <p className="relative mt-3 truncate font-mono text-2xl font-bold leading-none tracking-tight">
+        {value}
+      </p>
       {delta && (
         <span
           className={cn(
@@ -128,20 +162,26 @@ function StatTile({
               ? "bg-white/20 text-white"
               : delta.positive
                 ? "bg-white/70 text-success"
-                : "bg-white/70 text-destructive"
+                : "bg-white/70 text-destructive",
           )}
         >
-          {delta.positive ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+          {delta.positive ? (
+            <TrendingUp className="size-3" />
+          ) : (
+            <TrendingDown className="size-3" />
+          )}
           {delta.text}
         </span>
       )}
-      {footer && <div className="relative mt-3 text-xs font-semibold">{footer}</div>}
+      {footer && (
+        <div className="relative mt-3 text-xs font-semibold">{footer}</div>
+      )}
     </>
   );
   const cls = cn(
     "relative block overflow-hidden rounded-2xl border p-4 shadow-[var(--shadow-card)]",
     c.card,
-    href && "transition-transform hover:-translate-y-0.5 active:translate-y-0"
+    href && "transition-transform hover:-translate-y-0.5 active:translate-y-0",
   );
   return href ? (
     <Link href={href} className={cls}>
@@ -162,11 +202,16 @@ function SalesChart({ summary }: { summary: SalesSummary }) {
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-bold">{t("dash.salesTrend")}</h2>
-        <span className="font-mono text-xs text-muted-foreground">{summary.seriesUnit}</span>
+        <span className="font-mono text-xs text-muted-foreground">
+          {summary.seriesUnit}
+        </span>
       </div>
       <div
         role="img"
-        aria-label={t("dash.salesTrendAria", { unit: summary.seriesUnit, max: formatMNT(max) })}
+        aria-label={t("dash.salesTrendAria", {
+          unit: summary.seriesUnit,
+          max: formatMNT(max),
+        })}
         className="mt-5"
       >
         <div className={cn("flex h-28 items-end", gap)}>
@@ -177,15 +222,23 @@ function SalesChart({ summary }: { summary: SalesSummary }) {
               // The last bucket is the current hour / day.
               className={cn(
                 "flex-1 rounded-t-[3px]",
-                i === series.length - 1 ? "bg-primary" : "bg-primary/25"
+                i === series.length - 1 ? "bg-primary" : "bg-primary/25",
               )}
               style={{ height: `${Math.max(4, (point.value / max) * 100)}%` }}
             />
           ))}
         </div>
-        <div className={cn("mt-2 flex font-mono text-[11px] text-muted-foreground", gap)}>
+        <div
+          className={cn(
+            "mt-2 flex font-mono text-[11px] text-muted-foreground",
+            gap,
+          )}
+        >
           {series.map((point) => (
-            <span key={point.label} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+            <span
+              key={point.label}
+              className="min-w-0 flex-1 overflow-visible whitespace-nowrap"
+            >
               {point.tick}
             </span>
           ))}
@@ -195,11 +248,18 @@ function SalesChart({ summary }: { summary: SalesSummary }) {
   );
 }
 
-function SalesSection({ range, pending }: { range: SalesRange; pending?: number }) {
+function SalesSection({
+  range,
+  pending,
+}: {
+  range: SalesRange;
+  pending?: number;
+}) {
   const { t } = useLanguage();
   const sales = useApi(() => getSalesSummary(range), range);
 
-  if (sales.error && !sales.data) return <ErrorState error={sales.error} onRetry={sales.reload} />;
+  if (sales.error && !sales.data)
+    return <ErrorState error={sales.error} onRetry={sales.reload} />;
   if (!sales.data) return <SalesSectionSkeleton />;
 
   const { data: summary } = sales;
@@ -225,7 +285,9 @@ function SalesSection({ range, pending }: { range: SalesRange; pending?: number 
           tone="mint"
           icon={Receipt}
           label={t("dash.avg")}
-          value={formatMNTDecimal(summary.orders ? summary.revenue / summary.orders : 0)}
+          value={formatMNTDecimal(
+            summary.orders ? summary.revenue / summary.orders : 0,
+          )}
         />
         <StatTile
           tone="peach"
@@ -253,7 +315,10 @@ function RecentOrdersCard({ orders }: { orders: Order[] }) {
       <CardTitleRow
         title={t("dash.recentOrders")}
         aside={
-          <Link href="/orders" className="text-sm font-semibold text-primary-ink hover:underline">
+          <Link
+            href="/orders"
+            className="text-sm font-semibold text-primary-ink hover:underline"
+          >
             {t("dash.seeAll")}
           </Link>
         }
@@ -301,8 +366,12 @@ function SoldOutCard({ posts }: { posts?: PostDetail[] }) {
         <PackageX className="size-5" strokeWidth={2.25} />
       </span>
       <span className="min-w-0 grow">
-        <span className="block text-sm font-medium text-destructive/85">{t("oos.tile")}</span>
-        <span className="block font-mono text-2xl font-bold leading-tight text-destructive">{formatQty(count)}</span>
+        <span className="block text-sm font-medium text-destructive/85">
+          {t("oos.tile")}
+        </span>
+        <span className="block font-mono text-2xl font-bold leading-tight text-destructive">
+          {formatQty(count)}
+        </span>
       </span>
       <span className="shrink-0 text-xs font-semibold text-destructive">
         {t("dash.view")}
@@ -311,12 +380,25 @@ function SoldOutCard({ posts }: { posts?: PostDetail[] }) {
   );
 }
 
-function LowStockCard({ data, error, reload }: { data?: PostDetail[]; error?: Error; reload: () => void }) {
+function LowStockCard({
+  data,
+  error,
+  reload,
+}: {
+  data?: PostDetail[];
+  error?: Error;
+  reload: () => void;
+}) {
   const { t } = useLanguage();
 
   // Sold-out ones have their own card above.
   const lowStock = (data ?? [])
-    .filter((post) => isPublished(post) && toNumber(post.remain) > 0 && toNumber(post.remain) <= LOW_STOCK_THRESHOLD)
+    .filter(
+      (post) =>
+        isPublished(post) &&
+        toNumber(post.remain) > 0 &&
+        toNumber(post.remain) <= LOW_STOCK_THRESHOLD,
+    )
     .sort((a, b) => toNumber(a.remain) - toNumber(b.remain))
     .slice(0, 5);
 
@@ -347,7 +429,9 @@ function LowStockCard({ data, error, reload }: { data?: PostDetail[]; error?: Er
                     {post.name}
                   </span>
                   <span className="shrink-0 rounded-lg bg-destructive/10 px-2.5 py-1 font-mono text-xs font-bold text-destructive">
-                    {remain <= 0 ? t("dash.soldOut") : t("dash.left", { qty: formatQty(remain) })}
+                    {remain <= 0
+                      ? t("dash.soldOut")
+                      : t("dash.left", { qty: formatQty(remain) })}
                   </span>
                 </Link>
               </li>
@@ -369,11 +453,16 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader
-        title={t("dash.title")}
-        hideTitle
-      >
-        <ChipTabs label={t("dash.range.label")} value={range} options={RANGES.map((r) => ({ value: r.value, label: t(r.labelKey) }))} onChange={setRange} />
+      <PageHeader title={t("dash.title")} hideTitle>
+        <ChipTabs
+          label={t("dash.range.label")}
+          value={range}
+          options={RANGES.map((r) => ({
+            value: r.value,
+            label: t(r.labelKey),
+          }))}
+          onChange={setRange}
+        />
       </PageHeader>
 
       <div className="space-y-3 pt-4">
@@ -383,7 +472,11 @@ export default function DashboardPage() {
         />
         <StoreVisitsCard range={range} />
         <SoldOutCard posts={posts.data} />
-        <LowStockCard data={posts.data} error={posts.error} reload={posts.reload} />
+        <LowStockCard
+          data={posts.data}
+          error={posts.error}
+          reload={posts.reload}
+        />
         {!orders && !ordersError && <ListCardSkeleton twoLine />}
         {orders && orders.length > 0 && <RecentOrdersCard orders={orders} />}
       </div>

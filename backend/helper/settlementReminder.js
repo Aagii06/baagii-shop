@@ -23,7 +23,13 @@ module.exports.scanWeeklySettlement = async () => {
     for (const row of rows) {
       const amount = toNumber(row.amount);
       if (amount <= 0) continue;
-      const sent = await notifications.count({ where: { shop_id: row.shop_id, type: TYPE, created_at: { [op.gte]: weekStart } } });
+      const sent = await notifications.count({
+        where: {
+          shop_id: row.shop_id,
+          type: TYPE,
+          created_at: { [op.gte]: weekStart },
+        },
+      });
       if (sent) continue;
       await notify({
         shopId: row.shop_id,

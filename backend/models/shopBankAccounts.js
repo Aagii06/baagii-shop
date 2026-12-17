@@ -15,7 +15,12 @@ module.exports = (sequelize, DataTypes) => {
       iban: { type: DataTypes.STRING },
       sort: { type: DataTypes.INTEGER },
     },
-    { sequelize, tableName: "shopBankAccounts", modelName: "shopBankAccounts", timestamps: false },
+    {
+      sequelize,
+      tableName: "shopBankAccounts",
+      modelName: "shopBankAccounts",
+      timestamps: false,
+    },
   );
 
   return shopBankAccounts;

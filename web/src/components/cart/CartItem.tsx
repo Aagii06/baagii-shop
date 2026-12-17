@@ -63,7 +63,9 @@ export default function CartItem({ item }: CartItemProps) {
             <p className="text-xs font-medium text-emerald-600 mt-1">
               {t("cart.inStock")}
             </p>
-            {item.expiresAt != null && <CartLineTimer expiresAt={item.expiresAt} />}
+            {item.expiresAt != null && (
+              <CartLineTimer expiresAt={item.expiresAt} />
+            )}
           </div>
 
           <button

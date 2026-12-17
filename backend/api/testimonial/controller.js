@@ -15,7 +15,9 @@ module.exports.list = handle("testimonialList", async (req, res) => {
 });
 
 module.exports.show = handle("testimonialShow", async (req, res) => {
-  const row = await testimonials.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" } });
+  const row = await testimonials.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+  });
   return ok(res, row ? toTestimonial(row) : null);
 });
 
@@ -30,25 +32,58 @@ const fields = (body) => ({
 
 module.exports.create = handle("testimonialCreate", async (req, res) => {
   const { by, at, ...body } = req.body;
-  const row = await testimonials.create({ ...fields(body), shop_id: req.shopId, status: "active", created_by: by, created_at: at });
-  await saveLog({ shop_id: req.shopId, object_name: "testimonials", object_id: row.id, log_action: "created", modify_data: JSON.stringify(body), created_by: by, created_at: at });
+  const row = await testimonials.create({
+    ...fields(body),
+    shop_id: req.shopId,
+    status: "active",
+    created_by: by,
+    created_at: at,
+  });
+  await saveLog({
+    shop_id: req.shopId,
+    object_name: "testimonials",
+    object_id: row.id,
+    log_action: "created",
+    modify_data: JSON.stringify(body),
+    created_by: by,
+    created_at: at,
+  });
   return ok(res, toTestimonial(row));
 });
 
 module.exports.update = handle("testimonialUpdate", async (req, res) => {
   const { by, at, ...body } = req.body;
-  const row = await testimonials.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" } });
+  const row = await testimonials.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+  });
   if (!row) return fail(res, "Сэтгэгдэл олдсонгүй");
   await row.update({ ...fields(body), updated_by: by, updated_at: at });
-  await saveLog({ shop_id: req.shopId, object_name: "testimonials", object_id: row.id, log_action: "updated", modify_data: JSON.stringify(body), created_by: by, created_at: at });
+  await saveLog({
+    shop_id: req.shopId,
+    object_name: "testimonials",
+    object_id: row.id,
+    log_action: "updated",
+    modify_data: JSON.stringify(body),
+    created_by: by,
+    created_at: at,
+  });
   return ok(res, toTestimonial(row));
 });
 
 module.exports.destroy = handle("testimonialDestroy", async (req, res) => {
   const { by, at } = req.body;
-  const row = await testimonials.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" } });
+  const row = await testimonials.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+  });
   if (!row) return fail(res, "Сэтгэгдэл олдсонгүй");
   await row.update({ status: "deleted", deleted_by: by, deleted_at: at });
-  await saveLog({ shop_id: req.shopId, object_name: "testimonials", object_id: row.id, log_action: "deleted", created_by: by, created_at: at });
+  await saveLog({
+    shop_id: req.shopId,
+    object_name: "testimonials",
+    object_id: row.id,
+    log_action: "deleted",
+    created_by: by,
+    created_at: at,
+  });
   return ok(res, null);
 });

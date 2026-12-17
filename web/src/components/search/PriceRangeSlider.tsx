@@ -117,9 +117,17 @@ export default function PriceRangeSlider({
       </div>
 
       <div className="flex items-center justify-between gap-2 mt-5">
-        <PriceInput value={low} onCommit={setLow} label={t("search.priceMinAria")} />
+        <PriceInput
+          value={low}
+          onCommit={setLow}
+          label={t("search.priceMinAria")}
+        />
         <span className="text-muted-foreground text-sm">—</span>
-        <PriceInput value={high} onCommit={setHigh} label={t("search.priceMaxAria")} />
+        <PriceInput
+          value={high}
+          onCommit={setHigh}
+          label={t("search.priceMaxAria")}
+        />
       </div>
     </div>
   );

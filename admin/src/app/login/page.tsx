@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import LoginForm from "./LoginForm";
 
-export const metadata: Metadata = { title: translate(defaultLocale, "login.title") };
+export const metadata: Metadata = {
+  title: translate(defaultLocale, "login.title"),
+};
 
 export default function LoginPage() {
   return (

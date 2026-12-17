@@ -11,20 +11,35 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import { Swatch } from "@/components/products/AttrPickers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { deleteAttr, getAttrRecords, sortedValues, type AttrRecord } from "@/lib/api/attrs";
+import {
+  deleteAttr,
+  getAttrRecords,
+  sortedValues,
+  type AttrRecord,
+} from "@/lib/api/attrs";
 import { useApi } from "@/lib/useApi";
 import { formatQty } from "@/lib/utils";
 import { Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-function AttrRow({ attr, onChanged }: { attr: AttrRecord; onChanged: () => void }) {
+function AttrRow({
+  attr,
+  onChanged,
+}: {
+  attr: AttrRecord;
+  onChanged: () => void;
+}) {
   const { t } = useLanguage();
   const { run } = useToast();
   const confirm = useConfirm();
   // The count is the backend's; names and swatches are the values it sent.
   const values = sortedValues(attr);
   const count = attr.valuesCnt ?? values.length;
-  const preview = values.slice(0, 4).map((v) => v.name).join(", ") + (values.length > 4 ? "…" : "");
+  const preview =
+    values
+      .slice(0, 4)
+      .map((v) => v.name)
+      .join(", ") + (values.length > 4 ? "…" : "");
 
   const [deleting, setDeleting] = useState(false);
   async function onDelete() {
@@ -58,7 +73,11 @@ function AttrRow({ attr, onChanged }: { attr: AttrRecord; onChanged: () => void 
             {values.some((v) => v.color) && (
               <span className="flex shrink-0 -space-x-1">
                 {values.slice(0, 5).map((v, i) => (
-                  <Swatch key={v.id ?? i} color={v.color} className="size-3.5" />
+                  <Swatch
+                    key={v.id ?? i}
+                    color={v.color}
+                    className="size-3.5"
+                  />
                 ))}
               </span>
             )}
@@ -67,7 +86,11 @@ function AttrRow({ attr, onChanged }: { attr: AttrRecord; onChanged: () => void 
         )}
       </span>
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/attrs/${attr.id}`} aria-label={t("attrs.editAria", { name: attr.name })} title={t("common.edit")}>
+        <Link
+          href={`/attrs/${attr.id}`}
+          aria-label={t("attrs.editAria", { name: attr.name })}
+          title={t("common.edit")}
+        >
           <Pencil />
         </Link>
       </Button>
@@ -77,7 +100,8 @@ function AttrRow({ attr, onChanged }: { attr: AttrRecord; onChanged: () => void 
         className="shrink-0"
         aria-label={t("attrs.deleteAria", { name: attr.name })}
         title={t("common.delete")}
-        loading={deleting} onClick={onDelete}
+        loading={deleting}
+        onClick={onDelete}
       >
         <Trash2 />
       </Button>

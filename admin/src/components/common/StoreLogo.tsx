@@ -6,8 +6,14 @@ import { cn } from "@/lib/utils";
  * words ("Номин Супермаркет" → "НС"), or a one-word name's first two ("Alpha" → "AL").
  */
 export function storeInitials(name: string): string {
-  const words = name.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
-  const letters = words.length >= 2 ? words[0][0] + words[1][0] : (words[0] ?? "").slice(0, 2);
+  const words = name
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(Boolean);
+  const letters =
+    words.length >= 2
+      ? words[0][0] + words[1][0]
+      : (words[0] ?? "").slice(0, 2);
   return letters.toLocaleUpperCase() || "?";
 }
 

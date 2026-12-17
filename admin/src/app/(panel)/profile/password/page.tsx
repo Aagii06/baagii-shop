@@ -104,14 +104,23 @@ export default function ChangePasswordPage() {
 
   useEffect(() => {
     if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const timer = setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const currentError = submitted && !current ? t("profile.passwordRequired") : undefined;
-  const newError = submitted && next.length < MIN_PASSWORD ? t("profile.passwordShort") : undefined;
-  const confirmError = submitted && !newError && confirm !== next ? t("pw.mismatch") : undefined;
-  const codeError = codeSubmitted && !code.trim() ? t("profile.codeRequired") : undefined;
+  const currentError =
+    submitted && !current ? t("profile.passwordRequired") : undefined;
+  const newError =
+    submitted && next.length < MIN_PASSWORD
+      ? t("profile.passwordShort")
+      : undefined;
+  const confirmError =
+    submitted && !newError && confirm !== next ? t("pw.mismatch") : undefined;
+  const codeError =
+    codeSubmitted && !code.trim() ? t("profile.codeRequired") : undefined;
 
   async function requestCode() {
     setSending(true);
@@ -149,7 +158,10 @@ export default function ChangePasswordPage() {
     setCodeSubmitted(true);
     if (!code.trim()) return codeRef.current?.focus();
     setSaving(true);
-    const changed = await run(() => changePassword(current, next, confirm, code.trim()), t("pw.changed"));
+    const changed = await run(
+      () => changePassword(current, next, confirm, code.trim()),
+      t("pw.changed"),
+    );
     setSaving(false);
     if (!changed) return;
     dialogRef.current?.close();
@@ -163,7 +175,11 @@ export default function ChangePasswordPage() {
           backHref="/profile"
           title={t("pw.title")}
           aside={
-            <Button type="submit" className="h-10 px-5" disabled={!hasEmail || sending || !dirty}>
+            <Button
+              type="submit"
+              className="h-10 px-5"
+              disabled={!hasEmail || sending || !dirty}
+            >
               {sending && <Loader2 className="animate-spin" />}
               {t("common.save")}
             </Button>
@@ -175,14 +191,24 @@ export default function ChangePasswordPage() {
         ) : (
           <div className="mb-4 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm">
             <p className="font-medium text-warning">{t("pw.noEmail")}</p>
-            <Link href="/profile/edit" className="mt-1 inline-block font-semibold text-primary-ink hover:underline">
+            <Link
+              href="/profile/edit"
+              className="mt-1 inline-block font-semibold text-primary-ink hover:underline"
+            >
               {t("pw.addEmail")}
             </Link>
           </div>
         )}
 
-        <fieldset disabled={!hasEmail} className="space-y-4 disabled:opacity-60">
-          <Field label={t("pw.current")} error={currentError} errorId={currentErrorId}>
+        <fieldset
+          disabled={!hasEmail}
+          className="space-y-4 disabled:opacity-60"
+        >
+          <Field
+            label={t("pw.current")}
+            error={currentError}
+            errorId={currentErrorId}
+          >
             <PasswordInput
               inputRef={currentRef}
               autoFocus={hasEmail}
@@ -193,7 +219,12 @@ export default function ChangePasswordPage() {
               describedBy={currentError ? currentErrorId : undefined}
             />
           </Field>
-          <Field label={t("pw.new")} error={newError} errorId={newErrorId} hint={t("pw.newHint")}>
+          <Field
+            label={t("pw.new")}
+            error={newError}
+            errorId={newErrorId}
+            hint={t("pw.newHint")}
+          >
             <PasswordInput
               inputRef={newRef}
               autoComplete="new-password"
@@ -203,7 +234,11 @@ export default function ChangePasswordPage() {
               describedBy={newError ? newErrorId : undefined}
             />
           </Field>
-          <Field label={t("pw.confirm")} error={confirmError} errorId={confirmErrorId}>
+          <Field
+            label={t("pw.confirm")}
+            error={confirmError}
+            errorId={confirmErrorId}
+          >
             <PasswordInput
               inputRef={confirmRef}
               autoComplete="new-password"
@@ -225,12 +260,19 @@ export default function ChangePasswordPage() {
         }}
         className="inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto w-full max-w-md rounded-t-3xl bg-white p-0 text-foreground shadow-soft outline-none transition duration-200 ease-out backdrop:bg-black/40 starting:open:translate-y-8 starting:open:opacity-0"
       >
-        <form onSubmit={onConfirm} noValidate className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+        <form
+          onSubmit={onConfirm}
+          noValidate
+          className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+        >
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary-ink">
             <Mail className="size-5" />
           </span>
-          <h2 id={dialogTitleId} className="mt-4 text-center text-[17px] font-bold">
+          <h2
+            id={dialogTitleId}
+            className="mt-4 text-center text-[17px] font-bold"
+          >
             {t("profile.code")}
           </h2>
           <p className="mt-1.5 wrap-break-word text-center text-sm text-muted-foreground">
@@ -265,7 +307,11 @@ export default function ChangePasswordPage() {
             {cooldown > 0 && ` (${cooldown})`}
           </button>
           <div className="mt-5 grid grid-cols-2 gap-2">
-            <Button type="button" variant="outline" onClick={() => dialogRef.current?.close()}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => dialogRef.current?.close()}
+            >
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving}>

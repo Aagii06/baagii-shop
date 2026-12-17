@@ -34,7 +34,8 @@ export const PARTNER_STATUS_LABEL_KEY: Record<PartnerRequestStatus, string> = {
   rejected: "pr.status.rejected",
 };
 
-export const partnerStatusLabel = (status: PartnerRequestStatus) => tr(PARTNER_STATUS_LABEL_KEY[status]);
+export const partnerStatusLabel = (status: PartnerRequestStatus) =>
+  tr(PARTNER_STATUS_LABEL_KEY[status]);
 
 export type PartnerRequestStats = Record<PartnerRequestStatus, number>;
 
@@ -56,9 +57,14 @@ export async function getPartnerRequestsPage({
   take: number;
   status?: PartnerRequestStatus[];
 }): Promise<PartnerRequestsPage> {
-  const params = new URLSearchParams({ skip: String(skip), take: String(take) });
+  const params = new URLSearchParams({
+    skip: String(skip),
+    take: String(take),
+  });
   if (status && status.length > 0) params.set("status", status.join(","));
-  const res = await apiFetch<ApiItemResponse<PartnerRequestsPage>>(`/partnerRequest?${params}`);
+  const res = await apiFetch<ApiItemResponse<PartnerRequestsPage>>(
+    `/partnerRequest?${params}`,
+  );
   return {
     rows: res.data?.rows ?? [],
     count: res.data?.count ?? 0,
@@ -70,8 +76,15 @@ export async function getPartnerRequestsPage({
  * `password` is what the new shopper signs in to the admin with; `storeName`
  * names the new store (the request's own, possibly edited).
  */
-export async function approvePartnerRequest(id: number, password: string, storeName: string): Promise<void> {
-  await apiFetch(`/partnerRequest/${id}/approve`, { method: "POST", body: { password, storeName } });
+export async function approvePartnerRequest(
+  id: number,
+  password: string,
+  storeName: string,
+): Promise<void> {
+  await apiFetch(`/partnerRequest/${id}/approve`, {
+    method: "POST",
+    body: { password, storeName },
+  });
 }
 
 /** Undoes an approval; refused while the store still has products. */

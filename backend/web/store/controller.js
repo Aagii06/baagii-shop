@@ -20,13 +20,22 @@ module.exports.list = handle("storeList", async (req, res) => {
   });
   const counts = await products.findAll({
     where: { shop_id: req.shopId, status: "active", is_active: true },
-    attributes: ["store_id", [sequelize.fn("COUNT", sequelize.col("id")), "count"]],
+    attributes: [
+      "store_id",
+      [sequelize.fn("COUNT", sequelize.col("id")), "count"],
+    ],
     group: ["store_id"],
     raw: true,
   });
   const countOf = new Map(counts.map((c) => [c.store_id, Number(c.count)]));
   const list = rows
-    .map((s) => ({ id: s.id, name: s.name, logo: s.logo || null, tier: s.tier || "normal", productCount: countOf.get(s.id) ?? 0 }))
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      logo: s.logo || null,
+      tier: s.tier || "normal",
+      productCount: countOf.get(s.id) ?? 0,
+    }))
     .sort(
       (a, b) =>
         tierRank(a.tier) - tierRank(b.tier) ||
@@ -41,12 +50,20 @@ module.exports.list = handle("storeList", async (req, res) => {
 module.exports.show = handle("storeShow", async (req, res) => {
   const id = Number(req.params.id);
   const row = Number.isInteger(id)
-    ? await stores.findOne({ where: { id, shop_id: req.shopId, status: "active" }, raw: true })
+    ? await stores.findOne({
+        where: { id, shop_id: req.shopId, status: "active" },
+        raw: true,
+      })
     : null;
   if (!row) return fail(res, "Дэлгүүр олдсонгүй");
   recordStoreVisit(req, row.id, "store");
   const productCount = await products.count({
-    where: { shop_id: req.shopId, store_id: row.id, status: "active", is_active: true },
+    where: {
+      shop_id: req.shopId,
+      store_id: row.id,
+      status: "active",
+      is_active: true,
+    },
   });
   return ok(res, {
     id: row.id,

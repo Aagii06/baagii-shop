@@ -4,7 +4,10 @@ import Field from "@/components/common/Field";
 import Thumb from "@/components/common/Thumb";
 import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
-import OrderProductPicker, { Stepper, type OrderLine } from "@/components/orders/OrderProductPicker";
+import OrderProductPicker, {
+  Stepper,
+  type OrderLine,
+} from "@/components/orders/OrderProductPicker";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,7 +35,9 @@ export default function NewOrderPage() {
   const { data: delivery } = useApi(getDeliverySettings);
   const [deliveryFee, setDeliveryFee] = useState<string | null>(null);
   const chargeDelivery = delivery?.enabled ?? false;
-  const fee = chargeDelivery ? toNumber(deliveryFee ?? String(delivery?.fee ?? 0)) : 0;
+  const fee = chargeDelivery
+    ? toNumber(deliveryFee ?? String(delivery?.fee ?? 0))
+    : 0;
   const [lines, setLines] = useState<OrderLine[]>([]);
   const [picking, setPicking] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -47,7 +52,8 @@ export default function NewOrderPage() {
     address: !address.trim() ? t("on.addressRequired") : undefined,
     items: lines.length === 0 ? t("on.noneSelected") : undefined,
   };
-  const show = (field: keyof typeof errors) => (submitted ? errors[field] : undefined);
+  const show = (field: keyof typeof errors) =>
+    submitted ? errors[field] : undefined;
 
   function setQty(key: string, qty: number) {
     setLines((prev) =>
@@ -55,7 +61,7 @@ export default function NewOrderPage() {
         if (line.key !== key) return [line];
         const next = line.max != null ? Math.min(qty, line.max) : qty;
         return next < 1 ? [] : [{ ...line, qty: next }];
-      })
+      }),
     );
   }
 
@@ -69,10 +75,15 @@ export default function NewOrderPage() {
       () =>
         createOrder({
           customer: { phone, address: address.trim() },
-          items: lines.map((line) => ({ variantId: line.variantId, name: line.name, qty: line.qty, price: line.price })),
+          items: lines.map((line) => ({
+            variantId: line.variantId,
+            name: line.name,
+            qty: line.qty,
+            price: line.price,
+          })),
           deliveryFee: fee,
         }),
-      t("on.created")
+      t("on.created"),
     );
     if (saved) goBack("/orders");
     else setSaving(false);
@@ -84,7 +95,12 @@ export default function NewOrderPage() {
         backHref="/orders"
         title={t("on.title")}
         aside={
-          <Button type="submit" className="h-10 px-5" disabled={!dirty} loading={saving}>
+          <Button
+            type="submit"
+            className="h-10 px-5"
+            disabled={!dirty}
+            loading={saving}
+          >
             {t("on.create")}
           </Button>
         }
@@ -120,12 +136,25 @@ export default function NewOrderPage() {
             <Card className="divide-y divide-border">
               {lines.map((line) => (
                 <div key={line.key} className="flex items-center gap-3 p-3">
-                  <Thumb id={line.image} variant="icon" size={44} className="rounded-xl" />
+                  <Thumb
+                    id={line.image}
+                    variant="icon"
+                    size={44}
+                    className="rounded-xl"
+                  />
                   <span className="min-w-0 grow">
-                    <span className="block truncate text-sm font-bold">{line.name}</span>
-                    <span className="block font-mono text-xs text-muted-foreground">{formatMNT(line.price)}</span>
+                    <span className="block truncate text-sm font-bold">
+                      {line.name}
+                    </span>
+                    <span className="block font-mono text-xs text-muted-foreground">
+                      {formatMNT(line.price)}
+                    </span>
                   </span>
-                  <Stepper qty={line.qty} max={line.max} onChange={(qty) => setQty(line.key, qty)} />
+                  <Stepper
+                    qty={line.qty}
+                    max={line.max}
+                    onChange={(qty) => setQty(line.key, qty)}
+                  />
                   <Button
                     type="button"
                     variant="ghost"
@@ -141,8 +170,16 @@ export default function NewOrderPage() {
               ))}
             </Card>
           )}
-          {show("items") && <p className="px-1 text-sm text-destructive">{errors.items}</p>}
-          <Button type="button" variant="soft" size="lg" className="w-full" onClick={() => setPicking(true)}>
+          {show("items") && (
+            <p className="px-1 text-sm text-destructive">{errors.items}</p>
+          )}
+          <Button
+            type="button"
+            variant="soft"
+            size="lg"
+            className="w-full"
+            onClick={() => setPicking(true)}
+          >
             <Plus />
             {t("on.pick")}
           </Button>
@@ -156,7 +193,9 @@ export default function NewOrderPage() {
                 className="font-mono"
                 value={deliveryFee ?? String(delivery?.fee ?? 0)}
                 onFocus={(e) => e.currentTarget.select()}
-                onChange={(e) => setDeliveryFee(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) =>
+                  setDeliveryFee(e.target.value.replace(/\D/g, ""))
+                }
               />
             </Field>
           )}

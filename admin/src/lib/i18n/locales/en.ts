@@ -18,7 +18,8 @@ export const en: Dict = {
   "common.loading": "Loading…",
   "common.loadFailed": "Couldn't load the data",
   "common.retry": "Try again",
-  "common.sampleOrders": "The orders API isn't connected, so sample orders are shown.",
+  "common.sampleOrders":
+    "The orders API isn't connected, so sample orders are shown.",
   "common.irreversible": "This can't be undone.",
   "common.unnamed": "Unnamed",
   "common.select": "Select",
@@ -36,13 +37,15 @@ export const en: Dict = {
   "nav.main": "Main menu",
   "nav.dashboardLink": "Dashboard",
   "login.title": "Sign in",
-  "login.desc": "Enter your phone number and password to sign in to the admin panel.",
+  "login.desc":
+    "Enter your phone number and password to sign in to the admin panel.",
   "login.phone": "Phone number",
   "login.password": "Password",
   "login.failed": "Couldn't sign in",
   "forgot.link": "Forgot password?",
   "forgot.title": "Reset password",
-  "forgot.phoneDesc": "Enter your registered phone number. We'll text a verification code to it.",
+  "forgot.phoneDesc":
+    "Enter your registered phone number. We'll text a verification code to it.",
   "forgot.codeDesc": "Enter the code sent to {phone}.",
   "forgot.passwordDesc": "Number verified. Enter your new password.",
   "forgot.newPassword": "New password",
@@ -64,8 +67,10 @@ export const en: Dict = {
   "err.timeout": "The server didn't respond in time. Please try again.",
   "err.5xx": "Server error ({status}). Please try again.",
   "err.failed": "The request failed.",
-  "err.network": "Couldn't reach the server. Check your internet connection and try again.",
-  "err.endpointMissing": "{action} isn't possible: the backend has no endpoint for it yet.",
+  "err.network":
+    "Couldn't reach the server. Check your internet connection and try again.",
+  "err.endpointMissing":
+    "{action} isn't possible: the backend has no endpoint for it yet.",
   "dash.title": "Dashboard",
   "dash.range.today": "Today",
   "dash.range.yesterday": "Yesterday",
@@ -99,7 +104,8 @@ export const en: Dict = {
   "sv.productViews": "Product views",
   "sv.noProducts": "No product views in this period",
   "sv.notFound": "Store not found",
-  "sv.note": "One person counts once a day, however often they come. Views count each time the store or a product is opened.",
+  "sv.note":
+    "One person counts once a day, however often they come. Views count each time the store or a product is opened.",
   "dash.stockOk": "All products are well stocked.",
   "dash.soldOut": "Sold out",
   "dash.left": "{qty} left",
@@ -113,11 +119,13 @@ export const en: Dict = {
   "oos.enterQty": "Enter a quantity to add",
   "oos.hide": "Hide on website",
   "oos.hideConfirm": "Hide this product on the website?",
-  "oos.hideDesc": "It won't show on the website. Turn \"Publish\" back on from the product page to show it again.",
+  "oos.hideDesc":
+    'It won\'t show on the website. Turn "Publish" back on from the product page to show it again.',
   "oos.hidden": "Product hidden on the website",
   "oos.editFull": "Edit the whole product",
   "oos.hint": "Enter how many to add for each variant.",
-  "dash.sampleNotice": "The orders and sales APIs aren't connected, so those figures are sample data.",
+  "dash.sampleNotice":
+    "The orders and sales APIs aren't connected, so those figures are sample data.",
   "products.title": "Products",
   "products.count": "{count} products",
   "products.storeFilter": "Filter by store",
@@ -150,7 +158,8 @@ export const en: Dict = {
   "pf.price": "Price (₮)",
   "pf.salePrice": "Discount price (₮)",
   "pf.saleOverPrice": "The discount price can't be above the price",
-  "pf.variantSaleOverPrice": "Some variants have a discount price above their price",
+  "pf.variantSaleOverPrice":
+    "Some variants have a discount price above their price",
   "pf.salePeriod": "Discount period",
   "pf.saleStart": "Starts",
   "pf.saleEnd": "Ends",
@@ -158,7 +167,8 @@ export const en: Dict = {
   "pf.salePeriodRequired": "Pick the discount start and end dates",
   "pf.salePeriodOrder": "The end date can't be before the start date",
   "pf.noneSelected": "Not selected",
-  "pf.categoryNoOptions": "Products in this category have no options — just enter the quantity.",
+  "pf.categoryNoOptions":
+    "Products in this category have no options — just enter the quantity.",
   "pf.categoryHint": "Pick a category to get options such as colour and size.",
   "pf.qty": "Quantity",
   "pf.qtyHint": "Once you pick {attrs}, enter the quantity for each.",
@@ -166,8 +176,10 @@ export const en: Dict = {
   "pf.notEntered": "Not entered",
   "pf.enterNamePriceFirst": "Enter the name and price first",
   "pf.description": "Description",
-  "pf.publishHint": "Off hides it on the website (it stays in orders and reports)",
-  "pf.cantDeleteOrdered": "This product is in an order, so it can't be deleted. To hide it on the website, turn off \"Publish\" and save.",
+  "pf.publishHint":
+    "Off hides it on the website (it stays in orders and reports)",
+  "pf.cantDeleteOrdered":
+    'This product is in an order, so it can\'t be deleted. To hide it on the website, turn off "Publish" and save.',
   "pf.publish": "Publish",
   "pf.deleteProduct": "Delete product",
   "pf.mustPickCategory": "Pick a category.",
@@ -196,9 +208,11 @@ export const en: Dict = {
   "ap.otherColorAria": "Custom colour",
   "img.tooLarge": "“{name}” is {size} MB. Pick an image up to {max} MB.",
   "img.general": "General",
-  "img.hintColor": "Shown when a shopper picks “{label}”. The first image is the colour's cover.",
+  "img.hintColor":
+    "Shown when a shopper picks “{label}”. The first image is the colour's cover.",
   "img.hintDefault": "Shown in the shop while no colour is picked.",
-  "img.hintPerColor": "If you pick colours, you can add separate images for each.",
+  "img.hintPerColor":
+    "If you pick colours, you can add separate images for each.",
   "img.title": "Images",
   "img.group": "Image group",
   "img.alt": "{name} — {group}, image {n}",
@@ -225,7 +239,8 @@ export const en: Dict = {
   "af.exists": "“{value}” is already there",
   "af.added": "Attribute added",
   "af.values": "Values",
-  "af.valuesHint": "Pick from these when adding a product. They show in this order.",
+  "af.valuesHint":
+    "Pick from these when adding a product. They show in this order.",
   "af.valueN": "Value {n}",
   "af.up": "{name} — move up",
   "af.down": "{name} — move down",
@@ -250,15 +265,19 @@ export const en: Dict = {
   "cf.nameRequired": "Enter the category name",
   "cf.added": "Category added",
   "cf.options": "Product options",
-  "cf.optionsLeaf": "What can shoppers choose between? The product form will ask for these.",
-  "cf.optionsParent": "This category has subcategories, so options are set on the last-level subcategories.",
+  "cf.optionsLeaf":
+    "What can shoppers choose between? The product form will ask for these.",
+  "cf.optionsParent":
+    "This category has subcategories, so options are set on the last-level subcategories.",
   "cf.optionsEmpty": "The options list is empty.",
   "cf.optionsGroup": "Options",
-  "cf.order": "They're entered in the order you tap them. Up to {max} options. Add new options under",
+  "cf.order":
+    "They're entered in the order you tap them. Up to {max} options. Add new options under",
   "cf.orderLink": "Attributes",
   "cf.orderEnd": ".",
   "cf.noOptions": "No options",
-  "cf.noOptionsDesc": "the product has a single version, so you only enter the quantity (e.g. food, books).",
+  "cf.noOptionsDesc":
+    "the product has a single version, so you only enter the quantity (e.g. food, books).",
   "cf.whenAdding": "When adding a product:",
   "cf.pickStep": "pick {name}",
   "cf.qtyPriceEnd": "quantity, price",
@@ -276,10 +295,12 @@ export const en: Dict = {
   "orders.returnTitle": "Return order {id}?",
   "orders.returnDesc": "All remaining items go back to stock.",
   "orders.confirmAskTitle": "Confirm order {id}?",
-  "orders.confirmAskDesc": "The customer will be notified that the order is confirmed.",
+  "orders.confirmAskDesc":
+    "The customer will be notified that the order is confirmed.",
   "orders.deliverAskTitle": "Mark order {id} as delivered?",
   "orders.deliverAskDesc": "The order moves to the delivered status.",
-  "orders.returnPaidDesc": "All remaining items go back to stock. It was paid, so refund the customer.",
+  "orders.returnPaidDesc":
+    "All remaining items go back to stock. It was paid, so refund the customer.",
   "orders.notFound": "Order not found",
   "orders.idNotFound": "There's no order #{id}.",
   "orders.statusUpdated": "Status updated",
@@ -328,7 +349,8 @@ export const en: Dict = {
   "profile.visitShopDesc": "Open the shoppers\u2019 side",
   "profile.partner": "Become a partner",
   "profile.partnerDesc": "View and approve incoming requests",
-  "notes.desc": "Delivery instructions shoppers can pick when placing an order.",
+  "notes.desc":
+    "Delivery instructions shoppers can pick when placing an order.",
   "notes.empty": "No notes",
   "rte.placeholder": "Enter the product description...",
   "rte.url": "Enter a URL",
@@ -339,7 +361,8 @@ export const en: Dict = {
   "pr.status.pending": "Pending",
   "pr.status.approved": "Approved",
   "pr.status.rejected": "Rejected",
-  "pr.sampleNotice": "The requests API isn't connected, so sample requests are shown.",
+  "pr.sampleNotice":
+    "The requests API isn't connected, so sample requests are shown.",
   "pr.empty": "No requests yet",
   "pr.noneInStatus": "No “{status}” requests",
   "pr.approve": "Approve",
@@ -349,13 +372,16 @@ export const en: Dict = {
   "pr.approveAction": "Approving requests",
   "pr.rejectAction": "Rejecting requests",
   "pr.approveTitle": "Approve request #{id}?",
-  "pr.approveDesc": "A store and its user are created; {phone} signs in to the admin with this password.",
+  "pr.approveDesc":
+    "A store and its user are created; {phone} signs in to the admin with this password.",
   "pr.rejectTitle": "Reject request #{id}?",
   "pr.rejectDesc": "A rejected request can be undone and decided again later.",
   "pr.revert": "Undo decision",
   "pr.revertTitle": "Undo the decision on request #{id}?",
-  "pr.revertDesc": "The store and user created on approval are removed and the request goes back to pending. Not possible while the store has products.",
-  "pr.revertRejectedDesc": "The request goes back to pending, to approve or reject again.",
+  "pr.revertDesc":
+    "The store and user created on approval are removed and the request goes back to pending. Not possible while the store has products.",
+  "pr.revertRejectedDesc":
+    "The request goes back to pending, to approve or reject again.",
   "pr.reverted": "Decision undone",
   "blog.title": "Blog",
   "blog.deleteTitle": "Delete this post?",
@@ -396,7 +422,8 @@ export const en: Dict = {
   "cat.dropRoot": "Drop here to make it top-level",
   "cat.moved": "Category moved",
   "cat.moveTitle": "Move this category?",
-  "cat.moveClearsAttrs": "“{name}” will get a subcategory, so its options (colour, size…) will be cleared.",
+  "cat.moveClearsAttrs":
+    "“{name}” will get a subcategory, so its options (colour, size…) will be cleared.",
   "cat.move": "Move",
   "cf.parent": "Parent category",
   "cf.topLevel": "Top level",
@@ -443,7 +470,8 @@ export const en: Dict = {
   "st.reorderHint": "Reorder with the arrows; the first is the main one",
   "st.phoneHint": "Up to {max}; the first is the main one",
   "st.emailHint": "Up to {max}",
-  "st.addressHint": "Pick each branch's address by province, district and khoroo (up to {max})",
+  "st.addressHint":
+    "Pick each branch's address by province, district and khoroo (up to {max})",
   "st.phoneEmpty": "No phone numbers yet",
   "st.emailEmpty": "No emails yet",
   "st.addressEmpty": "No addresses yet",
@@ -461,7 +489,8 @@ export const en: Dict = {
   "st.addressIncomplete": "Pick the province or capital",
   "st.logo": "Logo",
   "st.tier": "Tier",
-  "st.tierHint": "On the Stores page, higher-tier stores' products are shown first",
+  "st.tierHint":
+    "On the Stores page, higher-tier stores' products are shown first",
   "st.tier.gold": "Gold",
   "st.tier.silver": "Silver",
   "st.tier.bronze": "Bronze",
@@ -472,7 +501,8 @@ export const en: Dict = {
   "st.nameRequired": "Enter the store name",
   "st.emailInvalid": "Invalid email",
   "st.deleteTitle": "Delete store?",
-  "st.deleteDesc": "“{name}” will be deleted. A store with products or users can't be deleted.",
+  "st.deleteDesc":
+    "“{name}” will be deleted. A store with products or users can't be deleted.",
   "st.settleAria": "Payouts for {name}",
   "st.editAria": "Edit {name}",
   "st.deleteAria": "Delete {name}",
@@ -526,7 +556,8 @@ export const en: Dict = {
   "pr.storeRequired": "Pick a store",
   "pr.newStore": "+ Register a new store",
   "pr.password": "Password",
-  "pr.passwordHint": "The store user signs in to the admin with their phone and this password",
+  "pr.passwordHint":
+    "The store user signs in to the admin with their phone and this password",
   "pr.passwordShort": "Password must be at least {min} characters",
   "pr.openStore": "View store",
   "pf.store": "Store",
@@ -558,7 +589,8 @@ export const en: Dict = {
   "profile.emailChanged": "Email changed",
   "pv.title": "Verify your phone number",
   "pv.body": "Confirm your phone with the code sent to {phone}.",
-  "pv.deadline": "If it isn't verified by {date}, your account will be blocked.",
+  "pv.deadline":
+    "If it isn't verified by {date}, your account will be blocked.",
   "pv.reminder": "Verify it to keep your account secure.",
   "pv.verified": "Phone number verified",
   "us.pvPending": "Phone unverified",
@@ -577,15 +609,18 @@ export const en: Dict = {
   "profile.payment": "Bank transfer and QPay settings",
   "pay.title": "Payment settings",
   "pay.delivery": "Delivery fee",
-  "pay.deliveryDesc": "Adds a delivery fee to orders added here. Off means free delivery",
+  "pay.deliveryDesc":
+    "Adds a delivery fee to orders added here. Off means free delivery",
   "pay.required": "Required",
   "pay.bank": "Bank transfer",
-  "pay.bankDesc": "Shoppers see the account. The order counts as paid once you confirm it after the money arrives",
+  "pay.bankDesc":
+    "Shoppers see the account. The order counts as paid once you confirm it after the money arrives",
   "pay.bankName": "Bank",
   "pay.accountName": "Account holder",
   "pay.accountNumber": "Account number",
   "pay.iban": "IBAN",
-  "pay.qpayDesc": "Pay by scanning a QR or in a bank app. Paid orders are marked automatically",
+  "pay.qpayDesc":
+    "Pay by scanning a QR or in a bank app. Paid orders are marked automatically",
   "pay.qpayUsername": "Username (client_id)",
   "pay.qpayPassword": "Password (client_secret)",
   "pay.qpayPasswordKeep": "Leave empty to keep the saved password",
@@ -605,7 +640,8 @@ export const en: Dict = {
   "fb.markedRead": "Marked as read",
   "fb.markedUnread": "Marked as unread",
   "fb.deleteTitle": "Delete this message?",
-  "fb.deleteDesc": "The message from {name} will be deleted. This can’t be undone.",
+  "fb.deleteDesc":
+    "The message from {name} will be deleted. This can’t be undone.",
   "fb.deleted": "Deleted",
   "fb.deleteAria": "Delete message from {name}",
   "pw.title": "Change password",
@@ -649,7 +685,8 @@ export const en: Dict = {
   "ss.settledTotal": "Paid so far: {amount}",
   "ss.settle": "Record payout",
   "ss.settleTitle": "Record this payout?",
-  "ss.settleDesc": "Records {amount} paid to {store}. Every listed item becomes paid out.",
+  "ss.settleDesc":
+    "Records {amount} paid to {store}. Every listed item becomes paid out.",
   "ss.settled": "Payout recorded",
   "ss.amount": "Amount paid (₮)",
   "ss.note": "Note (optional) — e.g. transfer reference",
@@ -683,12 +720,14 @@ export const en: Dict = {
   "ss.pendingHint": "Joins the payout once delivered",
   "ss.historyLine": "{orders} orders · {qty} pcs",
   "st.bank": "Payout account",
-  "st.bankHint": "Up to {max}, the first is the main one. Copy from here into your bank app when paying out",
+  "st.bankHint":
+    "Up to {max}, the first is the main one. Copy from here into your bank app when paying out",
   "st.bankName": "Bank",
   "st.bankNone": "Not set",
   "st.bankAccount": "Account number",
   "st.bankHolder": "Account holder",
-  "pay.bankAccountsHint": "Up to {max} accounts, the first is the main one. Shoppers transfer to any of them",
+  "pay.bankAccountsHint":
+    "Up to {max} accounts, the first is the main one. Shoppers transfer to any of them",
   "pay.bankNone": "Add at least one account",
   "st.bankAllRequired": "Enter the bank, account number and name",
   "st.bankAccountRequired": "Enter the account number",
@@ -697,7 +736,8 @@ export const en: Dict = {
   "st.bankRemove": "Remove account",
   "st.bankN": "Account {n}",
   "st.bankMain": "Main account",
-  "st.bankAccountInvalid": "Invalid account number (6–20 digits, or an IBAN starting with MN)",
+  "st.bankAccountInvalid":
+    "Invalid account number (6–20 digits, or an IBAN starting with MN)",
   "ss.payTo": "Pay to",
   "ss.noBank": "This store has no payout account yet",
   "ss.addBank": "Add account",

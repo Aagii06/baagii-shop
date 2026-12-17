@@ -11,7 +11,11 @@ module.exports.verifyRecaptcha = async (token, ip) => {
   try {
     const res = await fetch(VERIFY_URL, {
       method: "POST",
-      body: new URLSearchParams({ secret, response: String(token), ...(ip ? { remoteip: ip } : {}) }),
+      body: new URLSearchParams({
+        secret,
+        response: String(token),
+        ...(ip ? { remoteip: ip } : {}),
+      }),
       signal: AbortSignal.timeout(10000),
     });
     data = await res.json();
@@ -19,5 +23,6 @@ module.exports.verifyRecaptcha = async (token, ip) => {
     console.log("recaptchaVerifyError:", error);
     throw "Баталгаажуулалт хийж чадсангүй. Дахин оролдоно уу";
   }
-  if (!data?.success) throw "«Би робот биш» баталгаажуулалт хүчингүй болсон байна. Дахин тэмдэглэнэ үү";
+  if (!data?.success)
+    throw "«Би робот биш» баталгаажуулалт хүчингүй болсон байна. Дахин тэмдэглэнэ үү";
 };

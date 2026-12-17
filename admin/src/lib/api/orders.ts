@@ -5,7 +5,12 @@ import { apiFetch, type ApiItemResponse, type ApiListResponse } from "./client";
 // ones an admin enters here. Placing one takes its lines' stock; sending
 // items back returns it.
 
-export type OrderStatus = "pending" | "confirmed" | "delivered" | "returned" | "cancelled";
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "delivered"
+  | "returned"
+  | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   get pending() {
@@ -45,7 +50,10 @@ export const ORDER_STEP_LABEL: Record<OrderStatus, string> = {
 };
 
 /** The one action that moves an order forward; final states have none. */
-export const NEXT_ORDER_ACTION: Record<OrderStatus, { label: string; to: OrderStatus } | null> = {
+export const NEXT_ORDER_ACTION: Record<
+  OrderStatus,
+  { label: string; to: OrderStatus } | null
+> = {
   pending: {
     get label() {
       return tr("os.action.confirm");
@@ -102,7 +110,10 @@ export function orderSubtotal(order: Order) {
 
 /** Value of the units sent back. */
 export function orderReturnedAmount(order: Order) {
-  return order.items.reduce((sum, item) => sum + (item.returnedQty ?? 0) * item.price, 0);
+  return order.items.reduce(
+    (sum, item) => sum + (item.returnedQty ?? 0) * item.price,
+    0,
+  );
 }
 
 export function orderTotal(order: Order) {
@@ -132,13 +143,20 @@ export async function getOrdersPage({
   status?: OrderStatus;
   phone?: string;
 }): Promise<{ rows: Order[]; count: number; pending: number }> {
-  const params = new URLSearchParams({ skip: String(skip), take: String(take) });
+  const params = new URLSearchParams({
+    skip: String(skip),
+    take: String(take),
+  });
   if (status) params.set("status", status);
   if (phone) params.set("phone", phone);
-  const res = await apiFetch<ApiItemResponse<{ rows: Order[]; count: number; pending: number }>>(
-    `/order?${params}`
-  );
-  return { rows: res.data?.rows ?? [], count: res.data?.count ?? 0, pending: res.data?.pending ?? 0 };
+  const res = await apiFetch<
+    ApiItemResponse<{ rows: Order[]; count: number; pending: number }>
+  >(`/order?${params}`);
+  return {
+    rows: res.data?.rows ?? [],
+    count: res.data?.count ?? 0,
+    pending: res.data?.pending ?? 0,
+  };
 }
 
 export async function getOrder(id: number): Promise<Order | null> {
@@ -148,11 +166,18 @@ export async function getOrder(id: number): Promise<Order | null> {
 
 /** Pending, paid (confirmed) and delivered orders can all be sent back whole. */
 export function canReturnOrder(order: Order) {
-  return order.status === "pending" || order.status === "confirmed" || order.status === "delivered";
+  return (
+    order.status === "pending" ||
+    order.status === "confirmed" ||
+    order.status === "delivered"
+  );
 }
 
 /** `returned` sends back every unit still in the order. */
-export async function setOrderStatus(id: number, status: OrderStatus): Promise<void> {
+export async function setOrderStatus(
+  id: number,
+  status: OrderStatus,
+): Promise<void> {
   await apiFetch(`/order/${id}/status`, { method: "PUT", body: { status } });
 }
 
@@ -162,8 +187,15 @@ export async function cancelOrder(id: number): Promise<void> {
 }
 
 /** Sends back `qty` units of one line, e.g. 1 of the 2 ordered. */
-export async function returnOrderItem(orderId: number, itemId: number, qty: number): Promise<void> {
-  await apiFetch(`/order/${orderId}/return`, { method: "POST", body: { itemId, qty } });
+export async function returnOrderItem(
+  orderId: number,
+  itemId: number,
+  qty: number,
+): Promise<void> {
+  await apiFetch(`/order/${orderId}/return`, {
+    method: "POST",
+    body: { itemId, qty },
+  });
 }
 
 /** What an admin enters to place an order on a customer's behalf. */
@@ -221,15 +253,24 @@ function delta(now: number, before: number, against: string, percent: boolean) {
   return text ? { text, positive: diff > 0 } : null;
 }
 
-export async function getSalesSummary(range: SalesRange): Promise<SalesSummary> {
-  const res = await apiFetch<ApiItemResponse<SalesData>>(`/order/sales?range=${range}`);
+export async function getSalesSummary(
+  range: SalesRange,
+): Promise<SalesSummary> {
+  const res = await apiFetch<ApiItemResponse<SalesData>>(
+    `/order/sales?range=${range}`,
+  );
   const data = res.data;
   const hourly = data.unit === "hour";
   const tickEvery = hourly ? 6 : data.series.length <= 7 ? 1 : 7;
   return {
     orders: data.orders,
     revenue: data.revenue,
-    ordersDelta: delta(data.orders, data.previous.orders, tr(`dash.vs.${range}`), false),
+    ordersDelta: delta(
+      data.orders,
+      data.previous.orders,
+      tr(`dash.vs.${range}`),
+      false,
+    ),
     revenueDelta: delta(data.revenue, data.previous.revenue, "", true),
     seriesUnit: tr(hourly ? "dash.unit.hour" : "dash.unit.day"),
     series: data.series.map((point, i) => {
@@ -239,7 +280,11 @@ export async function getSalesSummary(range: SalesRange): Promise<SalesSummary> 
         : data.series.length <= 7
           ? WEEKDAYS[date.getDay()]
           : `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-      return { label, tick: i % tickEvery === 0 ? label : undefined, value: point.value };
+      return {
+        label,
+        tick: i % tickEvery === 0 ? label : undefined,
+        value: point.value,
+      };
     }),
   };
 }

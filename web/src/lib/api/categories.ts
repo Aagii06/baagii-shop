@@ -14,7 +14,7 @@ interface ApiCategoriesResponse {
 export async function getCategories(): Promise<Category[]> {
   const res = await apiFetch<ApiCategoriesResponse>(
     "/category/getCategoryTree",
-    { method: "GET" }
+    { method: "GET" },
   );
   return (res.data ?? []).map(withImageUrl);
 }

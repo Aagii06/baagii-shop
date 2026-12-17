@@ -14,7 +14,12 @@ module.exports = (sequelize, DataTypes) => {
       attr_id: { type: DataTypes.INTEGER },
       order_number: { type: DataTypes.INTEGER, defaultValue: 0 },
     },
-    { sequelize, tableName: "categoryAttrs", modelName: "categoryAttrs", timestamps: false },
+    {
+      sequelize,
+      tableName: "categoryAttrs",
+      modelName: "categoryAttrs",
+      timestamps: false,
+    },
   );
 
   return categoryAttrs;

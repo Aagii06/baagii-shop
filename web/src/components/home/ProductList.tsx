@@ -27,7 +27,11 @@ export default function ProductList({
               <ProductCard product={product} hideStore={hideStore} />
             </div>
           ) : (
-            <ProductCard key={product.id} product={product} hideStore={hideStore} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              hideStore={hideStore}
+            />
           ),
         )
       ) : (

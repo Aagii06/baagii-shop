@@ -52,7 +52,10 @@ export default function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="absolute inset-0 bg-black/50 animate-in fade-in" onClick={busy ? undefined : onClose} />
+      <div
+        className="absolute inset-0 bg-black/50 animate-in fade-in"
+        onClick={busy ? undefined : onClose}
+      />
       <div className="relative z-10 w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl animate-in fade-in zoom-in-95">
         <span
           className={
@@ -63,20 +66,35 @@ export default function ConfirmDialog({
         >
           <AlertTriangle className="h-5 w-5" />
         </span>
-        <h2 id="confirm-dialog-title" className="mt-4 text-lg font-bold text-foreground">
+        <h2
+          id="confirm-dialog-title"
+          className="mt-4 text-lg font-bold text-foreground"
+        >
           {title}
         </h2>
-        {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+        )}
         {error && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             {error}
           </p>
         )}
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={busy}
+          >
             {cancelLabel}
           </Button>
-          <Button type="button" variant={danger ? "destructive" : "default"} onClick={onConfirm} disabled={busy}>
+          <Button
+            type="button"
+            variant={danger ? "destructive" : "default"}
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {confirmLabel}
           </Button>

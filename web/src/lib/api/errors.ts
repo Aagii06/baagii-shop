@@ -3,7 +3,12 @@ export class ApiError extends Error {
   errorType?: string;
   body?: unknown;
 
-  constructor(status: number, message: string, body?: unknown, errorType?: string) {
+  constructor(
+    status: number,
+    message: string,
+    body?: unknown,
+    errorType?: string,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;

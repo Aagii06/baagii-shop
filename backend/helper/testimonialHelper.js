@@ -13,4 +13,7 @@ module.exports.toTestimonial = (row) => ({
   updatedAt: toIso(row.updated_at ?? row.created_at),
 });
 
-module.exports.ORDER = [["sort_order", "asc"], ["id", "desc"]];
+module.exports.ORDER = [
+  ["sort_order", "asc"],
+  ["id", "desc"],
+];

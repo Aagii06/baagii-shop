@@ -22,7 +22,12 @@ module.exports = (sequelize, DataTypes) => {
       created_at: { type: DataTypes.STRING },
       updated_at: { type: DataTypes.STRING },
     },
-    { sequelize, tableName: "qpayInvoices", modelName: "qpayInvoices", timestamps: false },
+    {
+      sequelize,
+      tableName: "qpayInvoices",
+      modelName: "qpayInvoices",
+      timestamps: false,
+    },
   );
 
   return qpayInvoices;

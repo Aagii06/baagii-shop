@@ -80,7 +80,10 @@ export default function Footer() {
             <div key={section.title}>
               <h4 className="mb-4 text-sm font-bold tracking-widest text-white">
                 {section.title}
-                <span aria-hidden className="mt-2 block h-0.5 w-8 rounded-full bg-gradient-to-r from-white to-white/0" />
+                <span
+                  aria-hidden
+                  className="mt-2 block h-0.5 w-8 rounded-full bg-gradient-to-r from-white to-white/0"
+                />
               </h4>
               <ul className="space-y-2.5">
                 {section.links.map((link, i) => (

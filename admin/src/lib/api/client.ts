@@ -32,13 +32,17 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 };
 
 const PAGE_SIZE = 100;
-const ID_SORT = encodeURIComponent(JSON.stringify([{ selector: "id", desc: false }]));
+const ID_SORT = encodeURIComponent(
+  JSON.stringify([{ selector: "id", desc: false }]),
+);
 
 /** Every row of a paged list endpoint (`take`/`skip`), in id order. */
 export async function fetchAllRows<T>(path: string): Promise<T[]> {
   const rows: T[] = [];
   for (;;) {
-    const res = await apiFetch<ApiListResponse<T>>(`${path}?take=${PAGE_SIZE}&skip=${rows.length}&sort=${ID_SORT}`);
+    const res = await apiFetch<ApiListResponse<T>>(
+      `${path}?take=${PAGE_SIZE}&skip=${rows.length}&sort=${ID_SORT}`,
+    );
     const page = res.data?.rows ?? [];
     rows.push(...page);
     if (page.length === 0 || rows.length >= (res.data?.count ?? 0)) return rows;
@@ -62,7 +66,7 @@ function statusMessage(status: number) {
 // that flag is checked alongside `response.ok`.
 export async function apiFetch<T>(
   path: string,
-  { body, auth = true, headers, ...options }: RequestOptions = {}
+  { body, auth = true, headers, ...options }: RequestOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
   // A file upload sends its own multipart boundary.
@@ -80,7 +84,11 @@ export async function apiFetch<T>(
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers: requestHeaders,
-      body: isForm ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm
+        ? (body as FormData)
+        : body !== undefined
+          ? JSON.stringify(body)
+          : undefined,
     });
   } catch (err) {
     // The browser's own "Failed to fetch" — server down, offline, CORS.
@@ -113,7 +121,7 @@ export async function apiFetch<T>(
       response.status,
       data?.message || statusMessage(response.status),
       data,
-      data?.errorType
+      data?.errorType,
     );
   }
 

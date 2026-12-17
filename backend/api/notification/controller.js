@@ -23,7 +23,13 @@ module.exports.build = ({ ownerType, ownerOf }) => {
     const take = Math.min(Math.max(Number(req.query.take) || 30, 1), 100);
     const skip = Math.max(Number(req.query.skip) || 0, 0);
     const [rows, count, unread] = await Promise.all([
-      notifications.findAll({ where: mine(req), order: [["id", "desc"]], limit: take, offset: skip, raw: true }),
+      notifications.findAll({
+        where: mine(req),
+        order: [["id", "desc"]],
+        limit: take,
+        offset: skip,
+        raw: true,
+      }),
       notifications.count({ where: mine(req) }),
       notifications.count({ where: { ...mine(req), read_at: null } }),
     ]);
@@ -32,17 +38,25 @@ module.exports.build = ({ ownerType, ownerOf }) => {
 
   // Зөвхөн уншаагүйн тоо (badge 30 секунд тутам асууна)
   c.unread = handle("notificationUnread", async (req, res) => {
-    const unread = await notifications.count({ where: { ...mine(req), read_at: null } });
+    const unread = await notifications.count({
+      where: { ...mine(req), read_at: null },
+    });
     return ok(res, { unread });
   });
 
   c.markRead = handle("notificationRead", async (req, res) => {
-    await notifications.update({ read_at: now() }, { where: { ...mine(req), id: req.params.id, read_at: null } });
+    await notifications.update(
+      { read_at: now() },
+      { where: { ...mine(req), id: req.params.id, read_at: null } },
+    );
     return ok(res);
   });
 
   c.markAllRead = handle("notificationReadAll", async (req, res) => {
-    await notifications.update({ read_at: now() }, { where: { ...mine(req), read_at: null } });
+    await notifications.update(
+      { read_at: now() },
+      { where: { ...mine(req), read_at: null } },
+    );
     return ok(res);
   });
 
@@ -51,19 +65,37 @@ module.exports.build = ({ ownerType, ownerOf }) => {
   c.registerDevice = handle("deviceRegister", async (req, res) => {
     const token = String(req.body?.token ?? "").trim();
     if (!token || token.length > 255) return fail(res, "Токен буруу байна");
-    const platform = ["android", "ios"].includes(req.body?.platform) ? req.body.platform : null;
+    const platform = ["android", "ios"].includes(req.body?.platform)
+      ? req.body.platform
+      : null;
     const at = now();
-    const values = { shop_id: req.shopId, owner_id: ownerOf(req), platform, updated_at: at };
-    const row = await deviceTokens.findOne({ where: { token, owner_type: ownerType } });
+    const values = {
+      shop_id: req.shopId,
+      owner_id: ownerOf(req),
+      platform,
+      updated_at: at,
+    };
+    const row = await deviceTokens.findOne({
+      where: { token, owner_type: ownerType },
+    });
     if (row) await row.update(values);
-    else await deviceTokens.create({ ...values, token, owner_type: ownerType, created_at: at });
+    else
+      await deviceTokens.create({
+        ...values,
+        token,
+        owner_type: ownerType,
+        created_at: at,
+      });
     return ok(res);
   });
 
   // Гарахад: { token } — энэ утас руу дахин push илгээхгүй
   c.removeDevice = handle("deviceRemove", async (req, res) => {
     const token = String(req.body?.token ?? "").trim();
-    if (token) await deviceTokens.destroy({ where: { token, owner_type: ownerType, owner_id: ownerOf(req) } });
+    if (token)
+      await deviceTokens.destroy({
+        where: { token, owner_type: ownerType, owner_id: ownerOf(req) },
+      });
     return ok(res);
   });
 

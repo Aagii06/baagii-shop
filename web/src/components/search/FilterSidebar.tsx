@@ -273,7 +273,12 @@ export function FilterPanelContent({
         )}
       </div>
 
-      <div className={cn("bg-card px-5 py-4 shadow-sm", priceFirst && "order-first")}>
+      <div
+        className={cn(
+          "bg-card px-5 py-4 shadow-sm",
+          priceFirst && "order-first",
+        )}
+      >
         <h3 className="mb-1 text-lg font-bold text-foreground">
           {t("search.filters.priceRange")}
         </h3>

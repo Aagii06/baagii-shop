@@ -17,7 +17,9 @@ export default function SignInPage() {
     if (authLoading || !isAuthed) return;
     const next = new URLSearchParams(window.location.search).get("next");
     const safeNext =
-      next && next.startsWith("/") && !next.startsWith("//") ? next : "/profile";
+      next && next.startsWith("/") && !next.startsWith("//")
+        ? next
+        : "/profile";
     router.replace(safeNext);
   }, [authLoading, isAuthed, router]);
 

@@ -14,17 +14,23 @@ const at = "2026-10-31 00:00:00";
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    const [[shop]] = await queryInterface.sequelize.query("SELECT id FROM shops WHERE code = 'ajrug'");
+    const [[shop]] = await queryInterface.sequelize.query(
+      "SELECT id FROM shops WHERE code = 'ajrug'",
+    );
     if (!shop) return;
 
     await fs.promises.mkdir(uploadPath, { recursive: true });
     for (const post of posts) {
       const target = path.join(uploadPath, post.image);
-      if (!fs.existsSync(target)) await fs.promises.copyFile(path.join(dataDir, post.image), target);
+      if (!fs.existsSync(target))
+        await fs.promises.copyFile(path.join(dataDir, post.image), target);
       await makeVariants("blogs", post.image);
     }
 
-    const [[{ cnt }]] = await queryInterface.sequelize.query("SELECT COUNT(*) AS cnt FROM blogs WHERE shop_id = ?", { replacements: [shop.id] });
+    const [[{ cnt }]] = await queryInterface.sequelize.query(
+      "SELECT COUNT(*) AS cnt FROM blogs WHERE shop_id = ?",
+      { replacements: [shop.id] },
+    );
     if (cnt > 0) return;
     await queryInterface.bulkInsert(
       "blogs",
@@ -47,6 +53,10 @@ module.exports = {
   },
 
   async down(queryInterface) {
-    await queryInterface.bulkDelete("blogs", { slug: posts.map((p) => p.slug) }, {});
+    await queryInterface.bulkDelete(
+      "blogs",
+      { slug: posts.map((p) => p.slug) },
+      {},
+    );
   },
 };

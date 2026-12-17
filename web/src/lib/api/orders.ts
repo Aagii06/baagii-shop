@@ -17,9 +17,17 @@ interface ApiListResponse<T> {
 // Orders of the phone-signed-in shopper (../backend `/order`). Checkout turns
 // the server cart into an order; prices, delivery and the coupon are worked
 // out by the backend, which also takes the stock.
-export type BackendOrderStatus = "pending" | "confirmed" | "delivered" | "returned" | "cancelled";
+export type BackendOrderStatus =
+  | "pending"
+  | "confirmed"
+  | "delivered"
+  | "returned"
+  | "cancelled";
 
-interface ApiOrder extends Omit<Order, "status" | "confirmedAt" | "paymentMethod"> {
+interface ApiOrder extends Omit<
+  Order,
+  "status" | "confirmedAt" | "paymentMethod"
+> {
   /** Where the shop has it — confirmed and delivered by the shop's staff. */
   status: BackendOrderStatus;
   paymentMethod: PaymentMethod | null;
@@ -32,13 +40,16 @@ interface ApiOrder extends Omit<Order, "status" | "confirmedAt" | "paymentMethod
 function toOrder(o: ApiOrder): Order {
   return {
     ...o,
-    items: o.items.map((item) => ({ ...item, image: fileUrl(item.image, "icon") ?? "" })),
+    items: o.items.map((item) => ({
+      ...item,
+      image: fileUrl(item.image, "icon") ?? "",
+    })),
     status:
       o.status === "cancelled" || o.status === "returned"
         ? o.status
         : o.paidAt
-        ? "confirmed"
-        : "pending",
+          ? "confirmed"
+          : "pending",
     paymentMethod: o.paymentMethod ?? undefined,
     confirmedAt: o.paidAt ?? undefined,
   };
@@ -63,7 +74,10 @@ export async function placeOrder(input: {
 
 // Bank transfer: records the method; the order counts as paid once the shop
 // confirms it. QPay is paid through `createQpayInvoice` / `checkQpay`.
-export async function payOrder(id: string, paymentMethod: PaymentMethod): Promise<Order> {
+export async function payOrder(
+  id: string,
+  paymentMethod: PaymentMethod,
+): Promise<Order> {
   const res = await apiFetch<ApiItemResponse<ApiOrder>>(`/order/${id}/pay`, {
     method: "POST",
     body: { paymentMethod },
@@ -73,7 +87,9 @@ export async function payOrder(id: string, paymentMethod: PaymentMethod): Promis
 
 /** The shopper cancels their own order — only while it waits and is unpaid. */
 export async function cancelMyOrder(id: string): Promise<Order> {
-  const res = await apiFetch<ApiItemResponse<ApiOrder>>(`/order/${id}/cancel`, { method: "POST" });
+  const res = await apiFetch<ApiItemResponse<ApiOrder>>(`/order/${id}/cancel`, {
+    method: "POST",
+  });
   return toOrder(res.data);
 }
 

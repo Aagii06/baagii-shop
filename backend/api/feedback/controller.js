@@ -16,12 +16,18 @@ const toRecord = (row) => ({
 });
 
 module.exports.list = handle("feedbackList", async (req, res) => {
-  const rows = await feedbacks.findAll({ where: { shop_id: req.shopId }, order: [["id", "desc"]], raw: true });
+  const rows = await feedbacks.findAll({
+    where: { shop_id: req.shopId },
+    order: [["id", "desc"]],
+    raw: true,
+  });
   return ok(res, { rows: rows.map(toRecord), count: rows.length, summary: [] });
 });
 
 const findRow = async (req) => {
-  const row = await feedbacks.findOne({ where: { id: req.params.id, shop_id: req.shopId } });
+  const row = await feedbacks.findOne({
+    where: { id: req.params.id, shop_id: req.shopId },
+  });
   if (!row) throw "Санал хүсэлт олдсонгүй";
   return row;
 };
@@ -30,14 +36,24 @@ module.exports.markRead = handle("feedbackRead", async (req, res) => {
   const { by, at } = req.body;
   const row = await findRow(req);
   if (row.status !== feedbackStatuses.read)
-    await row.update({ status: feedbackStatuses.read, read_by: by, read_at: at, updated_at: at });
+    await row.update({
+      status: feedbackStatuses.read,
+      read_by: by,
+      read_at: at,
+      updated_at: at,
+    });
   return ok(res, toRecord(row));
 });
 
 module.exports.markUnread = handle("feedbackUnread", async (req, res) => {
   const { at } = req.body;
   const row = await findRow(req);
-  await row.update({ status: feedbackStatuses.new, read_by: null, read_at: null, updated_at: at });
+  await row.update({
+    status: feedbackStatuses.new,
+    read_by: null,
+    read_at: null,
+    updated_at: at,
+  });
   return ok(res, toRecord(row));
 });
 

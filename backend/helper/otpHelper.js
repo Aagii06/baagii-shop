@@ -12,24 +12,41 @@ const OTP_TTL_SECONDS = 10 * 60;
 const OTP_RESEND_SECONDS = 30;
 const OTP_MAX_ATTEMPTS = 5;
 
-const hashOtp = (key, code) => crypto.createHmac("sha256", process.env.JWT_SECRET || "otp").update(`${key}:${code}`).digest("hex");
-const secondsSince = (value) => (value ? moment().diff(parseAt(value), "seconds") : Infinity);
+const hashOtp = (key, code) =>
+  crypto
+    .createHmac("sha256", process.env.JWT_SECRET || "otp")
+    .update(`${key}:${code}`)
+    .digest("hex");
+const secondsSince = (value) =>
+  value ? moment().diff(parseAt(value), "seconds") : Infinity;
 
 const PHONE_OTP_LENGTH = 4;
-const newPhoneOtp = () => String(crypto.randomInt(0, 10 ** PHONE_OTP_LENGTH)).padStart(PHONE_OTP_LENGTH, "0");
+const newPhoneOtp = () =>
+  String(crypto.randomInt(0, 10 ** PHONE_OTP_LENGTH)).padStart(
+    PHONE_OTP_LENGTH,
+    "0",
+  );
 
 const purposeText = { login: "нэвтрэх код", partner: "бүртгэлийн код" };
 
 // SMS-ээр илгээнэ. Gateway (утас) холбогдоогүй бол алдааны мессеж буцаана.
 const deliver = async (shopId, phone, purpose, code) => {
   if (!isSmsConfigured()) {
-    if (process.env.NODE_ENV === "production") return "SMS үйлчилгээ одоогоор ажиллахгүй байна";
+    if (process.env.NODE_ENV === "production")
+      return "SMS үйлчилгээ одоогоор ажиллахгүй байна";
     return null;
   }
-  const shop = await shops.findOne({ where: { id: shopId }, attributes: ["name"], raw: true });
+  const shop = await shops.findOne({
+    where: { id: shopId },
+    attributes: ["name"],
+    raw: true,
+  });
   const label = purposeText[purpose.split(":")[0]] || "баталгаажуулах код";
   try {
-    await sendSms(phone, `${shop?.name ? `${shop.name} ` : ""}${label}: ${code}`);
+    await sendSms(
+      phone,
+      `${shop?.name ? `${shop.name} ` : ""}${label}: ${code}`,
+    );
     return null;
   } catch (error) {
     return error.message;
@@ -42,9 +59,18 @@ const deliver = async (shopId, phone, purpose, code) => {
 // Нэг дугаар руу зэрэг ирсэн хүсэлтүүд cooldown шалгалтыг хамт давж олон код илгээхээс сэргийлнэ
 const inFlight = new Set();
 
-module.exports.sendPhoneOtp = async (shopId, phone, purpose = "login", send) => {
+module.exports.sendPhoneOtp = async (
+  shopId,
+  phone,
+  purpose = "login",
+  send,
+) => {
   const key = `${shopId}:${phone}:${purpose}`;
-  if (inFlight.has(key)) return { success: false, message: `${OTP_RESEND_SECONDS} секундын дараа дахин код авна уу` };
+  if (inFlight.has(key))
+    return {
+      success: false,
+      message: `${OTP_RESEND_SECONDS} секундын дараа дахин код авна уу`,
+    };
   inFlight.add(key);
   try {
     return await sendOtp(shopId, phone, purpose, send);
@@ -57,15 +83,27 @@ const sendOtp = async (shopId, phone, purpose, send) => {
   const where = { shop_id: shopId, phone, purpose };
   const existing = await phoneOtps.findOne({ where });
   const wait = OTP_RESEND_SECONDS - secondsSince(existing?.sent_at);
-  if (wait > 0) return { success: false, message: `${wait} секундын дараа дахин код авна уу` };
+  if (wait > 0)
+    return {
+      success: false,
+      message: `${wait} секундын дараа дахин код авна уу`,
+    };
 
   let code;
   if (send === null) {
-    if (process.env.NODE_ENV === "production") return { success: false, message: "Код илгээх тохиргоо хийгдээгүй байна" };
+    if (process.env.NODE_ENV === "production")
+      return {
+        success: false,
+        message: "Код илгээх тохиргоо хийгдээгүй байна",
+      };
     code = String(crypto.randomInt(100000, 1000000));
   } else if (send) {
     code = String(crypto.randomInt(100000, 1000000));
-    if (!(await send(code))) return { success: false, message: "Код илгээж чадсангүй. Дахин оролдоно уу" };
+    if (!(await send(code)))
+      return {
+        success: false,
+        message: "Код илгээж чадсангүй. Дахин оролдоно уу",
+      };
   } else {
     code = newPhoneOtp();
     const error = await deliver(shopId, phone, purpose, code);
@@ -86,13 +124,25 @@ const sendOtp = async (shopId, phone, purpose, send) => {
   return { success: true, message: "Код илгээлээ" };
 };
 
-module.exports.verifyPhoneOtp = async (shopId, phone, code, purpose = "login") => {
+module.exports.verifyPhoneOtp = async (
+  shopId,
+  phone,
+  code,
+  purpose = "login",
+) => {
   const invalid = (message) => ({ success: false, message });
-  const row = await phoneOtps.findOne({ where: { shop_id: shopId, phone, purpose } });
+  const row = await phoneOtps.findOne({
+    where: { shop_id: shopId, phone, purpose },
+  });
   if (!row) return invalid("Эхлээд код авна уу");
-  if (row.attempts >= OTP_MAX_ATTEMPTS) return invalid("Оролдлого хэтэрлээ. Шинэ код авна уу");
-  if (moment().isAfter(parseAt(row.expires_at))) return invalid("Кодын хугацаа дууссан. Шинэ код авна уу");
-  const matches = crypto.timingSafeEqual(Buffer.from(hashOtp(phone, String(code).trim())), Buffer.from(row.otp_hash));
+  if (row.attempts >= OTP_MAX_ATTEMPTS)
+    return invalid("Оролдлого хэтэрлээ. Шинэ код авна уу");
+  if (moment().isAfter(parseAt(row.expires_at)))
+    return invalid("Кодын хугацаа дууссан. Шинэ код авна уу");
+  const matches = crypto.timingSafeEqual(
+    Buffer.from(hashOtp(phone, String(code).trim())),
+    Buffer.from(row.otp_hash),
+  );
   if (!matches) {
     await row.increment("attempts");
     return invalid("Код буруу байна");

@@ -8,7 +8,17 @@ import { useCartStore } from "@/store/cartStore";
 import { useSavedStore } from "@/store/savedStore";
 import { useRecentlyViewedStore } from "@/store/recentlyViewedStore";
 import type { Product, ProductDetail, ProductVariant } from "@/types/product";
-import { ArrowRight, Check, Heart, Loader2, Minus, Plus, ShoppingCart, Star, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Heart,
+  Loader2,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Star,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,13 +28,13 @@ import { resizedFileUrl } from "@/lib/api/files";
 
 function findMatchingVariant(
   variants: ProductVariant[],
-  selectedAttrs: Record<number, string>
+  selectedAttrs: Record<number, string>,
 ) {
   return (
     variants.find((v) =>
       Object.entries(selectedAttrs).every(
-        ([attrId, value]) => v.attrs[Number(attrId)] === value
-      )
+        ([attrId, value]) => v.attrs[Number(attrId)] === value,
+      ),
     ) ?? null
   );
 }
@@ -53,7 +63,9 @@ export default function QuickViewModal({
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [selectedAttrs, setSelectedAttrs] = useState<Record<number, string>>({});
+  const [selectedAttrs, setSelectedAttrs] = useState<Record<number, string>>(
+    {},
+  );
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
@@ -106,8 +118,9 @@ export default function QuickViewModal({
   }, [open, onClose]);
 
   const currentVariant = useMemo(
-    () => (product ? findMatchingVariant(product.variants, selectedAttrs) : null),
-    [product, selectedAttrs]
+    () =>
+      product ? findMatchingVariant(product.variants, selectedAttrs) : null,
+    [product, selectedAttrs],
   );
 
   if (!open || typeof document === "undefined") return null;
@@ -120,7 +133,7 @@ export default function QuickViewModal({
     preview?.originalPrice;
   const stock = currentVariant
     ? currentVariant.stock
-    : product?.stock ?? (product ? 0 : 1);
+    : (product?.stock ?? (product ? 0 : 1));
   const name = product?.name ?? preview?.name ?? "";
   const discount =
     originalPrice && originalPrice > price
@@ -131,8 +144,8 @@ export default function QuickViewModal({
     product?.images && product.images.length > 0
       ? product.images
       : preview?.thumbnail || preview?.image
-      ? [preview.thumbnail || preview.image]
-      : [];
+        ? [preview.thumbnail || preview.image]
+        : [];
 
   const canAddToCart =
     !!product &&
@@ -207,7 +220,7 @@ export default function QuickViewModal({
                 "h-4 w-4 transition-colors",
                 isSaved
                   ? "fill-destructive text-destructive"
-                  : "text-muted-foreground"
+                  : "text-muted-foreground",
               )}
             />
           </button>
@@ -257,7 +270,9 @@ export default function QuickViewModal({
                       onClick={() => setActiveImage(i)}
                       className={cn(
                         "h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-colors",
-                        activeImage === i ? "border-primary" : "border-transparent"
+                        activeImage === i
+                          ? "border-primary"
+                          : "border-transparent",
                       )}
                     >
                       <SafeImage
@@ -313,7 +328,8 @@ export default function QuickViewModal({
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         {attr.values.map((val) => {
-                          const isSelected = selectedAttrs[attr.id] === val.value;
+                          const isSelected =
+                            selectedAttrs[attr.id] === val.value;
                           if (attr.viewType === "image") {
                             return (
                               <button
@@ -325,7 +341,9 @@ export default function QuickViewModal({
                                 aria-label={val.value}
                                 className={cn(
                                   "h-12 w-12 overflow-hidden rounded-lg border-2 transition-shadow",
-                                  isSelected ? "border-primary" : "border-border"
+                                  isSelected
+                                    ? "border-primary"
+                                    : "border-border",
                                 )}
                                 style={
                                   val.image
@@ -338,7 +356,10 @@ export default function QuickViewModal({
                               >
                                 {val.image && (
                                   <SafeImage
-                                    src={[resizedFileUrl(val.image, "icon"), val.image]}
+                                    src={[
+                                      resizedFileUrl(val.image, "icon"),
+                                      val.image,
+                                    ]}
                                     fallback="sm"
                                     alt={val.value}
                                     className="h-full w-full object-cover"
@@ -357,7 +378,7 @@ export default function QuickViewModal({
                                 "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
                                 isSelected
                                   ? "border-primary bg-primary/10 text-primary"
-                                  : "border-border text-foreground hover:border-primary/50"
+                                  : "border-border text-foreground hover:border-primary/50",
                               )}
                             >
                               {val.value}
@@ -387,9 +408,7 @@ export default function QuickViewModal({
                       <button
                         type="button"
                         onClick={() =>
-                          setQuantity((q) =>
-                            Math.min(stock || q + 1, q + 1)
-                          )
+                          setQuantity((q) => Math.min(stock || q + 1, q + 1))
                         }
                         disabled={stock > 0 && quantity >= stock}
                         className="grid h-9 w-9 place-items-center rounded-r-lg hover:bg-muted disabled:opacity-40"
@@ -401,7 +420,7 @@ export default function QuickViewModal({
                       <span
                         className={cn(
                           "text-xs font-medium",
-                          stock > 0 ? "text-emerald-600" : "text-destructive"
+                          stock > 0 ? "text-emerald-600" : "text-destructive",
                         )}
                       >
                         {stock > 0
@@ -419,7 +438,7 @@ export default function QuickViewModal({
                       "w-full transition-all",
                       justAdded
                         ? "bg-emerald-600 text-white hover:bg-emerald-600"
-                        : "brand-gradient text-white hover:opacity-90"
+                        : "brand-gradient text-white hover:opacity-90",
                     )}
                   >
                     {isAdding ? (
@@ -470,6 +489,6 @@ export default function QuickViewModal({
         )}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

@@ -1,7 +1,20 @@
 const moment = require("moment");
-const { stores, storeSettlements, storeSettlementItems, orderItems, sequelize } = require("../../models");
+const {
+  stores,
+  storeSettlements,
+  storeSettlementItems,
+  orderItems,
+  sequelize,
+} = require("../../models");
 const { saveLog } = require("../../utils/logHelper");
-const { ok, fail, handle, toNumber, toIso, FORMAT } = require("../../helper/helper");
+const {
+  ok,
+  fail,
+  handle,
+  toNumber,
+  toIso,
+  FORMAT,
+} = require("../../helper/helper");
 const { notify } = require("../../helper/notificationHelper");
 const { ownStoreId, banksByStore } = require("../../helper/storeHelper");
 
@@ -48,7 +61,10 @@ const salesByStore = async (shopId, { from, to, storeId = null }) => {
 
 const settledByStore = async (shopId) => {
   const rows = await storeSettlements.findAll({
-    attributes: ["store_id", [sequelize.fn("SUM", sequelize.col("amount")), "total"]],
+    attributes: [
+      "store_id",
+      [sequelize.fn("SUM", sequelize.col("amount")), "total"],
+    ],
     where: { shop_id: shopId },
     group: ["store_id"],
     raw: true,
@@ -75,19 +91,38 @@ module.exports.list = handle("storeReport", async (req, res) => {
   const own = await ownStoreId(req);
   const [list, sales, allTime, settled] = await Promise.all([
     own === undefined
-      ? stores.findAll({ where: { shop_id: req.shopId, status: "active" }, attributes: ["id", "name", "logo"], raw: true })
+      ? stores.findAll({
+          where: { shop_id: req.shopId, status: "active" },
+          attributes: ["id", "name", "logo"],
+          raw: true,
+        })
       : own === null
         ? []
-        : stores.findAll({ where: { shop_id: req.shopId, id: own }, attributes: ["id", "name", "logo"], raw: true }),
+        : stores.findAll({
+            where: { shop_id: req.shopId, id: own },
+            attributes: ["id", "name", "logo"],
+            raw: true,
+          }),
     salesByStore(req.shopId, period),
     salesByStore(req.shopId, {}),
     settledByStore(req.shopId),
   ]);
   const rows = list
-    .map((s) => summaryOf(s, sales.get(s.id), allTime.get(s.id), settled.get(s.id)))
-    .sort((a, b) => b.balance - a.balance || b.delivered - a.delivered || a.storeName.localeCompare(b.storeName));
+    .map((s) =>
+      summaryOf(s, sales.get(s.id), allTime.get(s.id), settled.get(s.id)),
+    )
+    .sort(
+      (a, b) =>
+        b.balance - a.balance ||
+        b.delivered - a.delivered ||
+        a.storeName.localeCompare(b.storeName),
+    );
   const total = rows.reduce(
-    (t, r) => ({ delivered: t.delivered + r.delivered, pending: t.pending + r.pending, balance: t.balance + r.balance }),
+    (t, r) => ({
+      delivered: t.delivered + r.delivered,
+      pending: t.pending + r.pending,
+      balance: t.balance + r.balance,
+    }),
     { delivered: 0, pending: 0, balance: 0 },
   );
   return ok(res, { rows, total });
@@ -100,7 +135,10 @@ const unsettledLines = (shopId, storeId, transaction) =>
     where: sequelize.literal(
       `orderItems.store_id = ${Number(storeId)} AND orderItems.qty - orderItems.returned_qty - orderItems.settled_qty <> 0 AND EXISTS (SELECT 1 FROM orders o WHERE o.id = orderItems.order_id AND o.shop_id = ${Number(shopId)} AND o.status = 'delivered')`,
     ),
-    order: [["order_id", "asc"], ["id", "asc"]],
+    order: [
+      ["order_id", "asc"],
+      ["id", "asc"],
+    ],
     transaction,
     ...(transaction ? { lock: transaction.LOCK.UPDATE } : {}),
   });
@@ -111,7 +149,15 @@ const groupByItem = (lines, qtyOf) => {
   for (const l of lines) {
     const qty = qtyOf(l);
     const key = `${l.variant_id ?? ""}|${l.name}`;
-    const row = map.get(key) ?? { productId: l.product_id, variantId: l.variant_id, name: l.name, image: l.image, orders: new Set(), qty: 0, amount: 0 };
+    const row = map.get(key) ?? {
+      productId: l.product_id,
+      variantId: l.variant_id,
+      name: l.name,
+      image: l.image,
+      orders: new Set(),
+      qty: 0,
+      amount: 0,
+    };
     row.orders.add(l.order_id);
     row.qty += qty;
     row.amount += qty * toNumber(l.price);
@@ -119,14 +165,18 @@ const groupByItem = (lines, qtyOf) => {
   }
   return [...map.values()]
     .map((r) => ({ ...r, orders: r.orders.size }))
-    .sort((a, b) => b.qty - a.qty || b.amount - a.amount || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        b.qty - a.qty || b.amount - a.amount || a.name.localeCompare(b.name),
+    );
 };
 
 // GET /storeReport/:storeId — нийт тооцоо, тооцоо хийгдээгүй бараа (бараагаар, захиалгаар),
 // хүргэгдээгүй захиалгын бараа, тооцооны түүх
 module.exports.show = handle("storeReportShow", async (req, res) => {
   const own = await ownStoreId(req);
-  if (own !== undefined && Number(req.params.storeId) !== own) return fail(res, "Танд энэ үйлдлийг хийх эрх байхгүй");
+  if (own !== undefined && Number(req.params.storeId) !== own)
+    return fail(res, "Танд энэ үйлдлийг хийх эрх байхгүй");
   const store = await stores.findOne({
     where: { id: req.params.storeId, shop_id: req.shopId },
     attributes: ["id", "name", "logo"],
@@ -142,7 +192,10 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
 
   const orderIds = [...new Set(lines.map((l) => l.order_id))];
   const [orderRows] = orderIds.length
-    ? await sequelize.query("SELECT id, order_number, delivered_at FROM orders WHERE id IN (:ids)", { replacements: { ids: orderIds } })
+    ? await sequelize.query(
+        "SELECT id, order_number, delivered_at FROM orders WHERE id IN (:ids)",
+        { replacements: { ids: orderIds } },
+      )
     : [[]];
   const orderInfo = new Map(orderRows.map((o) => [o.id, o]));
   const orders = orderIds.map((id) => {
@@ -152,8 +205,17 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
       id,
       orderNumber: info?.order_number ?? `#${id}`,
       deliveredAt: toIso(info?.delivered_at),
-      amount: own.reduce((sum, l) => sum + unsettledQty(l) * toNumber(l.price), 0),
-      items: own.map((l) => ({ id: l.id, name: l.name, image: l.image, qty: unsettledQty(l), price: toNumber(l.price) })),
+      amount: own.reduce(
+        (sum, l) => sum + unsettledQty(l) * toNumber(l.price),
+        0,
+      ),
+      items: own.map((l) => ({
+        id: l.id,
+        name: l.name,
+        image: l.image,
+        qty: unsettledQty(l),
+        price: toNumber(l.price),
+      })),
     };
   });
 
@@ -165,19 +227,33 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
     { replacements: { shopId: req.shopId, storeId: store.id } },
   );
 
-  const settlements = await storeSettlements.findAll({ where: { shop_id: req.shopId, store_id: store.id }, order: [["id", "desc"]], raw: true });
+  const settlements = await storeSettlements.findAll({
+    where: { shop_id: req.shopId, store_id: store.id },
+    order: [["id", "desc"]],
+    raw: true,
+  });
   const settlementItems = settlements.length
-    ? await storeSettlementItems.findAll({ where: { settlement_id: settlements.map((x) => x.id) }, raw: true })
+    ? await storeSettlementItems.findAll({
+        where: { settlement_id: settlements.map((x) => x.id) },
+        raw: true,
+      })
     : [];
   // Тооцооны дэлгэрэнгүй: захиалгын дугаар, барааны зураг (storeSettlementItems-д хадгалаагүй)
   const paidOrderIds = [...new Set(settlementItems.map((i) => i.order_id))];
-  const paidLineIds = [...new Set(settlementItems.map((i) => i.order_item_id).filter(Boolean))];
+  const paidLineIds = [
+    ...new Set(settlementItems.map((i) => i.order_item_id).filter(Boolean)),
+  ];
   const [[paidOrders], [paidLines]] = await Promise.all([
     paidOrderIds.length
-      ? sequelize.query("SELECT id, order_number FROM orders WHERE id IN (:ids)", { replacements: { ids: paidOrderIds } })
+      ? sequelize.query(
+          "SELECT id, order_number FROM orders WHERE id IN (:ids)",
+          { replacements: { ids: paidOrderIds } },
+        )
       : [[]],
     paidLineIds.length
-      ? sequelize.query("SELECT id, image FROM orderItems WHERE id IN (:ids)", { replacements: { ids: paidLineIds } })
+      ? sequelize.query("SELECT id, image FROM orderItems WHERE id IN (:ids)", {
+          replacements: { ids: paidLineIds },
+        })
       : [[]],
   ]);
   const paidOrderNo = new Map(paidOrders.map((o) => [o.id, o.order_number]));
@@ -189,7 +265,13 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
         id: orderId,
         orderNumber: paidOrderNo.get(orderId) ?? `#${orderId}`,
         amount: own.reduce((sum, i) => sum + i.qty * toNumber(i.price), 0),
-        items: own.map((i) => ({ id: i.id, name: i.name, image: paidImage.get(i.order_item_id) ?? null, qty: i.qty, price: toNumber(i.price) })),
+        items: own.map((i) => ({
+          id: i.id,
+          name: i.name,
+          image: paidImage.get(i.order_item_id) ?? null,
+          qty: i.qty,
+          price: toNumber(i.price),
+        })),
       };
     });
 
@@ -197,7 +279,10 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
     ...summaryOf(store, null, allTime.get(store.id), settled.get(store.id)),
     // Тооцоо шилжүүлэх данс — админ хуулж аваад банкны апп-аар шилжүүлнэ
     banks: (await banksByStore(req.shopId, [store.id])).get(store.id) ?? [],
-    allTime: { delivered: toNumber(allTime.get(store.id)?.delivered), pending: toNumber(allTime.get(store.id)?.pending) },
+    allTime: {
+      delivered: toNumber(allTime.get(store.id)?.delivered),
+      pending: toNumber(allTime.get(store.id)?.pending),
+    },
     unsettled: { items: groupByItem(lines, unsettledQty), orders },
     pendingItems: groupByItem(pendingLines, (l) => l.qty - l.returned_qty),
     settlements: settlements.map((x) => {
@@ -219,25 +304,69 @@ module.exports.show = handle("storeReportShow", async (req, res) => {
 // тэмдэглэнэ. expected — админы харсан дүн; хооронд өөрчлөгдсөн бол (шинэ хүргэлт, буцаалт) татгалзана.
 module.exports.settle = handle("storeSettle", async (req, res) => {
   const { expected, note, by, at } = req.body;
-  const store = await stores.findOne({ where: { id: req.params.storeId, shop_id: req.shopId }, attributes: ["id", "name"], raw: true });
+  const store = await stores.findOne({
+    where: { id: req.params.storeId, shop_id: req.shopId },
+    attributes: ["id", "name"],
+    raw: true,
+  });
   if (!store) return fail(res, "Дэлгүүр олдсонгүй");
   const t = await sequelize.transaction();
   try {
     const lines = await unsettledLines(req.shopId, store.id, t);
-    const amount = lines.reduce((sum, l) => sum + (l.qty - l.returned_qty - l.settled_qty) * toNumber(l.price), 0);
+    const amount = lines.reduce(
+      (sum, l) =>
+        sum + (l.qty - l.returned_qty - l.settled_qty) * toNumber(l.price),
+      0,
+    );
     if (lines.length === 0 || amount <= 0) throw "Тооцоо хийх бараа алга";
     if (expected != null && Math.abs(toNumber(expected) - amount) > 0.01)
       throw "Тооцоо өөрчлөгдсөн байна (шинэ хүргэлт эсвэл буцаалт). Хуудсаа дахин ачаалаад шалгана уу";
     const row = await storeSettlements.create(
-      { shop_id: req.shopId, store_id: store.id, amount, note: String(note ?? "").trim().slice(0, 500) || null, created_by: by, created_at: at },
+      {
+        shop_id: req.shopId,
+        store_id: store.id,
+        amount,
+        note:
+          String(note ?? "")
+            .trim()
+            .slice(0, 500) || null,
+        created_by: by,
+        created_at: at,
+      },
       { transaction: t },
     );
     await storeSettlementItems.bulkCreate(
-      lines.map((l) => ({ settlement_id: row.id, order_item_id: l.id, order_id: l.order_id, name: l.name, qty: l.qty - l.returned_qty - l.settled_qty, price: l.price })),
+      lines.map((l) => ({
+        settlement_id: row.id,
+        order_item_id: l.id,
+        order_id: l.order_id,
+        name: l.name,
+        qty: l.qty - l.returned_qty - l.settled_qty,
+        price: l.price,
+      })),
       { transaction: t },
     );
-    for (const l of lines) await l.update({ settled_qty: l.qty - l.returned_qty }, { transaction: t });
-    await saveLog({ shop_id: req.shopId, object_name: "storeSettlements", object_id: row.id, log_action: "created", modify_data: JSON.stringify({ storeId: store.id, amount, lines: lines.length }), created_by: by, created_at: at }, t);
+    for (const l of lines)
+      await l.update(
+        { settled_qty: l.qty - l.returned_qty },
+        { transaction: t },
+      );
+    await saveLog(
+      {
+        shop_id: req.shopId,
+        object_name: "storeSettlements",
+        object_id: row.id,
+        log_action: "created",
+        modify_data: JSON.stringify({
+          storeId: store.id,
+          amount,
+          lines: lines.length,
+        }),
+        created_by: by,
+        created_at: at,
+      },
+      t,
+    );
     await t.commit();
     // Худалдагчид: мөнгө шилжүүлсэн
     notify({

@@ -38,11 +38,15 @@ export default function HeroCarousel({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = SLIDES.length;
-  const go = useCallback((d: number) => setIndex((i) => (i + d + count) % count), [count]);
+  const go = useCallback(
+    (d: number) => setIndex((i) => (i + d + count) % count),
+    [count],
+  );
 
   // Auto-advance, unless paused (hover / focus) or the user prefers less motion.
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const timer = window.setTimeout(() => go(1), INTERVAL);
     return () => window.clearTimeout(timer);
   }, [index, paused, go]);
@@ -69,7 +73,7 @@ export default function HeroCarousel({ className }: { className?: string }) {
           className={cn(
             // Shimmer behind the photo until it loads (it covers it then).
             "img-placeholder absolute inset-0 transition-opacity duration-700",
-            i === index ? "opacity-100" : "opacity-0"
+            i === index ? "opacity-100" : "opacity-0",
           )}
         >
           {s.code === APP ? (
@@ -82,20 +86,20 @@ export default function HeroCarousel({ className }: { className?: string }) {
               />
             </div>
           ) : (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={`/images/hero/${s.code}.webp`}
-            srcSet={`/images/hero/${s.code}-sm.webp 900w, /images/hero/${s.code}.webp 1920w`}
-            sizes="(min-width: 1024px) 70vw, 100vw"
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : "auto"}
-            className={cn(
-              "size-full object-cover transition-transform duration-[7000ms] ease-out",
-              i === index ? "scale-105" : "scale-100"
-            )}
-            style={{ objectPosition: s.focus }}
-          />
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={`/images/hero/${s.code}.webp`}
+              srcSet={`/images/hero/${s.code}-sm.webp 900w, /images/hero/${s.code}.webp 1920w`}
+              sizes="(min-width: 1024px) 70vw, 100vw"
+              alt=""
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              className={cn(
+                "size-full object-cover transition-transform duration-[7000ms] ease-out",
+                i === index ? "scale-105" : "scale-100",
+              )}
+              style={{ objectPosition: s.focus }}
+            />
           )}
         </div>
       ))}
@@ -111,26 +115,37 @@ export default function HeroCarousel({ className }: { className?: string }) {
           const category = findCategory(categories, s.code);
           const key = `home.hero.${s.code}`;
           return (
-            <div key={s.code} className={cn(i === index ? "block" : "hidden")} aria-live="polite">
-              <div key={index} className="max-w-md animate-[heroIn_600ms_ease-out]">
+            <div
+              key={s.code}
+              className={cn(i === index ? "block" : "hidden")}
+              aria-live="polite"
+            >
+              <div
+                key={index}
+                className="max-w-md animate-[heroIn_600ms_ease-out]"
+              >
                 <p className="text-xs font-semibold uppercase tracking-widest text-foreground/60">
                   {category?.name ?? t(`${key}.kicker`)}
                 </p>
                 <h1 className="mt-1.5 line-clamp-2 text-2xl font-light leading-tight text-foreground sm:mt-2 sm:line-clamp-none sm:text-4xl lg:text-[44px]">
                   {t(`${key}.light`)}{" "}
-                  <span className="font-bold text-primary">{t(`${key}.bold`)}</span>
+                  <span className="font-bold text-primary">
+                    {t(`${key}.bold`)}
+                  </span>
                 </h1>
                 <p className="mt-3 hidden max-w-sm text-sm leading-6 text-foreground/75 sm:block sm:text-[15px]">
                   {category && category.children.length > 0
                     ? category.children.map((c) => c.name).join(" · ")
                     : t(`${key}.text`)}
                 </p>
-                {s.code !== APP && <Link
-                  href={category ? categoryHref(category) : "/search"}
-                  className="mt-3 inline-block rounded-md brand-gradient px-4 py-2 sm:mt-5 sm:px-5 sm:py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-opacity hover:opacity-90"
-                >
-                  {t("home.hero.cta")}
-                </Link>}
+                {s.code !== APP && (
+                  <Link
+                    href={category ? categoryHref(category) : "/search"}
+                    className="mt-3 inline-block rounded-md brand-gradient px-4 py-2 sm:mt-5 sm:px-5 sm:py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-opacity hover:opacity-90"
+                  >
+                    {t("home.hero.cta")}
+                  </Link>
+                )}
               </div>
             </div>
           );
@@ -148,7 +163,9 @@ export default function HeroCarousel({ className }: { className?: string }) {
               aria-current={i === index}
               className={cn(
                 "h-1.5 cursor-pointer rounded-full transition-all",
-                i === index ? "w-8 bg-primary" : "w-4 bg-foreground/20 hover:bg-foreground/40"
+                i === index
+                  ? "w-8 bg-primary"
+                  : "w-4 bg-foreground/20 hover:bg-foreground/40",
               )}
             />
           ))}

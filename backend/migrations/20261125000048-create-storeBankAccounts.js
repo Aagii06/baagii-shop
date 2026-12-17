@@ -31,9 +31,21 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.addColumn("stores", "bank_name", { type: Sequelize.STRING(100), allowNull: true, after: "logo" });
-    await queryInterface.addColumn("stores", "bank_account", { type: Sequelize.STRING(50), allowNull: true, after: "bank_name" });
-    await queryInterface.addColumn("stores", "bank_holder", { type: Sequelize.STRING(150), allowNull: true, after: "bank_account" });
+    await queryInterface.addColumn("stores", "bank_name", {
+      type: Sequelize.STRING(100),
+      allowNull: true,
+      after: "logo",
+    });
+    await queryInterface.addColumn("stores", "bank_account", {
+      type: Sequelize.STRING(50),
+      allowNull: true,
+      after: "bank_name",
+    });
+    await queryInterface.addColumn("stores", "bank_holder", {
+      type: Sequelize.STRING(150),
+      allowNull: true,
+      after: "bank_account",
+    });
     await queryInterface.sequelize.query(
       `UPDATE stores s JOIN storeBankAccounts b ON b.store_id = s.id AND b.sort = 0
           SET s.bank_name = b.bank_name, s.bank_account = b.account, s.bank_holder = b.holder`,

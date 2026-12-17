@@ -23,7 +23,8 @@ export interface Feedback {
   readAt: string | null;
 }
 
-export const feedbackStatusLabel = (status: FeedbackStatus) => tr(`fb.status.${status}`);
+export const feedbackStatusLabel = (status: FeedbackStatus) =>
+  tr(`fb.status.${status}`);
 
 /** Newest first. */
 export async function getFeedbacks(): Promise<Feedback[]> {

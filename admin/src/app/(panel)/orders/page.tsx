@@ -4,7 +4,11 @@ import { atLeast, LOAD_MORE_MARGIN } from "@/components/common/LoadMore";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useConfirm } from "@/components/common/Confirm";
 import ChipTabs from "@/components/common/ChipTabs";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import { useToast } from "@/components/common/Toast";
 import PageHeader from "@/components/layout/PageHeader";
 import OrderListSkeleton from "@/components/orders/OrderListSkeleton";
@@ -29,10 +33,22 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
-const TABS: OrderStatus[] = ["pending", "confirmed", "delivered", "returned", "cancelled"];
+const TABS: OrderStatus[] = [
+  "pending",
+  "confirmed",
+  "delivered",
+  "returned",
+  "cancelled",
+];
 const PAGE_SIZE = 20;
 
-type Page = { key: string; rows: Order[]; count: number; pending: number; error?: Error };
+type Page = {
+  key: string;
+  rows: Order[];
+  count: number;
+  pending: number;
+  error?: Error;
+};
 
 export default function OrdersPage() {
   // useSearchParams needs a Suspense boundary for the static export.
@@ -43,7 +59,8 @@ export default function OrdersPage() {
   );
 }
 
-const cleanQuery = (value: string) => value.toUpperCase().replace(/[^0-9A-Z-]/g, "");
+const cleanQuery = (value: string) =>
+  value.toUpperCase().replace(/[^0-9A-Z-]/g, "");
 
 function OrdersList() {
   const { t } = useLanguage();
@@ -57,7 +74,9 @@ function OrdersList() {
   // the list already filtered; tab clicks write it back to the URL.
   const urlStatus = params.get("status");
   const status: OrderStatus | "all" =
-    urlStatus && urlStatus in ORDER_STATUS_LABEL ? (urlStatus as OrderStatus) : "all";
+    urlStatus && urlStatus in ORDER_STATUS_LABEL
+      ? (urlStatus as OrderStatus)
+      : "all";
   const listUrl = (nextPhone: string, nextStatus: OrderStatus | "all") => {
     const qs = new URLSearchParams();
     if (nextStatus !== "all") qs.set("status", nextStatus);
@@ -80,7 +99,8 @@ function OrdersList() {
   }, [query, phone, status, router]);
   const { run } = useToast();
   const confirm = useConfirm();
-  const setStatus = (next: OrderStatus | "all") => router.replace(listUrl(phone, next));
+  const setStatus = (next: OrderStatus | "all") =>
+    router.replace(listUrl(phone, next));
 
   // Pages load as the list is scrolled, pending orders first (the backend
   // sorts them). `key` ties the loaded rows to the tab they were fetched
@@ -95,7 +115,12 @@ function OrdersList() {
 
   useEffect(() => {
     let cancelled = false;
-    getOrdersPage({ skip: 0, take: PAGE_SIZE, status: filter, phone: phone || undefined }).then(
+    getOrdersPage({
+      skip: 0,
+      take: PAGE_SIZE,
+      status: filter,
+      phone: phone || undefined,
+    }).then(
       (result) => {
         if (cancelled) return;
         setMoreFailed(false);
@@ -110,7 +135,7 @@ function OrdersList() {
           pending: 0,
           error: error instanceof Error ? error : new Error(String(error)),
         });
-      }
+      },
     );
     return () => {
       cancelled = true;
@@ -123,25 +148,38 @@ function OrdersList() {
   const reload = () => setVersion((v) => v + 1);
 
   const loadMore = useCallback(async () => {
-    if (!page || page.key !== key || loadingMore || page.rows.length >= page.count) return;
+    if (
+      !page ||
+      page.key !== key ||
+      loadingMore ||
+      page.rows.length >= page.count
+    )
+      return;
     setLoadingMore(true);
     setMoreFailed(false);
     try {
-      const result = await atLeast(getOrdersPage({
-        skip: page.rows.length,
-        take: PAGE_SIZE,
-        status: filter,
-        phone: phone || undefined,
-      }));
+      const result = await atLeast(
+        getOrdersPage({
+          skip: page.rows.length,
+          take: PAGE_SIZE,
+          status: filter,
+          phone: phone || undefined,
+        }),
+      );
       setPage((prev) =>
         prev && prev.key === key
           ? {
               ...prev,
               count: result.count,
               pending: result.pending,
-              rows: [...prev.rows, ...result.rows.filter((r) => !prev.rows.some((o) => o.id === r.id))],
+              rows: [
+                ...prev.rows,
+                ...result.rows.filter(
+                  (r) => !prev.rows.some((o) => o.id === r.id),
+                ),
+              ],
             }
-          : prev
+          : prev,
       );
     } catch {
       setMoreFailed(true);
@@ -155,15 +193,20 @@ function OrdersList() {
   useEffect(() => {
     const node = sentinel.current;
     if (!node || !hasMore || moreFailed) return;
-    const observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), {
-      rootMargin: LOAD_MORE_MARGIN,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => entries[0]?.isIntersecting && loadMore(),
+      {
+        rootMargin: LOAD_MORE_MARGIN,
+      },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasMore, moreFailed, loadMore]);
 
   // The order whose status change is in flight, and to which status — its button spins.
-  const [busy, setBusy] = useState<{ id: number; to: OrderStatus } | null>(null);
+  const [busy, setBusy] = useState<{ id: number; to: OrderStatus } | null>(
+    null,
+  );
 
   async function changeStatus(id: number, to: OrderStatus, success: string) {
     setBusy({ id, to });
@@ -175,10 +218,21 @@ function OrdersList() {
   }
 
   // Every step asks first: confirming / delivering here, returning below.
-  async function askStatus(order: Order, to: "confirmed" | "delivered", success: string) {
+  async function askStatus(
+    order: Order,
+    to: "confirmed" | "delivered",
+    success: string,
+  ) {
     const ok = await confirm({
-      title: t(to === "confirmed" ? "orders.confirmAskTitle" : "orders.deliverAskTitle", { id: order.orderNumber }),
-      description: t(to === "confirmed" ? "orders.confirmAskDesc" : "orders.deliverAskDesc"),
+      title: t(
+        to === "confirmed"
+          ? "orders.confirmAskTitle"
+          : "orders.deliverAskTitle",
+        { id: order.orderNumber },
+      ),
+      description: t(
+        to === "confirmed" ? "orders.confirmAskDesc" : "orders.deliverAskDesc",
+      ),
       confirmLabel: NEXT_ORDER_ACTION[order.status]?.label,
     });
     if (ok) changeStatus(order.id, to, success);
@@ -187,7 +241,9 @@ function OrdersList() {
   async function returnOrder(order: Order) {
     const ok = await confirm({
       title: t("orders.returnTitle", { id: order.orderNumber }),
-      description: order.paidAt ? t("orders.returnPaidDesc") : t("orders.returnDesc"),
+      description: order.paidAt
+        ? t("orders.returnPaidDesc")
+        : t("orders.returnDesc"),
       confirmLabel: t("orders.return"),
       tone: "danger",
     });
@@ -260,10 +316,14 @@ function OrdersList() {
             icon={ReceiptText}
             title={
               phone
-                ? t("orders.noneForPhone", { phone: /^\d+$/.test(phone) ? formatPhone(phone) : phone })
+                ? t("orders.noneForPhone", {
+                    phone: /^\d+$/.test(phone) ? formatPhone(phone) : phone,
+                  })
                 : status === "all"
-                ? t("orders.empty")
-                : t("orders.noneInStatus", { status: ORDER_STATUS_LABEL[status] })
+                  ? t("orders.empty")
+                  : t("orders.noneInStatus", {
+                      status: ORDER_STATUS_LABEL[status],
+                    })
             }
           />
         </div>
@@ -272,24 +332,33 @@ function OrdersList() {
           <ul className="-mx-4 divide-y divide-border border-b border-border bg-white">
             {rows.map((order) => (
               <li key={order.id} className="px-4 py-4">
-                <Link href={`/orders/${order.id}`} className="flex items-start justify-between gap-3">
+                <Link
+                  href={`/orders/${order.id}`}
+                  className="flex items-start justify-between gap-3"
+                >
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="font-mono text-sm text-muted-foreground">{order.orderNumber}</span>
+                      <span className="font-mono text-sm text-muted-foreground">
+                        {order.orderNumber}
+                      </span>
                       <OrderStatusBadge status={order.status} />
                     </span>
                     <span className="mt-1.5 flex min-w-0 items-baseline gap-2">
-                      <span className="truncate text-[15px] font-bold">{order.customer.name}</span>
+                      <span className="truncate text-[15px] font-bold">
+                        {order.customer.name}
+                      </span>
                       {/* The buyer's number, unless the name already is it. */}
-                      {order.customer.phone && order.customer.phone !== order.customer.name && (
-                        <span className="flex shrink-0 items-center gap-1 font-mono text-sm text-muted-foreground">
-                          <Phone className="size-3.5" aria-hidden />
-                          {formatPhone(order.customer.phone)}
-                        </span>
-                      )}
+                      {order.customer.phone &&
+                        order.customer.phone !== order.customer.name && (
+                          <span className="flex shrink-0 items-center gap-1 font-mono text-sm text-muted-foreground">
+                            <Phone className="size-3.5" aria-hidden />
+                            {formatPhone(order.customer.phone)}
+                          </span>
+                        )}
                     </span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">
-                      {formatWhen(order.createdAt)} · {t("orders.itemsCount", { count: order.items.length })}
+                      {formatWhen(order.createdAt)} ·{" "}
+                      {t("orders.itemsCount", { count: order.items.length })}
                     </span>
                   </span>
                   <span className="shrink-0 font-mono text-[15px] font-bold">
@@ -297,17 +366,30 @@ function OrdersList() {
                   </span>
                 </Link>
 
-                <OverdueNotice order={order} onCancelled={reload} className="mt-3" />
+                <OverdueNotice
+                  order={order}
+                  onCancelled={reload}
+                  className="mt-3"
+                />
 
                 {canReturnOrder(order) && (
-                  <div className={cn("mt-3 grid gap-3", order.status !== "delivered" && "grid-cols-2")}>
+                  <div
+                    className={cn(
+                      "mt-3 grid gap-3",
+                      order.status !== "delivered" && "grid-cols-2",
+                    )}
+                  >
                     {order.status === "pending" && (
                       <Button
                         variant="ghost"
                         className={cn("h-10", ORDER_TONE.confirmed.solid)}
-                        loading={busy?.id === order.id && busy.to === "confirmed"}
+                        loading={
+                          busy?.id === order.id && busy.to === "confirmed"
+                        }
                         disabled={busy?.id === order.id}
-                        onClick={() => askStatus(order, "confirmed", t("orders.confirmed"))}
+                        onClick={() =>
+                          askStatus(order, "confirmed", t("orders.confirmed"))
+                        }
                       >
                         {t("orders.confirm")}
                       </Button>
@@ -316,9 +398,17 @@ function OrdersList() {
                       <Button
                         variant="ghost"
                         className={cn("h-10", ORDER_TONE.delivered.solid)}
-                        loading={busy?.id === order.id && busy.to === "delivered"}
+                        loading={
+                          busy?.id === order.id && busy.to === "delivered"
+                        }
                         disabled={busy?.id === order.id}
-                        onClick={() => askStatus(order, "delivered", t("orders.statusUpdated"))}
+                        onClick={() =>
+                          askStatus(
+                            order,
+                            "delivered",
+                            t("orders.statusUpdated"),
+                          )
+                        }
                       >
                         {t("orders.deliver")}
                       </Button>
@@ -341,7 +431,12 @@ function OrdersList() {
           {hasMore && (
             <div ref={sentinel}>
               {moreFailed ? (
-                <Button variant="outline" className="mt-4 w-full" loading={loadingMore} onClick={loadMore}>
+                <Button
+                  variant="outline"
+                  className="mt-4 w-full"
+                  loading={loadingMore}
+                  onClick={loadMore}
+                >
                   {t("common.retry")}
                 </Button>
               ) : (

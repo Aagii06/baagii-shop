@@ -17,7 +17,9 @@ export default function Field({
   return (
     <div className="min-w-0">
       <label className="block">
-        <span className="mb-1.5 block text-sm text-muted-foreground">{label}</span>
+        <span className="mb-1.5 block text-sm text-muted-foreground">
+          {label}
+        </span>
         {children}
       </label>
       {error ? (
@@ -25,7 +27,9 @@ export default function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="mt-1.5 px-5 text-sm text-muted-foreground">{hint}</p>
+        hint && (
+          <p className="mt-1.5 px-5 text-sm text-muted-foreground">{hint}</p>
+        )
       )}
     </div>
   );

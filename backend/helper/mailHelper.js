@@ -9,7 +9,8 @@ const { shops } = require("../models");
 const emailRegex =
   /^(?!\.)(?!.*\.\.)[A-Za-z0-9!#$%&'*+\/=?^_`{|}~.-]{1,64}(?<!\.)@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]$/;
 
-const isValidEmail = (email) => typeof email === "string" && email.length <= 254 && emailRegex.test(email);
+const isValidEmail = (email) =>
+  typeof email === "string" && email.length <= 254 && emailRegex.test(email);
 
 module.exports.isValidEmail = isValidEmail;
 
@@ -24,7 +25,10 @@ const getTransporter = () => {
       pool: true,
       maxConnections: 3,
       tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
-      auth: { user: process.env.MAIL_USER_NAME, pass: process.env.MAIL_USER_PASS },
+      auth: {
+        user: process.env.MAIL_USER_NAME,
+        pass: process.env.MAIL_USER_PASS,
+      },
     });
   }
   return transporter;
@@ -32,12 +36,24 @@ const getTransporter = () => {
 
 // Илгээгчийн нэр нь дэлгүүрийн нэр (shops.name) — нэг backend хоёр дэлгүүрт үйлчилнэ
 const senderName = async (shopId) => {
-  const shop = shopId ? await shops.findOne({ where: { id: shopId }, attributes: ["name"], raw: true }) : null;
+  const shop = shopId
+    ? await shops.findOne({
+        where: { id: shopId },
+        attributes: ["name"],
+        raw: true,
+      })
+    : null;
   return (shop?.name ?? "Shop").replace(/["<>]/g, "");
 };
 
 const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 
 // Баталгаажуулах кодын имэйлийн загвар. Имэйл клиентүүдэд (Gmail, Outlook, утас) зөв харагдахаар
 // table + inline style-аар бичсэн. { subject, html, text } буцаана.
@@ -77,7 +93,11 @@ const codeMailTemplate = ({ shopName, title, intro, code, minutes = 10 }) => {
 </body>
 </html>`;
   const text = `${shopName}\n\n${title}\n${intro}\n\nКод: ${code}\nКод ${minutes} минут хүчинтэй.\n\nЭнэ кодыг хэнд ч бүү хэл. Та энэ хүсэлтийг илгээгээгүй бол үл тоомсорлоно уу.`;
-  return { subject: `${code} — ${shopName} ${title.toLowerCase()}`, html, text };
+  return {
+    subject: `${code} — ${shopName} ${title.toLowerCase()}`,
+    html,
+    text,
+  };
 };
 
 module.exports.codeMailTemplate = codeMailTemplate;
@@ -90,7 +110,11 @@ const sendMail = async (shopId, to, data) => {
     return false;
   }
   try {
-    await getTransporter().sendMail({ from: `"${await senderName(shopId)}" <${process.env.MAIL_USER_NAME}>`, to, ...data });
+    await getTransporter().sendMail({
+      from: `"${await senderName(shopId)}" <${process.env.MAIL_USER_NAME}>`,
+      to,
+      ...data,
+    });
     return true;
   } catch (error) {
     console.log("sendMailError:", to, error?.message ?? error);
@@ -102,4 +126,8 @@ module.exports.sendMail = sendMail;
 
 // Баталгаажуулах кодыг загвартай имэйлээр илгээнэ. { title, intro, code, minutes? }
 module.exports.sendCodeMail = async (shopId, to, options) =>
-  sendMail(shopId, to, codeMailTemplate({ shopName: await senderName(shopId), ...options }));
+  sendMail(
+    shopId,
+    to,
+    codeMailTemplate({ shopName: await senderName(shopId), ...options }),
+  );

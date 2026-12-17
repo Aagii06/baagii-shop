@@ -16,7 +16,11 @@ export default function PageLoader({
   const bone = "rounded-md bg-muted animate-pulse";
 
   return (
-    <div role="status" aria-busy="true" className={cn("container mx-auto px-4 py-6 sm:py-8", className)}>
+    <div
+      role="status"
+      aria-busy="true"
+      className={cn("container mx-auto px-4 py-6 sm:py-8", className)}
+    >
       <span className="sr-only">Loading…</span>
 
       {variant === "product" ? (
@@ -67,7 +71,10 @@ export default function PageLoader({
           <div className={cn(bone, "h-7 w-48")} />
           <div className={cn(bone, "h-4 w-72 max-w-full")} />
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex gap-4 rounded-2xl border border-border bg-card p-4">
+            <div
+              key={i}
+              className="flex gap-4 rounded-2xl border border-border bg-card p-4"
+            >
               <div className={cn(bone, "h-16 w-16 shrink-0 rounded-lg")} />
               <div className="flex-1 space-y-2.5 py-1">
                 <div className={cn(bone, "h-4 w-3/5")} />

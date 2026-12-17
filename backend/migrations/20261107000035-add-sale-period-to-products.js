@@ -6,8 +6,16 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("products", "sale_start", { type: Sequelize.DATEONLY, allowNull: true, after: "price" });
-    await queryInterface.addColumn("products", "sale_end", { type: Sequelize.DATEONLY, allowNull: true, after: "sale_start" });
+    await queryInterface.addColumn("products", "sale_start", {
+      type: Sequelize.DATEONLY,
+      allowNull: true,
+      after: "price",
+    });
+    await queryInterface.addColumn("products", "sale_end", {
+      type: Sequelize.DATEONLY,
+      allowNull: true,
+      after: "sale_start",
+    });
   },
 
   async down(queryInterface) {

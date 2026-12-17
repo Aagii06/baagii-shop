@@ -59,10 +59,13 @@ export default function LanguageProvider({
       }
       return str;
     },
-    [locale]
+    [locale],
   );
 
-  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  const value = useMemo(
+    () => ({ locale, setLocale, t }),
+    [locale, setLocale, t],
+  );
 
   return (
     <LanguageContext.Provider value={value}>

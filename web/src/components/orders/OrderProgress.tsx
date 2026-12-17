@@ -28,7 +28,7 @@ export default function OrderProgress({
             key={i}
             className={cn(
               "h-1.5 flex-1 rounded-full",
-              i < filled ? "bg-emerald-500" : "bg-muted"
+              i < filled ? "bg-emerald-500" : "bg-muted",
             )}
           />
         ))}

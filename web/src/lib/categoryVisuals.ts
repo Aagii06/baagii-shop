@@ -29,4 +29,8 @@ export const categoryVisuals: Record<
   kids: { icon: Baby, from: "#f97316", to: "#facc15" },
 };
 
-export const defaultCategoryVisual = { icon: Package, from: "#94a3b8", to: "#64748b" };
+export const defaultCategoryVisual = {
+  icon: Package,
+  from: "#94a3b8",
+  to: "#64748b",
+};

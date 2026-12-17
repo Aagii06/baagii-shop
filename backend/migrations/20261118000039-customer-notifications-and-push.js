@@ -9,11 +9,23 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.changeColumn("notifications", "user_id", { type: Sequelize.INTEGER, allowNull: true });
-    await queryInterface.addColumn("notifications", "customer_id", { type: Sequelize.INTEGER, after: "user_id" });
-    await queryInterface.addIndex("notifications", ["shop_id", "customer_id", "read_at"]);
+    await queryInterface.changeColumn("notifications", "user_id", {
+      type: Sequelize.INTEGER,
+      allowNull: true,
+    });
+    await queryInterface.addColumn("notifications", "customer_id", {
+      type: Sequelize.INTEGER,
+      after: "user_id",
+    });
+    await queryInterface.addIndex("notifications", [
+      "shop_id",
+      "customer_id",
+      "read_at",
+    ]);
 
-    await queryInterface.addColumn("orders", "overdue_notified_at", { type: Sequelize.STRING });
+    await queryInterface.addColumn("orders", "overdue_notified_at", {
+      type: Sequelize.STRING,
+    });
 
     await queryInterface.createTable(
       "deviceTokens",
@@ -29,15 +41,28 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("deviceTokens", ["token", "owner_type"], { unique: true });
-    await queryInterface.addIndex("deviceTokens", ["shop_id", "owner_type", "owner_id"]);
+    await queryInterface.addIndex("deviceTokens", ["token", "owner_type"], {
+      unique: true,
+    });
+    await queryInterface.addIndex("deviceTokens", [
+      "shop_id",
+      "owner_type",
+      "owner_id",
+    ]);
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable("deviceTokens");
     await queryInterface.removeColumn("orders", "overdue_notified_at");
-    await queryInterface.removeIndex("notifications", ["shop_id", "customer_id", "read_at"]);
+    await queryInterface.removeIndex("notifications", [
+      "shop_id",
+      "customer_id",
+      "read_at",
+    ]);
     await queryInterface.removeColumn("notifications", "customer_id");
-    await queryInterface.changeColumn("notifications", "user_id", { type: Sequelize.INTEGER, allowNull: false });
+    await queryInterface.changeColumn("notifications", "user_id", {
+      type: Sequelize.INTEGER,
+      allowNull: false,
+    });
   },
 };

@@ -28,7 +28,7 @@ export default function OrderPersistence() {
       () => {
         // keep what's shown; the next sign-in or reload tries again
         if (!cancelled) setLoaded(true);
-      }
+      },
     );
     return () => {
       cancelled = true;

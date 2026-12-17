@@ -2,12 +2,19 @@
 
 import ChipTabs from "@/components/common/ChipTabs";
 import { EmptyState, ErrorState } from "@/components/common/States";
-import { SalesSectionSkeleton, ListCardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+import {
+  SalesSectionSkeleton,
+  ListCardSkeleton,
+} from "@/components/dashboard/DashboardSkeleton";
 import StoreVisitsCard from "@/components/dashboard/StoreVisitsCard";
 import StatTile from "@/components/analytics/StatTile";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Card } from "@/components/ui/card";
-import { getAnalytics, type Analytics, type NamedValue } from "@/lib/api/analytics";
+import {
+  getAnalytics,
+  type Analytics,
+  type NamedValue,
+} from "@/lib/api/analytics";
 import type { SalesRange } from "@/lib/api/orders";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useApi } from "@/lib/useApi";
@@ -45,22 +52,39 @@ function TrafficChart({ data }: { data: Analytics }) {
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-bold">{t("ga.trend")}</h2>
-        <span className="font-mono text-xs text-muted-foreground">{t(hourly ? "dash.unit.hour" : "dash.unit.day")}</span>
+        <span className="font-mono text-xs text-muted-foreground">
+          {t(hourly ? "dash.unit.hour" : "dash.unit.day")}
+        </span>
       </div>
-      <div role="img" aria-label={t("ga.trendAria", { max: formatQty(max) })} className="mt-5">
+      <div
+        role="img"
+        aria-label={t("ga.trendAria", { max: formatQty(max) })}
+        className="mt-5"
+      >
         <div className={cn("flex h-28 items-end", gap)}>
           {points.map((p, i) => (
             <div
               key={p.start}
               title={`${p.label}: ${t("ga.usersN", { n: formatQty(p.users) })}, ${t("ga.viewsN", { n: formatQty(p.views) })}`}
-              className={cn("flex-1 rounded-t-[3px]", i === points.length - 1 ? "bg-primary" : "bg-primary/25")}
+              className={cn(
+                "flex-1 rounded-t-[3px]",
+                i === points.length - 1 ? "bg-primary" : "bg-primary/25",
+              )}
               style={{ height: `${Math.max(4, (p.users / max) * 100)}%` }}
             />
           ))}
         </div>
-        <div className={cn("mt-2 flex font-mono text-[11px] text-muted-foreground", gap)}>
+        <div
+          className={cn(
+            "mt-2 flex font-mono text-[11px] text-muted-foreground",
+            gap,
+          )}
+        >
           {points.map((p) => (
-            <span key={p.start} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+            <span
+              key={p.start}
+              className="min-w-0 flex-1 overflow-visible whitespace-nowrap"
+            >
               {p.tick}
             </span>
           ))}
@@ -77,7 +101,13 @@ function RankCard({
   unit,
 }: {
   title: string;
-  rows: { key: string; label: string; sub?: string; value: number; extra?: string }[];
+  rows: {
+    key: string;
+    label: string;
+    sub?: string;
+    value: number;
+    extra?: string;
+  }[];
   unit: string;
 }) {
   const { t } = useLanguage();
@@ -89,7 +119,9 @@ function RankCard({
         <span className="text-xs text-muted-foreground">{unit}</span>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t("ga.noData")}</p>
+        <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+          {t("ga.noData")}
+        </p>
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((r) => (
@@ -97,15 +129,28 @@ function RankCard({
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block truncate text-[15px]">{r.label}</span>
-                  {r.sub && <span className="block truncate font-mono text-xs text-muted-foreground">{r.sub}</span>}
+                  {r.sub && (
+                    <span className="block truncate font-mono text-xs text-muted-foreground">
+                      {r.sub}
+                    </span>
+                  )}
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-mono text-sm font-bold">{formatQty(r.value)}</span>
-                  {r.extra && <span className="block text-[11px] text-muted-foreground">{r.extra}</span>}
+                  <span className="block font-mono text-sm font-bold">
+                    {formatQty(r.value)}
+                  </span>
+                  {r.extra && (
+                    <span className="block text-[11px] text-muted-foreground">
+                      {r.extra}
+                    </span>
+                  )}
                 </span>
               </div>
               <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
-                <span className="block h-full rounded-full bg-primary/60" style={{ width: `${(r.value / max) * 100}%` }} />
+                <span
+                  className="block h-full rounded-full bg-primary/60"
+                  style={{ width: `${(r.value / max) * 100}%` }}
+                />
               </span>
             </li>
           ))}
@@ -123,7 +168,11 @@ function AnalyticsBody({ data }: { data: Analytics }) {
     rows.map((r) => {
       const key = `${prefix}.${r.name}`;
       const label = t(key);
-      return { key: r.name, label: label === key ? r.name : label, value: r.value };
+      return {
+        key: r.name,
+        label: label === key ? r.name : label,
+        value: r.value,
+      };
     });
 
   return (
@@ -136,7 +185,9 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           value={formatQty(cur.activeUsers)}
           now={cur.activeUsers}
           before={prev.activeUsers}
-          footer={t("ga.returning", { n: formatQty(Math.max(0, cur.activeUsers - cur.newUsers)) })}
+          footer={t("ga.returning", {
+            n: formatQty(Math.max(0, cur.activeUsers - cur.newUsers)),
+          })}
         />
         <StatTile
           tone="blue"
@@ -153,7 +204,9 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           value={formatQty(cur.sessions)}
           now={cur.sessions}
           before={prev.sessions}
-          footer={t("ga.avgDuration", { d: formatDuration(cur.averageSessionDuration) })}
+          footer={t("ga.avgDuration", {
+            d: formatDuration(cur.averageSessionDuration),
+          })}
         />
         <StatTile
           tone="peach"
@@ -164,7 +217,15 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           before={prev.newUsers}
           footer={
             cur.activeUsers > 0
-              ? t("ga.newShare", { p: String(Math.round((Math.min(cur.newUsers, cur.activeUsers) / cur.activeUsers) * 100)) })
+              ? t("ga.newShare", {
+                  p: String(
+                    Math.round(
+                      (Math.min(cur.newUsers, cur.activeUsers) /
+                        cur.activeUsers) *
+                        100,
+                    ),
+                  ),
+                })
               : undefined
           }
         />
@@ -179,12 +240,20 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           rows={[
             { key: "uvs", label: t("ga.origin.uvs"), value: data.origin.uvs },
             { key: "ub", label: t("ga.origin.ub"), value: data.origin.ub ?? 0 },
-            { key: "other", label: t("ga.origin.other"), value: data.origin.other },
+            {
+              key: "other",
+              label: t("ga.origin.other"),
+              value: data.origin.other,
+            },
           ]}
         />
       )}
 
-      <RankCard title={t("ga.channels")} unit={t("ga.unit.sessions")} rows={named("ga.ch", data.channels)} />
+      <RankCard
+        title={t("ga.channels")}
+        unit={t("ga.unit.sessions")}
+        rows={named("ga.ch", data.channels)}
+      />
       <RankCard
         title={t("ga.items")}
         unit={t("ga.unit.viewed")}
@@ -192,11 +261,18 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           key: i.name,
           label: i.name,
           value: i.viewed,
-          extra: t("ga.itemExtra", { cart: formatQty(i.addedToCart), bought: formatQty(i.purchased) }),
+          extra: t("ga.itemExtra", {
+            cart: formatQty(i.addedToCart),
+            bought: formatQty(i.purchased),
+          }),
         }))}
       />
       <StoreVisitsCard range={data.range} />
-      <RankCard title={t("ga.devices")} unit={t("ga.unit.users")} rows={named("ga.dev", data.devices)} />
+      <RankCard
+        title={t("ga.devices")}
+        unit={t("ga.unit.users")}
+        rows={named("ga.dev", data.devices)}
+      />
     </>
   );
 }
@@ -226,7 +302,10 @@ export default function AnalyticsPage() {
         <ChipTabs
           label={t("dash.range.label")}
           value={range}
-          options={RANGES.map((r) => ({ value: r, label: t(`dash.range.${r}`) }))}
+          options={RANGES.map((r) => ({
+            value: r,
+            label: t(`dash.range.${r}`),
+          }))}
           onChange={setRange}
         />
       </div>
@@ -239,8 +318,13 @@ export default function AnalyticsPage() {
             <SalesSectionSkeleton />
             <ListCardSkeleton />
           </>
-        ) : shown.current.activeUsers === 0 && shown.previous.activeUsers === 0 ? (
-          <EmptyState icon={Users} title={t("ga.empty")} description={t("ga.emptyDesc")} />
+        ) : shown.current.activeUsers === 0 &&
+          shown.previous.activeUsers === 0 ? (
+          <EmptyState
+            icon={Users}
+            title={t("ga.empty")}
+            description={t("ga.emptyDesc")}
+          />
         ) : (
           <AnalyticsBody data={shown} />
         )}

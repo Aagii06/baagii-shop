@@ -32,7 +32,12 @@ export default function StoreFilter({
 
   const picked = new Set(value);
   const names = stores.filter((s) => picked.has(s.id)).map((s) => s.name);
-  const label = names.length === 0 ? t("products.allStores") : names.length <= 2 ? names.join(", ") : t("products.storeCount", { count: names.length });
+  const label =
+    names.length === 0
+      ? t("products.allStores")
+      : names.length <= 2
+        ? names.join(", ")
+        : t("products.storeCount", { count: names.length });
 
   return (
     <div className="relative min-w-0">
@@ -46,10 +51,13 @@ export default function StoreFilter({
         className={cn(
           "flex h-12 w-full items-center gap-2 rounded-full border border-input bg-white px-5 pr-12 text-left text-[15px] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
           names.length === 0 && "text-muted-foreground",
-          names.length > 0 && "border-primary/50 font-semibold"
+          names.length > 0 && "border-primary/50 font-semibold",
         )}
       >
-        <StoreIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <StoreIcon
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground"
+        />
         <span className="min-w-0 flex-1 truncate">{label}</span>
       </button>
       <ChevronDown
@@ -112,7 +120,9 @@ function StoreSheet({
   }
 
   const needle = q.trim().toLowerCase();
-  const rows = needle ? stores.filter((s) => s.name.toLowerCase().includes(needle)) : stores;
+  const rows = needle
+    ? stores.filter((s) => s.name.toLowerCase().includes(needle))
+    : stores;
 
   const row = (id: number, name: string, logo: React.ReactNode) => {
     const on = picked.has(id);
@@ -125,7 +135,7 @@ function StoreSheet({
           onClick={() => toggle(id)}
           className={cn(
             "flex w-full items-center gap-3 border-b border-border px-5 py-3 text-left text-[15px] font-semibold hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",
-            on && "text-primary"
+            on && "text-primary",
           )}
         >
           {logo}
@@ -134,7 +144,9 @@ function StoreSheet({
             aria-hidden
             className={cn(
               "grid size-5 shrink-0 place-items-center rounded-md border-2",
-              on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-white"
+              on
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-input bg-white",
             )}
           >
             {on && <Check className="size-3.5" strokeWidth={3.5} />}
@@ -178,13 +190,38 @@ function StoreSheet({
           )}
         </div>
 
-        <ul role="listbox" aria-labelledby={titleId} aria-multiselectable className="mt-2 min-h-0 flex-1 overflow-y-auto">
-          {rows.map((s) => row(s.id, s.name, <StoreLogo id={s.logo} name={s.name} size={36} className="rounded-xl" />))}
-          {needle && rows.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">{t("common.noResults")}</li>}
+        <ul
+          role="listbox"
+          aria-labelledby={titleId}
+          aria-multiselectable
+          className="mt-2 min-h-0 flex-1 overflow-y-auto"
+        >
+          {rows.map((s) =>
+            row(
+              s.id,
+              s.name,
+              <StoreLogo
+                id={s.logo}
+                name={s.name}
+                size={36}
+                className="rounded-xl"
+              />,
+            ),
+          )}
+          {needle && rows.length === 0 && (
+            <li className="py-10 text-center text-sm text-muted-foreground">
+              {t("common.noResults")}
+            </li>
+          )}
         </ul>
 
         <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-border px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          <Button type="button" variant="outline" disabled={picked.size === 0} onClick={() => setPicked(new Set())}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={picked.size === 0}
+            onClick={() => setPicked(new Set())}
+          >
             {t("cf.clear")}
           </Button>
           <Button type="button" onClick={() => onDone([...picked])}>
@@ -193,6 +230,6 @@ function StoreSheet({
         </div>
       </div>
     </dialog>,
-    document.body
+    document.body,
   );
 }

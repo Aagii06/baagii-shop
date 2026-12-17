@@ -39,12 +39,18 @@ const digitsOnly = (value: string) => value.replace(/\D/g, "");
 const ATTR_ICONS = { image: Palette, text: Tag };
 
 /** "Өнгө, хэмжээ, тоо оруулах" */
-const variantsTitle = (attrs: ProductAttr[]) => tr("pf.variantsTitle", { attrs: attrsSummary(attrs.map((attr) => attr.name)) });
+const variantsTitle = (attrs: ProductAttr[]) =>
+  tr("pf.variantsTitle", {
+    attrs: attrsSummary(attrs.map((attr) => attr.name)),
+  });
 
 function variantsTotal(variants: VariantRow[]) {
   const sold = variants.filter((row) => !row.off);
   const total = sold.reduce((sum, row) => sum + toNumber(row.qty), 0);
-  return tr("pf.variantsSummary", { count: sold.length, total: formatQty(total) });
+  return tr("pf.variantsSummary", {
+    count: sold.length,
+    total: formatQty(total),
+  });
 }
 
 /** Create or edit a product — the draft comes from `ProductEditorProvider`. */
@@ -64,8 +70,20 @@ export default function ProductForm() {
   const priceRef = useRef<HTMLInputElement>(null);
   const saleRef = useRef<HTMLInputElement>(null);
   const saleStartRef = useRef<HTMLButtonElement>(null);
-  const { post, categories, basePath, form, setField: set, attrs, variants, updateVariant, toPostInput, dirty, snapshot, markSaved } =
-    useProductEditor();
+  const {
+    post,
+    categories,
+    basePath,
+    form,
+    setField: set,
+    attrs,
+    variants,
+    updateVariant,
+    toPostInput,
+    dirty,
+    snapshot,
+    markSaved,
+  } = useProductEditor();
   const Icon = ATTR_ICONS[attrs[0]?.viewType ?? "text"];
   // Until values are picked, the product has one variant, stocked on this form.
   const picked = attrs.some((attr) => attr.values.length > 0);
@@ -80,12 +98,16 @@ export default function ProductForm() {
   // While saving (images upload first), the button is off and spins.
   const [saving, setSaving] = useState(false);
   const sale = saleErrors(form, attrs, variants);
-  const periodError = saveTried || (form.saleStart && form.saleEnd) ? sale.salePeriod : undefined;
+  const periodError =
+    saveTried || (form.saleStart && form.saleEnd) ? sale.salePeriod : undefined;
   const onSale = hasDiscount(form, attrs, variants);
   // With seller stores registered, a new product must go to one (it never moves later).
   const { data: stores } = useApi(getStores);
   const storeRequired = role === "admin" && !post && (stores?.length ?? 0) > 0;
-  const storeError = storeRequired && saveTried && !form.storeId ? t("pf.storeRequired") : undefined;
+  const storeError =
+    storeRequired && saveTried && !form.storeId
+      ? t("pf.storeRequired")
+      : undefined;
   const storeErrorId = useId();
 
   /** Reveals every error and focuses the first bad field; `true` when there are none. */
@@ -116,7 +138,7 @@ export default function ProductForm() {
     const savedSnapshot = snapshot;
     const saved = await run(
       () => savePost(post?.id ?? null, toPostInput()),
-      t("common.saved")
+      t("common.saved"),
     );
     if (saved && !post) goBack("/products");
     // A new product leaves the page; keep the button off until it does.
@@ -138,7 +160,8 @@ export default function ProductForm() {
     if (!ok) return;
     setDeleting(true);
     try {
-      if (await run(() => deletePost(post.id), t("pf.deleted"))) goBack("/products");
+      if (await run(() => deletePost(post.id), t("pf.deleted")))
+        goBack("/products");
     } finally {
       setDeleting(false);
     }
@@ -150,10 +173,19 @@ export default function ProductForm() {
         backHref="/products"
         title={post ? t("products.edit") : t("products.add")}
         aside={
-          <Button type="submit" className="relative h-10 px-5" disabled={saving || !dirty} aria-busy={saving}>
+          <Button
+            type="submit"
+            className="relative h-10 px-5"
+            disabled={saving || !dirty}
+            aria-busy={saving}
+          >
             {/* While saving only the spinner shows; the hidden label keeps the width. */}
-            <span className={saving ? "invisible" : undefined}>{t("common.save")}</span>
-            {saving && <Loader2 className="absolute inset-0 m-auto animate-spin" />}
+            <span className={saving ? "invisible" : undefined}>
+              {t("common.save")}
+            </span>
+            {saving && (
+              <Loader2 className="absolute inset-0 m-auto animate-spin" />
+            )}
           </Button>
         }
       />
@@ -172,7 +204,11 @@ export default function ProductForm() {
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t("pf.price")} error={priceError} errorId={priceErrorId}>
+          <Field
+            label={t("pf.price")}
+            error={priceError}
+            errorId={priceErrorId}
+          >
             <Input
               ref={priceRef}
               className="font-mono"
@@ -185,7 +221,11 @@ export default function ProductForm() {
               required
             />
           </Field>
-          <Field label={t("pf.salePrice")} error={sale.salePrice} errorId={saleErrorId}>
+          <Field
+            label={t("pf.salePrice")}
+            error={sale.salePrice}
+            errorId={saleErrorId}
+          >
             {/* Empty is saved as the price; the placeholder shows that value. */}
             <Input
               ref={saleRef}
@@ -203,7 +243,9 @@ export default function ProductForm() {
         {onSale && (
           // Outside the period the shop sells at the price.
           <fieldset className="rounded-2xl border border-border bg-white px-4 pb-4 pt-3">
-            <legend className="px-1 text-sm font-bold">{t("pf.salePeriod")}</legend>
+            <legend className="px-1 text-sm font-bold">
+              {t("pf.salePeriod")}
+            </legend>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("pf.saleStart")}>
                 <DatePicker
@@ -228,11 +270,16 @@ export default function ProductForm() {
               </Field>
             </div>
             {periodError ? (
-              <p id={periodErrorId} className="mt-1.5 px-1 text-sm text-destructive">
+              <p
+                id={periodErrorId}
+                className="mt-1.5 px-1 text-sm text-destructive"
+              >
                 {periodError}
               </p>
             ) : (
-              <p className="mt-1.5 px-1 text-sm text-muted-foreground">{t("pf.salePeriodHint")}</p>
+              <p className="mt-1.5 px-1 text-sm text-muted-foreground">
+                {t("pf.salePeriodHint")}
+              </p>
             )}
           </fieldset>
         )}
@@ -250,7 +297,11 @@ export default function ProductForm() {
               id={storeId}
               value={form.storeId}
               onChange={(id) => set("storeId", id)}
-              placeholder={storeRequired || form.storeId ? t("pf.storeRequired") : t("pf.shopOwn")}
+              placeholder={
+                storeRequired || form.storeId
+                  ? t("pf.storeRequired")
+                  : t("pf.shopOwn")
+              }
               disabled={Boolean(post)}
               invalid={Boolean(storeError)}
               describedBy={storeError ? storeErrorId : undefined}
@@ -268,7 +319,11 @@ export default function ProductForm() {
           value={form.categoryId}
           onChange={(id) => set("categoryId", id)}
           hint={
-            attrs.length > 0 ? undefined : form.categoryId ? t("pf.categoryNoOptions") : t("pf.categoryHint")
+            attrs.length > 0
+              ? undefined
+              : form.categoryId
+                ? t("pf.categoryNoOptions")
+                : t("pf.categoryHint")
           }
         />
 
@@ -278,7 +333,9 @@ export default function ProductForm() {
             label={t("pf.qty")}
             hint={
               attrs.length > 0
-                ? t("pf.qtyHint", { attrs: attrsSummary(attrs.map((attr) => attr.name)) })
+                ? t("pf.qtyHint", {
+                    attrs: attrsSummary(attrs.map((attr) => attr.name)),
+                  })
                 : undefined
             }
           >
@@ -288,7 +345,9 @@ export default function ProductForm() {
               placeholder="0"
               value={variants[0].qty}
               onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => updateVariant(variants[0], { qty: digitsOnly(e.target.value) })}
+              onChange={(e) =>
+                updateVariant(variants[0], { qty: digitsOnly(e.target.value) })
+              }
             />
           </Field>
         )}
@@ -303,12 +362,19 @@ export default function ProductForm() {
                 <Icon className="size-5" />
               </span>
               <span className="min-w-0 grow">
-                <span className="block text-[15px] font-bold">{variantsTitle(attrs)}</span>
+                <span className="block text-[15px] font-bold">
+                  {variantsTitle(attrs)}
+                </span>
                 {attrs.map((attr) => (
-                  <span key={attr.key} className="mt-0.5 block truncate text-sm text-muted-foreground">
+                  <span
+                    key={attr.key}
+                    className="mt-0.5 block truncate text-sm text-muted-foreground"
+                  >
                     {attr.name}:{" "}
                     {attr.values.length > 0 ? (
-                      <span className="text-foreground">{attr.values.map((v) => v.value).join(", ")}</span>
+                      <span className="text-foreground">
+                        {attr.values.map((v) => v.value).join(", ")}
+                      </span>
                     ) : (
                       t("pf.notPicked")
                     )}
@@ -351,7 +417,10 @@ export default function ProductForm() {
         <ProductImages />
 
         <Field label={t("pf.description")}>
-          <RichTextEditor value={form.note} onChange={(html) => set("note", html)} />
+          <RichTextEditor
+            value={form.note}
+            onChange={(html) => set("note", html)}
+          />
         </Field>
 
         {/* Off hides the product on the website; it stays here and in its orders. */}
@@ -360,7 +429,9 @@ export default function ProductForm() {
             <span id={publishLabelId} className="block text-[15px]">
               {t("pf.publish")}
             </span>
-            <span className="block text-xs text-muted-foreground">{t("pf.publishHint")}</span>
+            <span className="block text-xs text-muted-foreground">
+              {t("pf.publishHint")}
+            </span>
           </span>
           <Switch
             checked={form.isActive}
@@ -372,9 +443,18 @@ export default function ProductForm() {
         {post &&
           (post.hasOrders ? (
             // Ordered products stay for their orders and settlement — hide them instead.
-            <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">{t("pf.cantDeleteOrdered")}</p>
+            <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+              {t("pf.cantDeleteOrdered")}
+            </p>
           ) : (
-            <Button type="button" variant="danger" size="lg" className="w-full" loading={deleting} onClick={onDelete}>
+            <Button
+              type="button"
+              variant="danger"
+              size="lg"
+              className="w-full"
+              loading={deleting}
+              onClick={onDelete}
+            >
               {t("pf.deleteProduct")}
             </Button>
           ))}

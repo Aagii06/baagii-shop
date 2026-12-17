@@ -23,8 +23,11 @@ function BottomNav({ pathname }: { pathname: string }) {
   const items = navItemsFor(role);
   return (
     <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-30">
-      <div className="mx-auto grid max-w-md border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:border-x"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      <div
+        className="mx-auto grid max-w-md border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:border-x"
+        style={{
+          gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+        }}
       >
         {items.map(({ href, labelKey, icon: Icon }) => {
           const active = isActivePath(pathname, href);
@@ -35,7 +38,9 @@ function BottomNav({ pathname }: { pathname: string }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center gap-1 pb-2.5 pt-3 text-xs font-semibold transition-colors",
-                active ? "text-foreground" : "text-muted-foreground/80 hover:text-foreground"
+                active
+                  ? "text-foreground"
+                  : "text-muted-foreground/80 hover:text-foreground",
               )}
             >
               <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} />
@@ -48,7 +53,11 @@ function BottomNav({ pathname }: { pathname: string }) {
   );
 }
 
-export default function PanelShell({ children }: { children: React.ReactNode }) {
+export default function PanelShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { t } = useLanguage();
   const pathname = usePathname();
   const isTabPage = TAB_PATHS.has(pathname);
@@ -68,7 +77,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         <main
           className={cn(
             "min-w-0 px-4",
-            isTabPage ? "pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-8"
+            isTabPage ? "pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-8",
           )}
         >
           {isTabPage && <PhoneVerifyNotice compact />}

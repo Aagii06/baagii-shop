@@ -1,7 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import DetailHeader from "@/components/layout/DetailHeader";
 import UserForm from "@/components/users/UserForm";
 import { getUser } from "@/lib/api/users";
@@ -14,7 +18,10 @@ import { Suspense } from "react";
 function EditUser() {
   const { t } = useLanguage();
   const id = useSearchParams().get("id") ?? "";
-  const { data, error, loading, reload } = useApi(() => getUser(Number(id)), id);
+  const { data, error, loading, reload } = useApi(
+    () => getUser(Number(id)),
+    id,
+  );
 
   if (data) return <UserForm key={data.id} user={data} />;
 

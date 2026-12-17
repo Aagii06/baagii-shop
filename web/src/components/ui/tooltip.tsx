@@ -17,7 +17,12 @@ import { createPortal } from "react-dom";
 const GAP = 10; // trigger ↔ bubble
 const EDGE = 8; // keep this far from the viewport sides
 
-type Pos = { left: number; top: number; arrowLeft: number; side: "top" | "bottom" };
+type Pos = {
+  left: number;
+  top: number;
+  arrowLeft: number;
+  side: "top" | "bottom";
+};
 
 type TriggerProps = {
   onMouseEnter?: (e: React.MouseEvent) => void;
@@ -70,7 +75,7 @@ export default function Tooltip({
     const center = t.left + t.width / 2;
     const left = Math.min(
       Math.max(center - b.width / 2, EDGE),
-      window.innerWidth - b.width - EDGE
+      window.innerWidth - b.width - EDGE,
     );
     const side = t.top - b.height - GAP >= EDGE ? "top" : "bottom";
     const top = side === "top" ? t.top - b.height - GAP : t.bottom + GAP;
@@ -89,9 +94,12 @@ export default function Tooltip({
     };
   }, [open, hide]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const child = children.props;
   const trigger = cloneElement(children, {
@@ -134,7 +142,7 @@ export default function Tooltip({
               pos?.side === "bottom"
                 ? "origin-top [--tooltip-shift:-4px]"
                 : "origin-bottom",
-              className
+              className,
             )}
           >
             {content}
@@ -144,12 +152,12 @@ export default function Tooltip({
                 style={{ left: pos.arrowLeft }}
                 className={cn(
                   "absolute size-2.5 -translate-x-1/2 rotate-45 bg-foreground",
-                  pos.side === "top" ? "-bottom-1" : "-top-1"
+                  pos.side === "top" ? "-bottom-1" : "-top-1",
                 )}
               />
             )}
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

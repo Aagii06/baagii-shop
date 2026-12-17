@@ -21,6 +21,8 @@ export const useOrderStore = create<OrderStore>((set) => ({
     set((state) => ({ orders: [order, ...state.orders] })),
   replaceOrder: (next) =>
     set((state) => ({
-      orders: state.orders.map((order) => (order.id === next.id ? next : order)),
+      orders: state.orders.map((order) =>
+        order.id === next.id ? next : order,
+      ),
     })),
 }));

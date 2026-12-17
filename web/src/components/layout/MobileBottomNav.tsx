@@ -21,7 +21,9 @@ export default function MobileBottomNav() {
   const { t } = useLanguage();
   const pathname = usePathname();
   const isAuthed = useAuthStore((s) => s.user != null || s.phone != null);
-  const cartCount = useCartStore((s) => s.items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0);
+  const cartCount = useCartStore(
+    (s) => s.items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0,
+  );
   const savedCount = useSavedStore((s) => s.items.length);
   // Auth and cart come from browser storage — render them after mount only.
   const [isMounted, setIsMounted] = useState(false);
@@ -33,15 +35,31 @@ export default function MobileBottomNav() {
   const items = [
     { href: "/", label: t("header.nav.home"), icon: Home },
     { href: "/search", label: t("header.nav.search"), icon: Search },
-    { href: "/cart", label: t("header.nav.cart"), icon: ShoppingCart, count: isMounted ? cartCount : 0 },
-    ...(authed ? [{ href: "/saved", label: t("header.nav.saved"), icon: Heart, count: savedCount }] : []),
+    {
+      href: "/cart",
+      label: t("header.nav.cart"),
+      icon: ShoppingCart,
+      count: isMounted ? cartCount : 0,
+    },
+    ...(authed
+      ? [
+          {
+            href: "/saved",
+            label: t("header.nav.saved"),
+            icon: Heart,
+            count: savedCount,
+          },
+        ]
+      : []),
     authed
       ? { href: "/profile", label: t("header.nav.profile"), icon: User }
       : { href: "/signin", label: t("header.nav.signIn"), icon: User },
   ];
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>
@@ -58,7 +76,9 @@ export default function MobileBottomNav() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-full flex-col items-center justify-center gap-1 text-[11px] transition-colors",
-                    active ? "font-semibold text-primary" : "text-muted-foreground hover:text-primary"
+                    active
+                      ? "font-semibold text-primary"
+                      : "text-muted-foreground hover:text-primary",
                   )}
                 >
                   <span className="relative">

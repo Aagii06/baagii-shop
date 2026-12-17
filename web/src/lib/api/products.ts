@@ -1,4 +1,9 @@
-import type { Product, ProductAttr, ProductDetail, ProductVariant } from "@/types/product";
+import type {
+  Product,
+  ProductAttr,
+  ProductDetail,
+  ProductVariant,
+} from "@/types/product";
 import { apiFetch } from "./client";
 import { fileThumbnailUrl, fileUrl } from "./files";
 
@@ -134,16 +139,14 @@ export async function getProducts(params?: GetProductsParams) {
             if (value !== undefined) acc[key] = String(value);
             return acc;
           },
-          {}
-        )
+          {},
+        ),
       ).toString()
     : "";
 
   const res = await apiFetch<ApiListResponse<ApiProduct>>(`/post${query}`);
 
-  return res.data.rows
-    .filter((p) => p.isActive !== false)
-    .map(mapApiProduct);
+  return res.data.rows.filter((p) => p.isActive !== false).map(mapApiProduct);
 }
 
 function mapApiProductDetail(p: ApiProductDetail): ProductDetail {
@@ -168,7 +171,7 @@ function mapApiProductDetail(p: ApiProductDetail): ProductDetail {
         Object.entries(v.attr ?? {}).map(([attrId, value]) => [
           Number(attrId),
           value,
-        ])
+        ]),
       ),
     };
   });
@@ -197,8 +200,13 @@ function mapApiProductDetail(p: ApiProductDetail): ProductDetail {
 }
 
 /** `track: false` — not a product view (e.g. quick add to cart), so the store's visit count skips it. */
-export async function getProduct(id: number, { track = true }: { track?: boolean } = {}) {
-  const res = await apiFetch<ApiItemResponse<ApiProductDetail>>(`/post/${id}${track ? "" : "?track=0"}`);
+export async function getProduct(
+  id: number,
+  { track = true }: { track?: boolean } = {},
+) {
+  const res = await apiFetch<ApiItemResponse<ApiProductDetail>>(
+    `/post/${id}${track ? "" : "?track=0"}`,
+  );
 
   return mapApiProductDetail(res.data);
 }

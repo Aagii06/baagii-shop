@@ -4,7 +4,11 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import Field from "@/components/common/Field";
 import Thumb from "@/components/common/Thumb";
 import AddressPicker from "@/components/stores/AddressPicker";
-import BankAccounts, { bankProblem, banksInput, draftOf } from "@/components/stores/BankAccounts";
+import BankAccounts, {
+  bankProblem,
+  banksInput,
+  draftOf,
+} from "@/components/stores/BankAccounts";
 import ContactList from "@/components/stores/ContactList";
 import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
@@ -12,7 +16,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { imageSizeError, uploadFile } from "@/lib/api/files";
 import Select from "@/components/common/Select";
-import { createStore, MAX_STORE_CONTACTS, STORE_TIERS, updateStore, type Store, type StoreTier } from "@/lib/api/stores";
+import {
+  createStore,
+  MAX_STORE_CONTACTS,
+  STORE_TIERS,
+  updateStore,
+  type Store,
+  type StoreTier,
+} from "@/lib/api/stores";
 import { Loader2, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useGoBack } from "@/lib/nav/goBack";
@@ -51,14 +62,25 @@ export default function StoreForm({ store }: { store: Store | null }) {
   // From the first tap until the save fails or the page leaves.
   const [saving, setSaving] = useState(false);
   // The save button stays off until something changes.
-  const { dirty } = useDirty({ name, phones, emails, addresses, logo, tier, banks: banksInput(banks) });
+  const { dirty } = useDirty({
+    name,
+    phones,
+    emails,
+    addresses,
+    logo,
+    tier,
+    banks: banksInput(banks),
+  });
 
   useEffect(() => {
     if (!logo?.startsWith("blob:")) return;
     return () => URL.revokeObjectURL(logo);
   }, [logo]);
 
-  const nameError = (nameTouched || submitted) && !name.trim() ? t("st.nameRequired") : undefined;
+  const nameError =
+    (nameTouched || submitted) && !name.trim()
+      ? t("st.nameRequired")
+      : undefined;
   const phoneProblem = phones.length === 0 ? t("st.phoneRequired") : undefined;
   const phoneError = submitted ? phoneProblem : undefined;
   const banksProblem = banks.some((b) => bankProblem(b, t));
@@ -88,18 +110,21 @@ export default function StoreForm({ store }: { store: Store | null }) {
     if (banksProblem) return;
 
     setSaving(true);
-    const saved = await run(async () => {
-      const input = {
-        name: name.trim(),
-        phones,
-        emails,
-        addresses,
-        logo: logoFile ? await uploadFile(logoFile, "stores") : logo,
-        tier,
-        banks: banksInput(banks),
-      };
-      await (store ? updateStore(store.id, input) : createStore(input));
-    }, store ? t("common.saved") : t("st.added"));
+    const saved = await run(
+      async () => {
+        const input = {
+          name: name.trim(),
+          phones,
+          emails,
+          addresses,
+          logo: logoFile ? await uploadFile(logoFile, "stores") : logo,
+          tier,
+          banks: banksInput(banks),
+        };
+        await (store ? updateStore(store.id, input) : createStore(input));
+      },
+      store ? t("common.saved") : t("st.added"),
+    );
     if (saved) goBack(backHref);
     else setSaving(false);
   }
@@ -110,7 +135,11 @@ export default function StoreForm({ store }: { store: Store | null }) {
         backHref={backHref}
         title={store ? t("st.edit") : t("st.add")}
         aside={
-          <Button type="submit" className="h-10 px-5" disabled={saving || !dirty}>
+          <Button
+            type="submit"
+            className="h-10 px-5"
+            disabled={saving || !dirty}
+          >
             {saving && <Loader2 className="animate-spin" />}
             {t("common.save")}
           </Button>
@@ -118,9 +147,19 @@ export default function StoreForm({ store }: { store: Store | null }) {
       />
 
       <div className="space-y-4">
-        <div role="group" aria-label={t("st.logo")} className="flex items-center gap-4">
+        <div
+          role="group"
+          aria-label={t("st.logo")}
+          className="flex items-center gap-4"
+        >
           <div className="relative">
-            <Thumb id={logo} variant="thumbnail" alt={t("st.logo")} size={80} className="rounded-2xl" />
+            <Thumb
+              id={logo}
+              variant="thumbnail"
+              alt={t("st.logo")}
+              size={80}
+              className="rounded-2xl"
+            />
             {logo && (
               <button
                 type="button"
@@ -134,7 +173,12 @@ export default function StoreForm({ store }: { store: Store | null }) {
           </div>
           <label className="cursor-pointer rounded-full border border-input bg-white px-4 py-2 text-sm font-semibold transition-colors focus-within:ring-4 focus-within:ring-primary/15 hover:bg-muted">
             {logo ? t("st.changeLogo") : t("st.addLogo")}
-            <input type="file" accept="image/*" className="sr-only" onChange={onPickLogo} />
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={onPickLogo}
+            />
           </label>
         </div>
 
@@ -151,7 +195,12 @@ export default function StoreForm({ store }: { store: Store | null }) {
         </Field>
 
         <Field label={t("st.tier")} hint={t("st.tierHint")}>
-          <Select title={t("st.tier")} value={tier} onChange={(v) => setTier(v as StoreTier)} aria-label={t("st.tier")}>
+          <Select
+            title={t("st.tier")}
+            value={tier}
+            onChange={(v) => setTier(v as StoreTier)}
+            aria-label={t("st.tier")}
+          >
             {STORE_TIERS.map((tr) => (
               <option key={tr} value={tr}>
                 {t(`st.tier.${tr}`)}
@@ -168,7 +217,9 @@ export default function StoreForm({ store }: { store: Store | null }) {
           items={phones}
           onChange={setPhones}
           max={MAX_STORE_CONTACTS}
-          check={(v) => (v.length === 8 ? undefined : t("checkout.phoneInvalid"))}
+          check={(v) =>
+            v.length === 8 ? undefined : t("checkout.phoneInvalid")
+          }
           error={phoneError}
           mono
           input={({ onChange, ...props }) => (
@@ -215,10 +266,20 @@ export default function StoreForm({ store }: { store: Store | null }) {
           onChange={setAddresses}
           max={MAX_STORE_CONTACTS}
           check={() => undefined}
-          input={(props) => <AddressPicker value={props.value} onChange={props.onChange} aria-label={props["aria-label"]} />}
+          input={(props) => (
+            <AddressPicker
+              value={props.value}
+              onChange={props.onChange}
+              aria-label={props["aria-label"]}
+            />
+          )}
         />
 
-        <BankAccounts value={banks} onChange={setBanks} showErrors={submitted} />
+        <BankAccounts
+          value={banks}
+          onChange={setBanks}
+          showErrors={submitted}
+        />
       </div>
     </form>
   );

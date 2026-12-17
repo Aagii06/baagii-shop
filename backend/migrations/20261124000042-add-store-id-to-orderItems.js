@@ -6,7 +6,11 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("orderItems", "store_id", { type: Sequelize.INTEGER, allowNull: true, after: "variant_id" });
+    await queryInterface.addColumn("orderItems", "store_id", {
+      type: Sequelize.INTEGER,
+      allowNull: true,
+      after: "variant_id",
+    });
     await queryInterface.sequelize.query(
       "UPDATE orderItems oi JOIN products p ON p.id = oi.product_id SET oi.store_id = p.store_id WHERE oi.store_id IS NULL",
     );

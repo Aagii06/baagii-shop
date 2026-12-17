@@ -13,5 +13,7 @@ export const SHOP_ID = process.env.NEXT_PUBLIC_SHOP_ID ?? "1";
  */
 export const SHOP_URL = (
   process.env.NEXT_PUBLIC_SHOP_URL ||
-  (process.env.NODE_ENV === "production" ? "https://uvsshop.com" : "http://localhost:3770")
+  (process.env.NODE_ENV === "production"
+    ? "https://uvsshop.com"
+    : "http://localhost:3770")
 ).replace(/\/$/, "");

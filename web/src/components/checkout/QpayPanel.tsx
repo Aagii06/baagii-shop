@@ -37,7 +37,15 @@ export default function QpayPanel({
     let cancelled = false;
     createQpayInvoice(orderId)
       .then((inv) => !cancelled && setInvoice(inv))
-      .catch((err) => !cancelled && setError(err instanceof Error && err.message ? err.message : t("cart.error.generic")));
+      .catch(
+        (err) =>
+          !cancelled &&
+          setError(
+            err instanceof Error && err.message
+              ? err.message
+              : t("cart.error.generic"),
+          ),
+      );
     return () => {
       cancelled = true;
     };
@@ -61,7 +69,11 @@ export default function QpayPanel({
     try {
       if (!(await check())) setNotYet(true);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("cart.error.generic"));
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("cart.error.generic"),
+      );
     } finally {
       setChecking(false);
     }
@@ -93,7 +105,9 @@ export default function QpayPanel({
               alt={t("checkout.payment.qpay.qrAlt")}
               className="h-56 w-56 rounded-xl border border-border bg-white p-2"
             />
-            <p className="text-xl font-bold text-primary">{formatMNT(invoice.amount)}</p>
+            <p className="text-xl font-bold text-primary">
+              {formatMNT(invoice.amount)}
+            </p>
             <p className="text-sm text-muted-foreground text-center">
               {t("checkout.payment.qpay.scan")}
             </p>
@@ -112,7 +126,12 @@ export default function QpayPanel({
                     className="flex flex-col items-center gap-1 rounded-xl border border-border p-2 text-center hover:border-primary/40"
                   >
                     {/* Bank logos come from QPay; skeleton until each loads. */}
-                    <SafeImage src={app.logo} alt="" fallback="sm" className="h-9 w-9 rounded-lg" />
+                    <SafeImage
+                      src={app.logo}
+                      alt=""
+                      fallback="sm"
+                      className="h-9 w-9 rounded-lg"
+                    />
                     <span className="text-[11px] leading-tight text-foreground line-clamp-2">
                       {app.description || app.name}
                     </span>
@@ -123,8 +142,16 @@ export default function QpayPanel({
           )}
 
           <div className="space-y-2">
-            <Button type="button" variant="outline" className="w-full" onClick={checkNow} loading={checking}>
-              {checking ? t("checkout.summary.processing") : t("checkout.payment.qpay.check")}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={checkNow}
+              loading={checking}
+            >
+              {checking
+                ? t("checkout.summary.processing")
+                : t("checkout.payment.qpay.check")}
             </Button>
             {notYet && (
               <p className="text-xs text-muted-foreground text-center">

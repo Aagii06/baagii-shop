@@ -10,20 +10,31 @@ const config = require(__dirname + "/../config/config.js")[env];
 
 const db = {};
 
-const sequelize = new Sequelize(config.database, config.username, config.password, {
-  host: config.host,
-  port: config.port,
-  dialect: config.dialect,
-  dialectOptions: { dateStrings: true, typeCast: true },
-  define: { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
-  logging: false,
-  pool: { max: 30, min: 0, acquire: 60000, idle: 5000 },
-});
+const sequelize = new Sequelize(
+  config.database,
+  config.username,
+  config.password,
+  {
+    host: config.host,
+    port: config.port,
+    dialect: config.dialect,
+    dialectOptions: { dateStrings: true, typeCast: true },
+    define: { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
+    logging: false,
+    pool: { max: 30, min: 0, acquire: 60000, idle: 5000 },
+  },
+);
 
 fs.readdirSync(__dirname)
-  .filter((file) => file.indexOf(".") !== 0 && file !== basename && file.slice(-3) === ".js")
+  .filter(
+    (file) =>
+      file.indexOf(".") !== 0 && file !== basename && file.slice(-3) === ".js",
+  )
   .forEach((file) => {
-    const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes);
+    const model = require(path.join(__dirname, file))(
+      sequelize,
+      Sequelize.DataTypes,
+    );
     db[model.name] = model;
   });
 

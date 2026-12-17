@@ -5,13 +5,23 @@ const { categories, categoryAttrs, attrs } = require("../models");
 module.exports.buildTree = async (shopId, { withAttrs = false } = {}) => {
   const rows = await categories.findAll({
     where: { shop_id: shopId, status: "active" },
-    order: [["order_number", "asc"], ["id", "asc"]],
+    order: [
+      ["order_number", "asc"],
+      ["id", "asc"],
+    ],
     raw: true,
   });
   const links = withAttrs
     ? await categoryAttrs.findAll({
         where: { category_id: rows.map((r) => r.id) },
-        include: [{ model: attrs, as: "attr", attributes: ["id", "name"], where: { status: "active" } }],
+        include: [
+          {
+            model: attrs,
+            as: "attr",
+            attributes: ["id", "name"],
+            where: { status: "active" },
+          },
+        ],
         order: [["order_number", "asc"]],
       })
     : [];
@@ -28,7 +38,9 @@ module.exports.buildTree = async (shopId, { withAttrs = false } = {}) => {
         style: r.style ?? null,
         childs: r.childs ?? null,
         ...(withAttrs && {
-          attrs: links.filter((l) => l.category_id === r.id).map((l) => ({ id: l.attr.id, name: l.attr.name })),
+          attrs: links
+            .filter((l) => l.category_id === r.id)
+            .map((l) => ({ id: l.attr.id, name: l.attr.name })),
         }),
         children: [],
       },

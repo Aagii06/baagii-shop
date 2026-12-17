@@ -12,10 +12,14 @@ module.exports = {
       after: "kind",
     });
     await queryInterface.removeIndex("storeVisits", "storeVisits_unique_visit");
-    await queryInterface.addIndex("storeVisits", ["shop_id", "store_id", "kind", "product_id", "day", "visitor"], {
-      unique: true,
-      name: "storeVisits_unique_visit",
-    });
+    await queryInterface.addIndex(
+      "storeVisits",
+      ["shop_id", "store_id", "kind", "product_id", "day", "visitor"],
+      {
+        unique: true,
+        name: "storeVisits_unique_visit",
+      },
+    );
   },
 
   async down(queryInterface) {
@@ -26,10 +30,14 @@ module.exports = {
         AND a.visitor = b.visitor AND a.id > b.id`,
     );
     await queryInterface.removeIndex("storeVisits", "storeVisits_unique_visit");
-    await queryInterface.addIndex("storeVisits", ["shop_id", "store_id", "kind", "day", "visitor"], {
-      unique: true,
-      name: "storeVisits_unique_visit",
-    });
+    await queryInterface.addIndex(
+      "storeVisits",
+      ["shop_id", "store_id", "kind", "day", "visitor"],
+      {
+        unique: true,
+        name: "storeVisits_unique_visit",
+      },
+    );
     await queryInterface.removeColumn("storeVisits", "product_id");
   },
 };

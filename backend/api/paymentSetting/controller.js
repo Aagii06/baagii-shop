@@ -1,4 +1,8 @@
-const { paymentSettings, shopBankAccounts, sequelize } = require("../../models");
+const {
+  paymentSettings,
+  shopBankAccounts,
+  sequelize,
+} = require("../../models");
 const { shopBanks, accountsOf } = require("../../helper/shopBankHelper");
 const { testQpay } = require("../../helper/qpayHelper");
 const { ok, fail, handle, toNumber } = require("../../helper/helper");
@@ -37,16 +41,29 @@ const str = (v) => (typeof v === "string" ? v.trim() : "");
 
 // Захиалга үүсгэх хуудсанд — бүх нэвтэрсэн ажилтанд
 module.exports.showDelivery = handle("deliverySetting", async (req, res) =>
-  ok(res, toDelivery(await paymentSettings.findOne({ where: { shop_id: req.shopId } }))),
+  ok(
+    res,
+    toDelivery(
+      await paymentSettings.findOne({ where: { shop_id: req.shopId } }),
+    ),
+  ),
 );
 
 module.exports.show = handle("paymentSetting", async (req, res) =>
-  ok(res, toAdmin(await paymentSettings.findOne({ where: { shop_id: req.shopId } }), await shopBanks(req.shopId))),
+  ok(
+    res,
+    toAdmin(
+      await paymentSettings.findOne({ where: { shop_id: req.shopId } }),
+      await shopBanks(req.shopId),
+    ),
+  ),
 );
 
 module.exports.save = handle("savePaymentSetting", async (req, res) => {
   const { bank, qpay, delivery, by, at } = req.body;
-  const existing = await paymentSettings.findOne({ where: { shop_id: req.shopId } });
+  const existing = await paymentSettings.findOne({
+    where: { shop_id: req.shopId },
+  });
   const accounts = accountsOf(bank);
   const main = accounts[0];
   const values = {
@@ -61,17 +78,29 @@ module.exports.save = handle("savePaymentSetting", async (req, res) => {
     qpay_username: str(qpay.username) || null,
     qpay_password: str(qpay.password) || existing?.qpay_password || null,
     qpay_invoice_code: str(qpay.invoiceCode) || null,
-    ...(delivery && { delivery_enabled: Boolean(delivery.enabled), delivery_fee: toNumber(delivery.fee) }),
+    ...(delivery && {
+      delivery_enabled: Boolean(delivery.enabled),
+      delivery_fee: toNumber(delivery.fee),
+    }),
     updated_by: by,
     updated_at: at,
   };
-  if (values.qpay_enabled && !(values.qpay_username && values.qpay_password && values.qpay_invoice_code))
-    return fail(res, "QPay-ийн нэвтрэх нэр, нууц үг, нэхэмжлэхийн кодыг оруулна уу");
+  if (
+    values.qpay_enabled &&
+    !(values.qpay_username && values.qpay_password && values.qpay_invoice_code)
+  )
+    return fail(
+      res,
+      "QPay-ийн нэвтрэх нэр, нууц үг, нэхэмжлэхийн кодыг оруулна уу",
+    );
   if (values.qpay_enabled) {
     try {
       await testQpay({ shop_id: req.shopId, ...values });
     } catch (error) {
-      return fail(res, `QPay-д холбогдож чадсангүй: ${typeof error === "string" ? error : "сүлжээний алдаа"}`);
+      return fail(
+        res,
+        `QPay-д холбогдож чадсангүй: ${typeof error === "string" ? error : "сүлжээний алдаа"}`,
+      );
     }
   }
   const t = await sequelize.transaction();
@@ -79,8 +108,14 @@ module.exports.save = handle("savePaymentSetting", async (req, res) => {
   try {
     saved = existing
       ? await existing.update(values, { transaction: t })
-      : await paymentSettings.create({ shop_id: req.shopId, ...values, created_at: at }, { transaction: t });
-    await shopBankAccounts.destroy({ where: { shop_id: req.shopId }, transaction: t });
+      : await paymentSettings.create(
+          { shop_id: req.shopId, ...values, created_at: at },
+          { transaction: t },
+        );
+    await shopBankAccounts.destroy({
+      where: { shop_id: req.shopId },
+      transaction: t,
+    });
     if (accounts.length)
       await shopBankAccounts.bulkCreate(
         accounts.map((a, i) => ({

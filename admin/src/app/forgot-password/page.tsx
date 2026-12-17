@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 
-export const metadata: Metadata = { title: translate(defaultLocale, "forgot.title") };
+export const metadata: Metadata = {
+  title: translate(defaultLocale, "forgot.title"),
+};
 
 export default function ForgotPasswordPage() {
   return (

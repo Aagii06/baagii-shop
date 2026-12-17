@@ -5,7 +5,9 @@ const { checkInvoice } = require("../../helper/qpayHelper");
 // итгэхгүй — нэхэмжлэхийг QPay-ээс өөрөөс нь шалгаж тэмдэглэнэ.
 module.exports = async (req, res) => {
   try {
-    const invoice = await qpayInvoices.findOne({ where: { sender_invoice_no: req.params.no } });
+    const invoice = await qpayInvoices.findOne({
+      where: { sender_invoice_no: req.params.no },
+    });
     if (invoice) await checkInvoice(invoice);
   } catch (error) {
     console.log("qpayCallbackError:", error);

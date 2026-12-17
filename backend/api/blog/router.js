@@ -12,7 +12,14 @@ const saveValidation = validate([
 ]);
 
 router.use(isAdmin);
-router.route("/").get(list, controller.list).post(saveValidation, byAndAt, controller.create);
-router.route("/:id").get(controller.show).put(saveValidation, byAndAt, controller.update).delete(byAndAt, controller.destroy);
+router
+  .route("/")
+  .get(list, controller.list)
+  .post(saveValidation, byAndAt, controller.create);
+router
+  .route("/:id")
+  .get(controller.show)
+  .put(saveValidation, byAndAt, controller.update)
+  .delete(byAndAt, controller.destroy);
 
 module.exports = router;

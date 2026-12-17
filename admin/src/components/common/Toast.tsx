@@ -2,7 +2,14 @@
 
 import { tr } from "@/lib/i18n/translations";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 type Tone = "success" | "error";
@@ -19,7 +26,11 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toast, setToast] = useState<{ id: number; message: string; tone: Tone } | null>(null);
+  const [toast, setToast] = useState<{
+    id: number;
+    message: string;
+    tone: Tone;
+  } | null>(null);
 
   const show = useCallback((message: string, tone: Tone = "success") => {
     setToast({ id: Date.now(), message, tone });
@@ -36,7 +47,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
     },
-    [show]
+    [show],
   );
 
   useEffect(() => {
@@ -61,7 +72,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             role={toast.tone === "error" ? "alert" : "status"}
             className={cn(
               "mx-auto flex max-w-sm items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-soft",
-              toast.tone === "error" ? "bg-destructive/90" : "bg-success/90"
+              toast.tone === "error" ? "bg-destructive/90" : "bg-success/90",
             )}
           >
             {toast.tone === "error" ? (

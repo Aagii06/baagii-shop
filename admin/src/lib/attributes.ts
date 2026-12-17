@@ -13,15 +13,20 @@ export const MAX_ATTRS = 3;
 /** "Өнгө, хувцасны хэмжээ үсэг" — or "Сонголтгүй". */
 export function attrsSummary(names: string[]) {
   if (names.length === 0) return tr("attrs.none");
-  return names.map((name, i) => (i === 0 ? name : name.toLowerCase())).join(", ");
+  return names
+    .map((name, i) => (i === 0 ? name : name.toLowerCase()))
+    .join(", ");
 }
 
 /** Compares values loosely, so "xl " matches "XL" and "512ГБ" matches "512 ГБ". */
-export const valueKey = (value: string) => value.replace(/\s+/g, "").toUpperCase();
+export const valueKey = (value: string) =>
+  value.replace(/\s+/g, "").toUpperCase();
 
 /** Where a value sorts among its attribute's catalogue values; others go last. */
 export function valueRank(attr: Attr | undefined, value: string) {
-  const values = [...(attr?.values ?? [])].sort((a, b) => a.orderNumber - b.orderNumber);
+  const values = [...(attr?.values ?? [])].sort(
+    (a, b) => a.orderNumber - b.orderNumber,
+  );
   const i = values.findIndex((v) => valueKey(v.value) === valueKey(value));
   return i === -1 ? values.length : i;
 }

@@ -10,9 +10,16 @@ const { makeOrderNumber } = require("../helper/orderNumber");
       const number = makeOrderNumber(order.shop_id, order.created_at);
       if (await orders.count({ where: { order_number: number } })) continue;
       await order.update({ order_number: number });
-      await sequelize.query("UPDATE notifications SET link = ? WHERE customer_id IS NOT NULL AND shop_id = ? AND link = ?", {
-        replacements: [`/orders/${number}`, order.shop_id, `/orders/${order.id}`],
-      });
+      await sequelize.query(
+        "UPDATE notifications SET link = ? WHERE customer_id IS NOT NULL AND shop_id = ? AND link = ?",
+        {
+          replacements: [
+            `/orders/${number}`,
+            order.shop_id,
+            `/orders/${order.id}`,
+          ],
+        },
+      );
       console.log(order.id, "→", number);
       break;
     }

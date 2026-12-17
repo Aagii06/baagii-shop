@@ -36,7 +36,11 @@ module.exports = {
         shop_id: { type: Sequelize.INTEGER, allowNull: false },
         order_id: { type: Sequelize.INTEGER, allowNull: false },
         // Манай талын давтагдашгүй дугаар — QPay-ийн callback URL-д мөн орно
-        sender_invoice_no: { type: Sequelize.STRING(45), allowNull: false, unique: true },
+        sender_invoice_no: {
+          type: Sequelize.STRING(45),
+          allowNull: false,
+          unique: true,
+        },
         invoice_id: { type: Sequelize.STRING },
         amount: { type: Sequelize.DECIMAL(14, 2) },
         // pending | paid

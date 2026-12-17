@@ -78,7 +78,7 @@ export default function ShareButtons({
     const win = window.open(
       href,
       "share",
-      `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`
+      `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`,
     );
     if (win) win.focus();
     else window.open(href, "_blank", "noopener,noreferrer");
@@ -115,7 +115,12 @@ export default function ShareButtons({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {!compact && (
-        <span className={cn("mr-1 text-sm", light ? "text-white/80" : "text-muted-foreground")}>
+        <span
+          className={cn(
+            "mr-1 text-sm",
+            light ? "text-white/80" : "text-muted-foreground",
+          )}
+        >
           {t("product.share")}
         </span>
       )}
@@ -142,7 +147,7 @@ export default function ShareButtons({
           btn,
           copied
             ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600"
-            : accent
+            : accent,
         )}
       >
         {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}

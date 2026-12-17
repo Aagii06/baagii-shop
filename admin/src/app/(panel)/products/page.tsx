@@ -15,7 +15,12 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { getCategoryTree, type Category } from "@/lib/api/categories";
 import { getStores } from "@/lib/api/stores";
-import { getPostsPage, isPublished, LOW_STOCK_THRESHOLD, type Post } from "@/lib/api/posts";
+import {
+  getPostsPage,
+  isPublished,
+  LOW_STOCK_THRESHOLD,
+  type Post,
+} from "@/lib/api/posts";
 import { useApi } from "@/lib/useApi";
 import { cn, formatDate, formatMNT, formatQty, toNumber } from "@/lib/utils";
 import { Plus } from "lucide-react";
@@ -37,11 +42,15 @@ function indexCategories(tree: Category[]) {
 }
 
 function stockLine(post: Post) {
-  if (!isPublished(post)) return { text: tr("products.draft"), tone: "text-muted-foreground/70" };
+  if (!isPublished(post))
+    return { text: tr("products.draft"), tone: "text-muted-foreground/70" };
   const remain = toNumber(post.remain);
   return {
     text: tr("products.stock", { qty: formatQty(remain) }),
-    tone: remain <= LOW_STOCK_THRESHOLD ? "text-destructive" : "text-muted-foreground",
+    tone:
+      remain <= LOW_STOCK_THRESHOLD
+        ? "text-destructive"
+        : "text-muted-foreground",
   };
 }
 
@@ -67,7 +76,10 @@ export default function ProductsPage() {
   // Ticked stores; empty is all of them.
   const [pickedStores, setPickedStores] = useState<number[]>([]);
   // Store id → logo, shown small before the store name on each row.
-  const storeLogo = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s.logo])), [stores]);
+  const storeLogo = useMemo(
+    () => new Map((stores ?? []).map((s) => [s.id, s.logo])),
+    [stores],
+  );
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -89,7 +101,12 @@ export default function ProductsPage() {
   // loaded rows to the search/category they were fetched for, so a stale
   // page is treated as "loading" until the new one lands.
   const key = `${debouncedQuery}|${picked.join(",")}|${pickedStores.join(",")}`;
-  const [page, setPage] = useState<{ key: string; rows: Post[]; count: number; error?: Error } | null>(null);
+  const [page, setPage] = useState<{
+    key: string;
+    rows: Post[];
+    count: number;
+    error?: Error;
+  } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const [version, setVersion] = useState(0);
@@ -97,7 +114,13 @@ export default function ProductsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    getPostsPage({ skip: 0, take: PAGE_SIZE, query: debouncedQuery, categoryIds, storeIds }).then(
+    getPostsPage({
+      skip: 0,
+      take: PAGE_SIZE,
+      query: debouncedQuery,
+      categoryIds,
+      storeIds,
+    }).then(
       (result) => {
         if (cancelled) return;
         setMoreFailed(false);
@@ -105,8 +128,13 @@ export default function ProductsPage() {
       },
       (error: unknown) => {
         if (cancelled) return;
-        setPage({ key, rows: [], count: 0, error: error instanceof Error ? error : new Error(String(error)) });
-      }
+        setPage({
+          key,
+          rows: [],
+          count: 0,
+          error: error instanceof Error ? error : new Error(String(error)),
+        });
+      },
     );
     return () => {
       cancelled = true;
@@ -118,25 +146,38 @@ export default function ProductsPage() {
   const hasMore = ready && !page.error && page.rows.length < page.count;
 
   const loadMore = useCallback(async () => {
-    if (!page || page.key !== key || loadingMore || page.rows.length >= page.count) return;
+    if (
+      !page ||
+      page.key !== key ||
+      loadingMore ||
+      page.rows.length >= page.count
+    )
+      return;
     setLoadingMore(true);
     setMoreFailed(false);
     try {
-      const result = await atLeast(getPostsPage({
-        skip: page.rows.length,
-        take: PAGE_SIZE,
-        query: debouncedQuery,
-        categoryIds,
-        storeIds,
-      }));
+      const result = await atLeast(
+        getPostsPage({
+          skip: page.rows.length,
+          take: PAGE_SIZE,
+          query: debouncedQuery,
+          categoryIds,
+          storeIds,
+        }),
+      );
       setPage((prev) =>
         prev && prev.key === key
           ? {
               ...prev,
               count: result.count,
-              rows: [...prev.rows, ...result.rows.filter((r) => !prev.rows.some((p) => p.id === r.id))],
+              rows: [
+                ...prev.rows,
+                ...result.rows.filter(
+                  (r) => !prev.rows.some((p) => p.id === r.id),
+                ),
+              ],
             }
-          : prev
+          : prev,
       );
     } catch {
       setMoreFailed(true);
@@ -150,9 +191,12 @@ export default function ProductsPage() {
   useEffect(() => {
     const node = sentinel.current;
     if (!node || !hasMore || moreFailed) return;
-    const observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), {
-      rootMargin: LOAD_MORE_MARGIN,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => entries[0]?.isIntersecting && loadMore(),
+      {
+        rootMargin: LOAD_MORE_MARGIN,
+      },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasMore, moreFailed, loadMore]);
@@ -172,11 +216,15 @@ export default function ProductsPage() {
         }
       >
         {role === "admin" &&
-          (stores ? (
-            stores.length > 0 && <StoreFilter stores={stores} value={pickedStores} onChange={setPickedStores} />
-          ) : (
-            !storesError && <FilterSkeleton />
-          ))}
+          (stores
+            ? stores.length > 0 && (
+                <StoreFilter
+                  stores={stores}
+                  value={pickedStores}
+                  onChange={setPickedStores}
+                />
+              )
+            : !storesError && <FilterSkeleton />)}
         <Input
           type="search"
           placeholder={t("products.search")}
@@ -184,30 +232,40 @@ export default function ProductsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        {tree ? (
-          tree.length > 0 && <CategoryFilter tree={tree} value={picked} onChange={setPicked} />
-        ) : (
-          !treeError && <FilterSkeleton />
-        )}
+        {tree
+          ? tree.length > 0 && (
+              <CategoryFilter tree={tree} value={picked} onChange={setPicked} />
+            )
+          : !treeError && <FilterSkeleton />}
       </PageHeader>
 
       {ready && page.error ? (
         <div className="pt-4">
-          <ErrorState error={page.error} onRetry={() => setVersion((v) => v + 1)} />
+          <ErrorState
+            error={page.error}
+            onRetry={() => setVersion((v) => v + 1)}
+          />
         </div>
       ) : !ready ? (
         <ProductListSkeleton flush />
       ) : rows.length === 0 ? (
         <div className="pt-4">
-          <EmptyState title={t("products.notFound")} description={t("products.notFoundHint")} />
+          <EmptyState
+            title={t("products.notFound")}
+            description={t("products.notFoundHint")}
+          />
         </div>
       ) : (
         <>
           <ul className="-mx-4 divide-y divide-border border-b border-border bg-white">
             {rows.map((post) => {
               const stock = stockLine(post);
-              const category = post.categoryId != null ? categories.name.get(post.categoryId) : undefined;
-              const logo = post.storeId != null ? storeLogo.get(post.storeId) : undefined;
+              const category =
+                post.categoryId != null
+                  ? categories.name.get(post.categoryId)
+                  : undefined;
+              const logo =
+                post.storeId != null ? storeLogo.get(post.storeId) : undefined;
               return (
                 <li key={post.id}>
                   <Link
@@ -217,7 +275,11 @@ export default function ProductsPage() {
                     {/* Photo flush to the row's left edge, full row height (like AjrugShop);
                         the store (small logo + name) on its own line. */}
                     <span className="relative flex w-24 shrink-0 self-stretch">
-                      <Thumb id={post.images?.[0]} variant="thumbnail" className="min-h-[84px] w-24 shrink-0 self-stretch rounded-none border-0" />
+                      <Thumb
+                        id={post.images?.[0]}
+                        variant="thumbnail"
+                        className="min-h-[84px] w-24 shrink-0 self-stretch rounded-none border-0"
+                      />
                     </span>
                     <span className="min-w-0 grow self-center py-3 pl-3.5 pr-2">
                       <span className="block truncate text-[15px] font-semibold">
@@ -226,7 +288,12 @@ export default function ProductsPage() {
                       {post.storeName && (
                         <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-foreground/80">
                           {/* No logo, or its file is missing: the store's two letters. */}
-                          <StoreLogo id={logo} name={post.storeName} size={14} className="rounded-sm" />
+                          <StoreLogo
+                            id={logo}
+                            name={post.storeName}
+                            size={14}
+                            className="rounded-sm"
+                          />
                           <span className="truncate">{post.storeName}</span>
                         </span>
                       )}
@@ -245,7 +312,9 @@ export default function ProductsPage() {
                       <span className="block font-mono text-sm font-bold">
                         {formatMNT(toNumber(post.price))}
                       </span>
-                      <span className={cn("mt-0.5 block text-xs", stock.tone)}>{stock.text}</span>
+                      <span className={cn("mt-0.5 block text-xs", stock.tone)}>
+                        {stock.text}
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -256,7 +325,12 @@ export default function ProductsPage() {
           {hasMore && (
             <div ref={sentinel}>
               {moreFailed ? (
-                <Button variant="outline" className="mt-4 w-full" loading={loadingMore} onClick={loadMore}>
+                <Button
+                  variant="outline"
+                  className="mt-4 w-full"
+                  loading={loadingMore}
+                  onClick={loadMore}
+                >
                   {t("common.retry")}
                 </Button>
               ) : (

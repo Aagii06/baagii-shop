@@ -48,7 +48,8 @@ export const mn: Dict = {
   "seller.title": "Борлуулагч болох",
   "seller.backToProfile": "Профайл руу буцах",
   "seller.backHome": "Нүүр рүү буцах",
-  "seller.desc": "Дэлгүүрийнхээ мэдээллийг үлдээж, утсаа баталгаажуулна уу. Хүсэлт батлагдвал таны дэлгүүр нээгдэнэ.",
+  "seller.desc":
+    "Дэлгүүрийнхээ мэдээллийг үлдээж, утсаа баталгаажуулна уу. Хүсэлт батлагдвал таны дэлгүүр нээгдэнэ.",
   "seller.submit": "Хүсэлт илгээх",
   "seller.doneTitle": "Хүсэлт илгээгдлээ",
   "seller.doneDesc": "Бид тантай удахгүй холбогдоно.",
@@ -100,7 +101,8 @@ export const mn: Dict = {
   "home.hero.app.kicker": "Гар утасны апп",
   "home.hero.app.light": "UVSSHOP апп",
   "home.hero.app.bold": "тун удахгүй!",
-  "home.hero.app.text": "Бараагаа утаснаасаа хялбар захиалаарай · Android · iOS",
+  "home.hero.app.text":
+    "Бараагаа утаснаасаа хялбар захиалаарай · Android · iOS",
   "home.hero.women.kicker": "Эмэгтэй хувцас",
   "home.hero.women.light": "Улирлын",
   "home.hero.women.bold": "шинэ загвар",
@@ -108,7 +110,8 @@ export const mn: Dict = {
   "home.hero.electronics.kicker": "Цахилгаан бараа",
   "home.hero.electronics.light": "Ухаалаг",
   "home.hero.electronics.bold": "технологи",
-  "home.hero.electronics.text": "Гар утас, чихэвч, ухаалаг цаг, дагалдах хэрэгсэл.",
+  "home.hero.electronics.text":
+    "Гар утас, чихэвч, ухаалаг цаг, дагалдах хэрэгсэл.",
   "home.hero.beauty.kicker": "Гоо сайхан",
   "home.hero.beauty.light": "Өөрийгөө",
   "home.hero.beauty.bold": "гоёоцгооё",
@@ -150,7 +153,8 @@ export const mn: Dict = {
   "product.addToCartAria": "Сагсанд нэмэх",
   "product.sold": "{count} зарагдсан",
   "product.notFoundGrid.title": "Бараа олдсонгүй",
-  "product.notFoundGrid.desc": "Хайлт эсвэл шүүлтүүрээ өөрчилж дахин оролдоно уу",
+  "product.notFoundGrid.desc":
+    "Хайлт эсвэл шүүлтүүрээ өөрчилж дахин оролдоно уу",
 
   "search.breadcrumb.home": "Нүүр",
   "search.breadcrumb.search": "Хайлт",
@@ -323,9 +327,11 @@ export const mn: Dict = {
   "checkout.payment.notFound.title": "Захиалга олдсонгүй",
   "checkout.payment.notFound.cta": "Захиалгууд руу очих",
   "checkout.payment.cancelled.title": "Захиалга цуцлагдсан",
-  "checkout.payment.cancelled.desc": "{id} захиалга төлбөр төлөгдөөгүй тул цуцлагдсан.",
+  "checkout.payment.cancelled.desc":
+    "{id} захиалга төлбөр төлөгдөөгүй тул цуцлагдсан.",
   "checkout.payment.returned.title": "Захиалга буцаагдсан",
-  "checkout.payment.returned.desc": "{id} захиалга буцаагдсан тул төлбөр төлөх шаардлагагүй.",
+  "checkout.payment.returned.desc":
+    "{id} захиалга буцаагдсан тул төлбөр төлөх шаардлагагүй.",
   "checkout.payment.alreadyPaid.title": "Захиалга төлөгдсөн байна",
   "checkout.payment.alreadyPaid.desc": "{id} захиалга аль хэдийн баталгаажсан.",
   "checkout.payment.alreadyPaid.cta": "Захиалга харах",
@@ -337,7 +343,8 @@ export const mn: Dict = {
   "checkout.auth.sendCode": "Код авах",
   "checkout.auth.sending": "Илгээж байна...",
   "checkout.auth.codeLabel": "Баталгаажуулах код",
-  "checkout.auth.codeHint": "{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.",
+  "checkout.auth.codeHint":
+    "{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.",
   "checkout.auth.verify": "Баталгаажуулах",
   "checkout.auth.verifying": "Шалгаж байна...",
   "checkout.auth.changePhone": "Дугаар солих",
@@ -380,7 +387,8 @@ export const mn: Dict = {
   "addresses.default": "Үндсэн хаяг",
   "addresses.setDefault": "Үндсэн болгох",
   "addresses.empty.title": "Хадгалсан хаяг алга",
-  "addresses.empty.desc": "Хүргэлтийн хаягаа нэмбэл захиалга хийхэд хурдан болно.",
+  "addresses.empty.desc":
+    "Хүргэлтийн хаягаа нэмбэл захиалга хийхэд хурдан болно.",
   "addresses.form.newTitle": "Шинэ хаяг",
   "addresses.form.editTitle": "Хаяг засах",
   "addresses.form.label": "Нэр (Гэр, Ажил гэх мэт)",
@@ -418,11 +426,14 @@ export const mn: Dict = {
   "orders.detailPage.unpaidNotice":
     "Энэ захиалгын төлбөр хараахан төлөгдөөгүй байна.",
   "orders.detailPage.payNow": "Одоо төлөх",
-  "orders.deadline.warning": "Төлбөрөө {hours} цагийн дотор төлөөгүй бол захиалга автоматаар цуцлагдаж, бараа нөөцөд буцна.",
-  "orders.deadline.expired": "Төлбөрийн хугацаа дууссан тул захиалга удахгүй цуцлагдана.",
+  "orders.deadline.warning":
+    "Төлбөрөө {hours} цагийн дотор төлөөгүй бол захиалга автоматаар цуцлагдаж, бараа нөөцөд буцна.",
+  "orders.deadline.expired":
+    "Төлбөрийн хугацаа дууссан тул захиалга удахгүй цуцлагдана.",
   "orders.cancel.button": "Захиалга цуцлах",
   "orders.cancel.title": "{id} захиалгыг цуцлах уу?",
-  "orders.cancel.desc": "Төлбөр төлөгдөөгүй тул захиалга цуцлагдаж, бараа нөөцөд буцна. Энэ үйлдлийг буцаах боломжгүй.",
+  "orders.cancel.desc":
+    "Төлбөр төлөгдөөгүй тул захиалга цуцлагдаж, бараа нөөцөд буцна. Энэ үйлдлийг буцаах боломжгүй.",
   "orders.cancel.confirm": "Тийм, цуцлах",
   "orders.cancel.keep": "Үгүй",
   "orders.cancel.error": "Цуцалж чадсангүй. Дахин оролдоно уу",
@@ -448,7 +459,8 @@ export const mn: Dict = {
   "profile.email.placeholder": "name@example.com",
   "profile.email.sendCode": "Код авах",
   "profile.email.resend": "Дахин авах",
-  "profile.email.codeSent": "{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.",
+  "profile.email.codeSent":
+    "{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.",
   "profile.email.codePlaceholder": "6 оронтой код",
   "profile.email.hint": "«Код авах» дарж имэйлдээ ирсэн кодоор баталгаажуулна.",
   "profile.email.error": "Алдаа гарлаа. Дахин оролдоно уу",
@@ -464,7 +476,8 @@ export const mn: Dict = {
 
   "contact.badge": "Холбоо барих",
   "contact.heroTitle": "Танд туслахад бид үргэлж бэлэн",
-  "contact.heroDesc": "Асуулт, санал хүсэлт байвал бидэнтэй чөлөөтэй холбогдоорой.",
+  "contact.heroDesc":
+    "Асуулт, санал хүсэлт байвал бидэнтэй чөлөөтэй холбогдоорой.",
   "contact.formTitle": "Бидэнд бичнэ үү",
   "contact.formDesc":
     "Доорх маягтыг бөглөнө үү, бид тун удахгүй хариу өгөх болно.",
@@ -505,7 +518,8 @@ export const mn: Dict = {
   "contact.faq.badge": "Түгээмэл асуулт",
   "contact.faq.title": "Танд туслах хариултууд",
   "contact.faq.q1": "Хүргэлтийн нөхцөл ямар вэ?",
-  "contact.faq.a1": "Захиалгыг Увс аймгийн хэмжээнд хүргэнэ. Стандарт хүргэлт 1-2 хоногт хийгдэнэ.",
+  "contact.faq.a1":
+    "Захиалгыг Увс аймгийн хэмжээнд хүргэнэ. Стандарт хүргэлт 1-2 хоногт хийгдэнэ.",
   "contact.faq.q2": "Захиалгаа хэрхэн хянах вэ?",
   "contact.faq.a2":
     "Захиалга баталгаажсаны дараа 'Миний захиалга' хэсгээс явцыг бодит цагт хянах боломжтой.",
@@ -518,13 +532,16 @@ export const mn: Dict = {
   "contact.cta.desc": "Манай үйлчилгээний баг танд туслахад бэлэн байна.",
   "contact.cta.call": "Одоо залгах",
   "contact.cta.chat": "Чатаар холбогдох",
-  "checkout.payment.noMethods": "Одоогоор онлайн төлбөр авах боломжгүй байна. Дэлгүүртэй холбогдоно уу.",
+  "checkout.payment.noMethods":
+    "Одоогоор онлайн төлбөр авах боломжгүй байна. Дэлгүүртэй холбогдоно уу.",
   "checkout.payment.bank.done": "{amount} шилжүүлсэн",
-  "checkout.payment.qpay.note": "Дараагийн алхамд QR код гарна. Банкны аппаараа уншуулж эсвэл утаснаасаа шууд төлнө.",
+  "checkout.payment.qpay.note":
+    "Дараагийн алхамд QR код гарна. Банкны аппаараа уншуулж эсвэл утаснаасаа шууд төлнө.",
   "checkout.payment.qpay.title": "QPay-ээр төлөх",
   "checkout.payment.qpay.back": "Буцах",
   "checkout.payment.qpay.qrAlt": "QPay QR код",
-  "checkout.payment.qpay.scan": "Банкны аппаараа QR кодыг уншуулна уу. Төлбөр орсны дараа автоматаар шилжинэ.",
+  "checkout.payment.qpay.scan":
+    "Банкны аппаараа QR кодыг уншуулна уу. Төлбөр орсны дараа автоматаар шилжинэ.",
   "checkout.payment.qpay.apps": "Банкны аппаар төлөх",
   "checkout.payment.qpay.check": "Төлбөр шалгах",
   "checkout.payment.qpay.notYet": "Төлбөр хараахан орж ирээгүй байна.",

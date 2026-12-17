@@ -1,4 +1,9 @@
-import { apiFetch, fetchAllRows, type ApiItemResponse, type ApiListResponse } from "./client";
+import {
+  apiFetch,
+  fetchAllRows,
+  type ApiItemResponse,
+  type ApiListResponse,
+} from "./client";
 import { tr } from "@/lib/i18n/translations";
 import { uploadFile } from "./files";
 
@@ -140,13 +145,26 @@ function collectAttrs(variants: ProductVariant[]): PostAttr[] {
       if (!a.value) continue;
       let attr = attrs.get(a.attrId);
       if (!attr) {
-        attr = { attrId: a.attrId, attrName: a.attrName ?? "", viewType: "text", orderNumber: attrs.size, postAttrValues: [] };
+        attr = {
+          attrId: a.attrId,
+          attrName: a.attrName ?? "",
+          viewType: "text",
+          orderNumber: attrs.size,
+          postAttrValues: [],
+        };
         attrs.set(a.attrId, attr);
       }
       const values = attr.postAttrValues!;
       if (values.some((v) => v.value === a.value)) continue;
       if (a.color || a.image) attr.viewType = "image";
-      values.push({ attrValueId: null, value: a.value, color: a.color, image: a.image, images: null, orderNumber: values.length });
+      values.push({
+        attrValueId: null,
+        value: a.value,
+        color: a.color,
+        image: a.image,
+        images: null,
+        orderNumber: values.length,
+      });
     }
   }
   return [...attrs.values()];
@@ -154,7 +172,10 @@ function collectAttrs(variants: ProductVariant[]): PostAttr[] {
 
 function toPostDetail(product: Product): PostDetail {
   const variants = product.variants ?? [];
-  const remain = variants.length > 0 ? variants.reduce((sum, v) => sum + Number(v.remain || 0), 0) : Number(product.qty || 0);
+  const remain =
+    variants.length > 0
+      ? variants.reduce((sum, v) => sum + Number(v.remain || 0), 0)
+      : Number(product.qty || 0);
   return {
     id: product.id,
     storeId: product.storeId ?? null,
@@ -164,7 +185,9 @@ function toPostDetail(product: Product): PostDetail {
     createdAt: product.createdAt,
     name: product.name || product.title || "",
     note: product.description,
-    isActive: product.statusId ? product.statusId === "active" : product.isActive,
+    isActive: product.statusId
+      ? product.statusId === "active"
+      : product.isActive,
     hasOrders: product.hasOrders,
     mainPrice: product.mainPrice,
     price: product.price,
@@ -182,11 +205,18 @@ function toPostDetail(product: Product): PostDetail {
       price: v.price,
       mainPrice: v.mainPrice,
       attr: v.attr?.length
-        ? Object.fromEntries(v.attr.flatMap((a) => (a.value ? [[String(a.attrId), a.value]] : [])))
+        ? Object.fromEntries(
+            v.attr.flatMap((a) =>
+              a.value ? [[String(a.attrId), a.value]] : [],
+            ),
+          )
         : null,
     })),
     postAttrs: product.attrs?.length
-      ? product.attrs.map(({ values, ...attr }) => ({ ...attr, postAttrValues: values }))
+      ? product.attrs.map(({ values, ...attr }) => ({
+          ...attr,
+          postAttrValues: values,
+        }))
       : collectAttrs(variants),
   };
 }
@@ -211,9 +241,15 @@ export function isSoldOut(post: Post) {
  */
 export async function updateStock(
   id: number,
-  { add = [], isActive }: { add?: { variantId: number; qty: number }[]; isActive?: boolean }
+  {
+    add = [],
+    isActive,
+  }: { add?: { variantId: number; qty: number }[]; isActive?: boolean },
 ): Promise<void> {
-  await apiFetch(`/product/${id}/stock`, { method: "PUT", body: { add, ...(isActive !== undefined && { isActive }) } });
+  await apiFetch(`/product/${id}/stock`, {
+    method: "PUT",
+    body: { add, ...(isActive !== undefined && { isActive }) },
+  });
 }
 
 export async function getPosts(): Promise<PostDetail[]> {
@@ -241,21 +277,39 @@ export async function getPostsPage({
   if (storeIds && storeIds.length > 0) {
     const byStore = (id: number) => ["storeId", "=", id === 0 ? null : id];
     conditions.push(
-      storeIds.length === 1 ? byStore(storeIds[0]) : storeIds.flatMap((id, i) => (i === 0 ? [byStore(id)] : ["or", byStore(id)]))
+      storeIds.length === 1
+        ? byStore(storeIds[0])
+        : storeIds.flatMap((id, i) =>
+            i === 0 ? [byStore(id)] : ["or", byStore(id)],
+          ),
     );
   }
   if (categoryIds && categoryIds.length > 0) {
     conditions.push(
       categoryIds.length === 1
         ? ["categoryId", "=", categoryIds[0]]
-        : categoryIds.flatMap((id, i) => (i === 0 ? [["categoryId", "=", id]] : ["or", ["categoryId", "=", id]]))
+        : categoryIds.flatMap((id, i) =>
+            i === 0
+              ? [["categoryId", "=", id]]
+              : ["or", ["categoryId", "=", id]],
+          ),
     );
   }
   const filter = conditions.flatMap((c, i) => (i === 0 ? [c] : ["and", c]));
-  const params = new URLSearchParams({ take: String(take), skip: String(skip) });
-  if (filter.length > 0) params.set("filter", JSON.stringify(filter.length === 1 ? filter[0] : filter));
+  const params = new URLSearchParams({
+    take: String(take),
+    skip: String(skip),
+  });
+  if (filter.length > 0)
+    params.set(
+      "filter",
+      JSON.stringify(filter.length === 1 ? filter[0] : filter),
+    );
   const res = await apiFetch<ApiListResponse<Product>>(`/product?${params}`);
-  return { rows: (res.data?.rows ?? []).map(toPostDetail), count: res.data?.count ?? 0 };
+  return {
+    rows: (res.data?.rows ?? []).map(toPostDetail),
+    count: res.data?.count ?? 0,
+  };
 }
 
 export async function getPost(id: number): Promise<PostDetail | null> {
@@ -340,7 +394,11 @@ function toProductBody(input: PostInput) {
     price: input.price,
     saleStart: input.saleStart,
     saleEnd: input.saleEnd,
-    attrs: input.attrs.map((attr) => ({ attrId: attr.attrId, name: attr.name, values: attr.values })),
+    attrs: input.attrs.map((attr) => ({
+      attrId: attr.attrId,
+      name: attr.name,
+      values: attr.values,
+    })),
     variants: input.variants.map((variant) => ({
       id: variant.id,
       name: variant.values.join(" / ") || input.name || tr("common.unnamed"),
@@ -350,14 +408,25 @@ function toProductBody(input: PostInput) {
       attr: input.attrs.flatMap((attr, i) => {
         const value = attr.values.find((v) => v.value === variant.values[i]);
         if (attr.attrId == null || !value) return [];
-        return [{ attrId: attr.attrId, attrName: attr.name, value: value.value, color: value.color, image: value.image }];
+        return [
+          {
+            attrId: attr.attrId,
+            attrName: attr.name,
+            value: value.value,
+            color: value.color,
+            image: value.image,
+          },
+        ];
       }),
     })),
   };
 }
 
 /** `id` is `null` for a new product. */
-export async function savePost(id: number | null, input: PostInput): Promise<void> {
+export async function savePost(
+  id: number | null,
+  input: PostInput,
+): Promise<void> {
   if (input.categoryId == null) throw new Error(tr("pf.mustPickCategory"));
   await apiFetch(id == null ? "/product" : `/product/${id}`, {
     method: id == null ? "POST" : "PUT",
@@ -368,7 +437,12 @@ export async function savePost(id: number | null, input: PostInput): Promise<voi
 /** Uploads the draft's new images and puts their file ids where the `blob:` URLs were. */
 async function withUploads(input: PostInput): Promise<PostInput> {
   const uploaded = new Map(
-    await Promise.all(Object.entries(input.newFiles).map(async ([ref, file]) => [ref, await uploadFile(file, "products")] as const))
+    await Promise.all(
+      Object.entries(input.newFiles).map(
+        async ([ref, file]) =>
+          [ref, await uploadFile(file, "products")] as const,
+      ),
+    ),
   );
   if (uploaded.size === 0) return input;
   const swap = (ref: string) => uploaded.get(ref) ?? ref;
@@ -377,7 +451,11 @@ async function withUploads(input: PostInput): Promise<PostInput> {
     images: input.images.map(swap),
     attrs: input.attrs.map((attr) => ({
       ...attr,
-      values: attr.values.map((v) => ({ ...v, image: v.image && swap(v.image), images: v.images.map(swap) })),
+      values: attr.values.map((v) => ({
+        ...v,
+        image: v.image && swap(v.image),
+        images: v.images.map(swap),
+      })),
     })),
     newFiles: {},
   };

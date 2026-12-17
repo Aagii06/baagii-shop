@@ -12,9 +12,17 @@ const toBankDetails = (b) => ({
 });
 
 const shopBanks = async (shopId, transaction) =>
-  (await shopBankAccounts.findAll({ where: { shop_id: shopId }, order: [["sort", "asc"], ["id", "asc"]], raw: true, transaction })).map(
-    toBankDetails,
-  );
+  (
+    await shopBankAccounts.findAll({
+      where: { shop_id: shopId },
+      order: [
+        ["sort", "asc"],
+        ["id", "asc"],
+      ],
+      raw: true,
+      transaction,
+    })
+  ).map(toBankDetails);
 
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 
@@ -29,7 +37,12 @@ const accountsOf = (bank) => {
       accountName: str(a?.accountName),
       iban: str(a?.iban).replace(/\s+/g, "").toUpperCase() || null,
     }))
-    .filter((a) => (a.bankName || a.accountNumber || a.accountName) && !seen.has(a.accountNumber) && seen.add(a.accountNumber));
+    .filter(
+      (a) =>
+        (a.bankName || a.accountNumber || a.accountName) &&
+        !seen.has(a.accountNumber) &&
+        seen.add(a.accountNumber),
+    );
 };
 
 module.exports = { MAX_SHOP_BANKS, shopBanks, accountsOf };

@@ -23,7 +23,11 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("notifications", ["shop_id", "user_id", "read_at"]);
+    await queryInterface.addIndex("notifications", [
+      "shop_id",
+      "user_id",
+      "read_at",
+    ]);
   },
 
   async down(queryInterface) {

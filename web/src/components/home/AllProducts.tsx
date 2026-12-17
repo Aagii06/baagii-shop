@@ -65,10 +65,16 @@ export default function AllProducts() {
       )}
 
       <section>
-        {loading ? <ProductListSkeleton /> : <ProductList products={newest} mobileLimit={HOME_MOBILE_SIZE} />}
+        {loading ? (
+          <ProductListSkeleton />
+        ) : (
+          <ProductList products={newest} mobileLimit={HOME_MOBILE_SIZE} />
+        )}
         {!loading && products.length > HOME_MOBILE_SIZE && (
           // Phones: always past 8. From `md`: only when there are more than the 40 shown.
-          <div className={`mt-8 justify-center ${products.length > HOME_LIST_SIZE ? "flex" : "flex md:hidden"}`}>
+          <div
+            className={`mt-8 justify-center ${products.length > HOME_LIST_SIZE ? "flex" : "flex md:hidden"}`}
+          >
             <Link
               href="/search?sort=new"
               className="rounded-lg border-2 border-primary px-8 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"

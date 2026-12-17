@@ -19,13 +19,24 @@ import {
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useApi } from "@/lib/useApi";
 import { cn, formatPhone, formatWhen } from "@/lib/utils";
-import { Check, Mail, MessageSquareText, Phone, Reply, Trash2, Undo2 } from "lucide-react";
+import {
+  Check,
+  Mail,
+  MessageSquareText,
+  Phone,
+  Reply,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { useState } from "react";
 
 const TABS: FeedbackStatus[] = ["new", "read"];
 
 // New = yellow like a waiting order, read = green.
-const TONE: Record<FeedbackStatus, (typeof ORDER_TONE)[keyof typeof ORDER_TONE]> = {
+const TONE: Record<
+  FeedbackStatus,
+  (typeof ORDER_TONE)[keyof typeof ORDER_TONE]
+> = {
   new: ORDER_TONE.pending,
   read: ORDER_TONE.delivered,
 };
@@ -34,7 +45,10 @@ const TONE: Record<FeedbackStatus, (typeof ORDER_TONE)[keyof typeof ORDER_TONE]>
 function FeedbacksSkeleton() {
   const bar = "block rounded-md bg-muted";
   return (
-    <ul aria-hidden className="-mx-4 animate-pulse divide-y divide-border border-b border-border bg-white">
+    <ul
+      aria-hidden
+      className="-mx-4 animate-pulse divide-y divide-border border-b border-border bg-white"
+    >
       {Array.from({ length: 4 }, (_, i) => (
         <li key={i} className="px-4 py-4">
           <span className="flex items-center gap-2">
@@ -56,7 +70,13 @@ function FeedbacksSkeleton() {
 }
 
 /** One message: who sent it, its subject and full text, and what to do with it. */
-function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: () => void }) {
+function FeedbackRow({
+  feedback,
+  onChanged,
+}: {
+  feedback: Feedback;
+  onChanged: () => void;
+}) {
   const { t } = useLanguage();
   const { run } = useToast();
   const confirm = useConfirm();
@@ -64,10 +84,13 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
 
   const [toggling, setToggling] = useState(false);
   async function onToggleRead() {
-    const action = isNew ? () => markFeedbackRead(feedback.id) : () => markFeedbackUnread(feedback.id);
+    const action = isNew
+      ? () => markFeedbackRead(feedback.id)
+      : () => markFeedbackUnread(feedback.id);
     setToggling(true);
     try {
-      if (await run(action, isNew ? t("fb.markedRead") : t("fb.markedUnread"))) onChanged();
+      if (await run(action, isNew ? t("fb.markedRead") : t("fb.markedUnread")))
+        onChanged();
     } finally {
       setToggling(false);
     }
@@ -84,7 +107,8 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
     if (!ok) return;
     setDeleting(true);
     try {
-      if (await run(() => deleteFeedback(feedback.id), t("fb.deleted"))) onChanged();
+      if (await run(() => deleteFeedback(feedback.id), t("fb.deleted")))
+        onChanged();
     } finally {
       setDeleting(false);
     }
@@ -102,38 +126,52 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
   return (
     <li className="px-4 py-4">
       <span className="flex items-center gap-2">
-        <span className="font-mono text-sm text-muted-foreground">#{feedback.id}</span>
+        <span className="font-mono text-sm text-muted-foreground">
+          #{feedback.id}
+        </span>
         <span
           className={cn(
             "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            TONE[feedback.status].soft
+            TONE[feedback.status].soft,
           )}
         >
           {feedbackStatusLabel(feedback.status)}
         </span>
-        <span className="ml-auto text-xs text-muted-foreground">{formatWhen(feedback.createdAt)}</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {formatWhen(feedback.createdAt)}
+        </span>
       </span>
       {feedback.subject && (
-        <span className={cn("mt-1.5 block text-[15px]", isNew ? "font-bold" : "font-semibold")}>
+        <span
+          className={cn(
+            "mt-1.5 block text-[15px]",
+            isNew ? "font-bold" : "font-semibold",
+          )}
+        >
           {feedback.subject}
         </span>
       )}
       <span
         className={cn(
           "flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
-          feedback.subject ? "mt-0.5" : "mt-1.5"
+          feedback.subject ? "mt-0.5" : "mt-1.5",
         )}
       >
         <span
           className={cn(
             "truncate text-foreground",
-            feedback.subject ? "font-medium" : cn("text-[15px]", isNew ? "font-bold" : "font-semibold")
+            feedback.subject
+              ? "font-medium"
+              : cn("text-[15px]", isNew ? "font-bold" : "font-semibold"),
           )}
         >
           {feedback.name}
         </span>
         <span aria-hidden>·</span>
-        <a href={`mailto:${feedback.email}`} className="inline-flex min-w-0 items-center gap-1 hover:underline">
+        <a
+          href={`mailto:${feedback.email}`}
+          className="inline-flex min-w-0 items-center gap-1 hover:underline"
+        >
           <Mail className="size-3.5 shrink-0" />
           <span className="truncate">{feedback.email}</span>
         </a>
@@ -158,7 +196,12 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
             {t("fb.reply")}
           </a>
         </Button>
-        <Button variant="outline" className="h-10 grow" loading={toggling} onClick={onToggleRead}>
+        <Button
+          variant="outline"
+          className="h-10 grow"
+          loading={toggling}
+          onClick={onToggleRead}
+        >
           {isNew ? <Check /> : <Undo2 />}
           {isNew ? t("fb.markRead") : t("fb.markUnread")}
         </Button>
@@ -168,7 +211,8 @@ function FeedbackRow({ feedback, onChanged }: { feedback: Feedback; onChanged: (
           className="size-10 shrink-0"
           aria-label={t("fb.deleteAria", { name: feedback.name })}
           title={t("common.delete")}
-          loading={deleting} onClick={onDelete}
+          loading={deleting}
+          onClick={onDelete}
         >
           <Trash2 />
         </Button>
@@ -182,8 +226,12 @@ export default function FeedbacksPage() {
   const { data, error, reload } = useApi(getFeedbacks);
   const [status, setStatus] = useState<FeedbackStatus | "all">("all");
 
-  const rows = data?.filter((feedback) => status === "all" || feedback.status === status) ?? [];
-  const newCount = data?.filter((feedback) => feedback.status === "new").length ?? 0;
+  const rows =
+    data?.filter(
+      (feedback) => status === "all" || feedback.status === status,
+    ) ?? [];
+  const newCount =
+    data?.filter((feedback) => feedback.status === "new").length ?? 0;
 
   return (
     <>
@@ -217,13 +265,21 @@ export default function FeedbacksPage() {
         <div className="pt-4">
           <EmptyState
             icon={MessageSquareText}
-            title={status === "all" ? t("fb.empty") : t("fb.noneInStatus", { status: feedbackStatusLabel(status) })}
+            title={
+              status === "all"
+                ? t("fb.empty")
+                : t("fb.noneInStatus", { status: feedbackStatusLabel(status) })
+            }
           />
         </div>
       ) : (
         <ul className="-mx-4 divide-y divide-border border-b border-border bg-white">
           {rows.map((feedback) => (
-            <FeedbackRow key={feedback.id} feedback={feedback} onChanged={reload} />
+            <FeedbackRow
+              key={feedback.id}
+              feedback={feedback}
+              onChanged={reload}
+            />
           ))}
         </ul>
       )}

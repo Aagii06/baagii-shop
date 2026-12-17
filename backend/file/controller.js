@@ -8,18 +8,31 @@ const send = (res, ...names) => {
   for (const name of names) {
     const file = findFile(name);
     // Хуучин JPG/PNG-ийн WEBP хуулбар байвал түүнийг илгээнэ (Content-Type: image/webp)
-    if (file) return res.set("Cache-Control", "public, max-age=31536000, immutable").sendFile(servedFile(file));
+    if (file)
+      return res
+        .set("Cache-Control", "public, max-age=31536000, immutable")
+        .sendFile(servedFile(file));
   }
   return res.status(404).send(null);
 };
 
 module.exports.thumbnail = (req, res) =>
-  send(res, variantName("thumb", req.params.name), variantName("grid", req.params.name), req.params.name);
+  send(
+    res,
+    variantName("thumb", req.params.name),
+    variantName("grid", req.params.name),
+    req.params.name,
+  );
 
 module.exports.grid = (req, res) =>
   send(res, variantName("grid", req.params.name), req.params.name);
 
 module.exports.icon = (req, res) =>
-  send(res, variantName("icon", req.params.name), variantName("thumb", req.params.name), req.params.name);
+  send(
+    res,
+    variantName("icon", req.params.name),
+    variantName("thumb", req.params.name),
+    req.params.name,
+  );
 
 module.exports.main = (req, res) => send(res, req.params.name);

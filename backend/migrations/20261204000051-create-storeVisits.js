@@ -18,10 +18,14 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("storeVisits", ["shop_id", "store_id", "kind", "day", "visitor"], {
-      unique: true,
-      name: "storeVisits_unique_visit",
-    });
+    await queryInterface.addIndex(
+      "storeVisits",
+      ["shop_id", "store_id", "kind", "day", "visitor"],
+      {
+        unique: true,
+        name: "storeVisits_unique_visit",
+      },
+    );
     await queryInterface.addIndex("storeVisits", ["shop_id", "day"]);
   },
 

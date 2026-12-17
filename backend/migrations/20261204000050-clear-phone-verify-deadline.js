@@ -5,7 +5,9 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    await queryInterface.sequelize.query("UPDATE users SET phone_verify_deadline = NULL WHERE phone_verify_deadline IS NOT NULL");
+    await queryInterface.sequelize.query(
+      "UPDATE users SET phone_verify_deadline = NULL WHERE phone_verify_deadline IS NOT NULL",
+    );
   },
 
   async down() {},

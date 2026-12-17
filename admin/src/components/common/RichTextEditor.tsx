@@ -7,7 +7,14 @@ import Placeholder from "@tiptap/extension-placeholder";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { Bold, Italic, Link as LinkIcon, List, ListOrdered, Underline as UnderlineIcon } from "lucide-react";
+import {
+  Bold,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Underline as UnderlineIcon,
+} from "lucide-react";
 import { useEffect } from "react";
 
 export function RichTextEditor({
@@ -72,22 +79,64 @@ export function RichTextEditor({
   return (
     <div className="overflow-hidden rounded-2xl border border-input bg-white">
       <div className="flex flex-wrap gap-2 border-b border-border bg-muted/40 p-2">
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => editor.chain().focus().toggleBold().run()} aria-label="Bold">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          aria-label="Bold"
+        >
           <Bold className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => editor.chain().focus().toggleItalic().run()} aria-label="Italic">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+          aria-label="Italic"
+        >
           <Italic className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => editor.chain().focus().toggleUnderline().run()} aria-label="Underline">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
+          aria-label="Underline"
+        >
           <UnderlineIcon className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => editor.chain().focus().toggleBulletList().run()} aria-label="Bullet list">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          aria-label="Bullet list"
+        >
           <List className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={() => editor.chain().focus().toggleOrderedList().run()} aria-label="Ordered list">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          aria-label="Ordered list"
+        >
           <ListOrdered className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={buttonClass} onClick={addLink} aria-label="Link">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={buttonClass}
+          onClick={addLink}
+          aria-label="Link"
+        >
           <LinkIcon className="size-4" />
         </Button>
       </div>

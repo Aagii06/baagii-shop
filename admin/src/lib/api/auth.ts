@@ -67,20 +67,31 @@ export async function login(phone: string, password: string) {
 // number, `verifyResetOtp` checks it and returns a short-lived reset token,
 // `resetPassword` sets the new password with that token.
 export async function sendResetOtp(phone: string) {
-  await apiFetch<ApiItemResponse<null>>("/auth/forgot/sendOtp", { method: "POST", auth: false, body: { phone } });
+  await apiFetch<ApiItemResponse<null>>("/auth/forgot/sendOtp", {
+    method: "POST",
+    auth: false,
+    body: { phone },
+  });
 }
 
 export async function verifyResetOtp(phone: string, code: string) {
-  const res = await apiFetch<ApiItemResponse<{ resetToken: string } | null>>("/auth/forgot/verify", {
-    method: "PUT",
-    auth: false,
-    body: { phone, code },
-  });
+  const res = await apiFetch<ApiItemResponse<{ resetToken: string } | null>>(
+    "/auth/forgot/verify",
+    {
+      method: "PUT",
+      auth: false,
+      body: { phone, code },
+    },
+  );
   if (!res.data?.resetToken) throw new Error(res.message || tr("login.failed"));
   return res.data.resetToken;
 }
 
-export async function resetPassword(resetToken: string, newPassword: string, confirmPassword: string) {
+export async function resetPassword(
+  resetToken: string,
+  newPassword: string,
+  confirmPassword: string,
+) {
   await apiFetch<ApiItemResponse<null>>("/auth/forgot/reset", {
     method: "PUT",
     auth: false,
@@ -91,9 +102,8 @@ export async function resetPassword(resetToken: string, newPassword: string, con
 // Validates the stored token and returns the user + permission maps. A guest
 // token (`/auth/loginGuest`) passes too but comes back with no `user`.
 export async function getUserData() {
-  const res = await apiFetch<ApiItemResponse<UserData | null>>(
-    "/auth/getUserData"
-  );
+  const res =
+    await apiFetch<ApiItemResponse<UserData | null>>("/auth/getUserData");
   return res.data ?? {};
 }
 
@@ -110,23 +120,34 @@ export interface ProfileInput {
 
 // Texts a code to the new number before `updateMe` switches to it.
 export async function sendPhoneOtp(phone: string) {
-  await apiFetch<ApiItemResponse<null>>("/auth/me/sendOtp", { method: "POST", body: { phone } });
+  await apiFetch<ApiItemResponse<null>>("/auth/me/sendOtp", {
+    method: "POST",
+    body: { phone },
+  });
 }
 
 /** Saves the signed-in admin's own details; a new phone needs its SMS `code`. */
 export async function updateMe(input: ProfileInput) {
-  const res = await apiFetch<ApiItemResponse<LoginUser>>("/auth/me", { method: "PUT", body: input });
+  const res = await apiFetch<ApiItemResponse<LoginUser>>("/auth/me", {
+    method: "PUT",
+    body: input,
+  });
   return res.data;
 }
 
 // Confirms the user's current number: `sendVerifyPhoneOtp` texts a code to it,
 // `verifyPhone` checks it. An unverified number blocks the account after a deadline.
 export async function sendVerifyPhoneOtp() {
-  await apiFetch<ApiItemResponse<null>>("/auth/me/phone/sendOtp", { method: "POST" });
+  await apiFetch<ApiItemResponse<null>>("/auth/me/phone/sendOtp", {
+    method: "POST",
+  });
 }
 
 export async function verifyPhone(code: string) {
-  const res = await apiFetch<ApiItemResponse<LoginUser>>("/auth/me/phone/verify", { method: "PUT", body: { code } });
+  const res = await apiFetch<ApiItemResponse<LoginUser>>(
+    "/auth/me/phone/verify",
+    { method: "PUT", body: { code } },
+  );
   return res.data;
 }
 
@@ -134,16 +155,28 @@ export async function verifyPhone(code: string) {
 // mails a code to the user's (already confirmed) email; `changePassword`
 // switches to `newPassword` with that code.
 // `confirmPassword` is the new password typed again; the backend checks it too.
-export async function sendPasswordOtp(password: string, newPassword: string, confirmPassword: string) {
-  const res = await apiFetch<ApiItemResponse<{ email: string } | null>>("/auth/me/password/sendOtp", {
-    method: "POST",
-    body: { password, newPassword, confirmPassword },
-  });
+export async function sendPasswordOtp(
+  password: string,
+  newPassword: string,
+  confirmPassword: string,
+) {
+  const res = await apiFetch<ApiItemResponse<{ email: string } | null>>(
+    "/auth/me/password/sendOtp",
+    {
+      method: "POST",
+      body: { password, newPassword, confirmPassword },
+    },
+  );
   /** Masked, e.g. "b***a@gmail.com". */
   return res.data?.email ?? "";
 }
 
-export async function changePassword(password: string, newPassword: string, confirmPassword: string, code: string) {
+export async function changePassword(
+  password: string,
+  newPassword: string,
+  confirmPassword: string,
+  code: string,
+) {
   await apiFetch<ApiItemResponse<null>>("/auth/me/password", {
     method: "PUT",
     body: { password, newPassword, confirmPassword, code },
@@ -152,11 +185,17 @@ export async function changePassword(password: string, newPassword: string, conf
 
 // Sends a code to the new address before `changeEmail` switches to it.
 export async function sendEmailOtp(email: string) {
-  await apiFetch<ApiItemResponse<null>>("/auth/me/email/sendOtp", { method: "POST", body: { email } });
+  await apiFetch<ApiItemResponse<null>>("/auth/me/email/sendOtp", {
+    method: "POST",
+    body: { email },
+  });
 }
 
 /** Switches the signed-in user's email once its `code` checks out. */
 export async function changeEmail(email: string, code: string) {
-  const res = await apiFetch<ApiItemResponse<LoginUser>>("/auth/me/email", { method: "PUT", body: { email, code } });
+  const res = await apiFetch<ApiItemResponse<LoginUser>>("/auth/me/email", {
+    method: "PUT",
+    body: { email, code },
+  });
   return res.data;
 }

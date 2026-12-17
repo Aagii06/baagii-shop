@@ -40,13 +40,24 @@ export interface NotificationsPage {
   unread: number;
 }
 
-export async function getNotifications(skip = 0, take = 30): Promise<NotificationsPage> {
-  const res = await apiFetch<ApiItemResponse<NotificationsPage>>(`/notification?skip=${skip}&take=${take}`);
-  return { rows: res.data?.rows ?? [], count: res.data?.count ?? 0, unread: res.data?.unread ?? 0 };
+export async function getNotifications(
+  skip = 0,
+  take = 30,
+): Promise<NotificationsPage> {
+  const res = await apiFetch<ApiItemResponse<NotificationsPage>>(
+    `/notification?skip=${skip}&take=${take}`,
+  );
+  return {
+    rows: res.data?.rows ?? [],
+    count: res.data?.count ?? 0,
+    unread: res.data?.unread ?? 0,
+  };
 }
 
 export async function getUnreadNotifications(): Promise<number> {
-  const res = await apiFetch<ApiItemResponse<{ unread: number }>>("/notification/unread");
+  const res = await apiFetch<ApiItemResponse<{ unread: number }>>(
+    "/notification/unread",
+  );
   return res.data?.unread ?? 0;
 }
 

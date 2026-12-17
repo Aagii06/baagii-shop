@@ -32,12 +32,12 @@ export default function OrdersPage() {
     tab === "all"
       ? true
       : tab === "active"
-      ? order.status === "pending"
-      : tab === "delivered"
-      ? order.status === "confirmed"
-      : tab === "cancelled"
-      ? order.status === "cancelled"
-      : order.status === "returned"
+        ? order.status === "pending"
+        : tab === "delivered"
+          ? order.status === "confirmed"
+          : tab === "cancelled"
+            ? order.status === "cancelled"
+            : order.status === "returned",
   );
 
   if (!ordersLoaded) {
@@ -121,9 +121,7 @@ export default function OrdersPage() {
               <div className="grid sm:grid-cols-[1fr_auto] gap-4 items-center">
                 <OrderProgress
                   status={order.status}
-                  caption={
-                    t(`orders.caption.${order.status}`)
-                  }
+                  caption={t(`orders.caption.${order.status}`)}
                 />
                 <div className="flex gap-2 shrink-0">
                   <Button variant="outline" size="sm" asChild>

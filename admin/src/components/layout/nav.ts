@@ -30,7 +30,9 @@ export const NAV_ITEMS: NavItem[] = [
 
 /** Tabs a role may see — see `canAccess`. */
 export function navItemsFor(role: Role) {
-  return NAV_ITEMS.filter((item) => (!item.only || item.only === role) && canAccess(role, item.href));
+  return NAV_ITEMS.filter(
+    (item) => (!item.only || item.only === role) && canAccess(role, item.href),
+  );
 }
 
 export function isActivePath(pathname: string, href: string) {

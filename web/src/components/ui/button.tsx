@@ -32,11 +32,12 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   /**
@@ -47,10 +48,26 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     if (asChild) {
       return (
-        <Slot className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
+        <Slot
+          className={cn(buttonVariants({ variant, size, className }))}
+          ref={ref}
+          {...props}
+        >
           {children}
         </Slot>
       );
@@ -61,18 +78,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           buttonVariants({ variant, size, className }),
           // While loading, the spinner stands in for the button's own icon.
-          loading && "[&_svg:not(.btn-spinner)]:hidden"
+          loading && "[&_svg:not(.btn-spinner)]:hidden",
         )}
         ref={ref}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         {...props}
       >
-        {loading && <Loader2 className="btn-spinner animate-spin" aria-hidden />}
+        {loading && (
+          <Loader2 className="btn-spinner animate-spin" aria-hidden />
+        )}
         {loading && iconOnly ? null : children}
       </button>
     );
-  }
+  },
 );
 Button.displayName = "Button";
 

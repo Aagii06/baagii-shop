@@ -5,7 +5,11 @@ const { shops } = require("../models");
 let cache = null;
 const activeShops = async () => {
   if (!cache) {
-    const rows = await shops.findAll({ where: { status: "active" }, attributes: ["id"], raw: true });
+    const rows = await shops.findAll({
+      where: { status: "active" },
+      attributes: ["id"],
+      raw: true,
+    });
     cache = new Set(rows.map((r) => r.id));
     setTimeout(() => (cache = null), 60 * 1000);
   }
@@ -16,7 +20,10 @@ module.exports.resolveShop = async (req, res, next) => {
   try {
     const shopId = Number(req.headers["x-shop-id"]);
     if (!shopId || !(await activeShops()).has(shopId))
-      return res.status(200).json({ success: false, message: "Дэлгүүр тодорхойгүй байна (X-Shop-Id)" });
+      return res.status(200).json({
+        success: false,
+        message: "Дэлгүүр тодорхойгүй байна (X-Shop-Id)",
+      });
     req.shopId = shopId;
     next();
   } catch (error) {

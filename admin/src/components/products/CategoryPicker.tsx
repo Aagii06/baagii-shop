@@ -58,11 +58,16 @@ export default function CategoryPicker({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const byId = new Map(categories.map((c) => [c.id, c]));
-  const childrenOf = (parentId: number | null) => categories.filter((c) => c.parentId === parentId);
+  const childrenOf = (parentId: number | null) =>
+    categories.filter((c) => c.parentId === parentId);
 
   // Root → selected category.
   const path: Flat[] = [];
-  for (let c = value ? byId.get(Number(value)) : undefined; c; c = c.parentId != null ? byId.get(c.parentId) : undefined) {
+  for (
+    let c = value ? byId.get(Number(value)) : undefined;
+    c;
+    c = c.parentId != null ? byId.get(c.parentId) : undefined
+  ) {
     path.unshift(c);
   }
   const selected = path[path.length - 1];
@@ -84,12 +89,15 @@ export default function CategoryPicker({
   const levels: { options: Flat[]; selectedId: string }[] = [];
   for (let i = 0; i <= path.length; i++) {
     const options = childrenOf(i === 0 ? null : path[i - 1].id);
-    if (options.length > 0) levels.push({ options, selectedId: path[i] ? String(path[i].id) : "" });
+    if (options.length > 0)
+      levels.push({ options, selectedId: path[i] ? String(path[i].id) : "" });
   }
 
   return (
     <div className="min-w-0">
-      <span className="mb-1.5 block text-sm text-muted-foreground">{t("common.category")}</span>
+      <span className="mb-1.5 block text-sm text-muted-foreground">
+        {t("common.category")}
+      </span>
       <div className="space-y-2.5">
         {levels.map((level, i) =>
           // The level below a fresh pick appears once the spinner is done.
@@ -101,11 +109,14 @@ export default function CategoryPicker({
               options={level.options}
               onChange={(id) => pick(i, id)}
             />
-          )
+          ),
         )}
       </div>
       {waiting ? (
-        <p role="status" className="mt-1.5 flex items-center gap-1.5 px-5 text-sm text-muted-foreground">
+        <p
+          role="status"
+          className="mt-1.5 flex items-center gap-1.5 px-5 text-sm text-muted-foreground"
+        >
           <Loader2 className="size-4 animate-spin" />
           {t("common.loading")}
         </p>
@@ -115,7 +126,9 @@ export default function CategoryPicker({
           {t("cat.picked")}
         </p>
       ) : (
-        hint && <p className="mt-1.5 px-5 text-sm text-muted-foreground">{hint}</p>
+        hint && (
+          <p className="mt-1.5 px-5 text-sm text-muted-foreground">{hint}</p>
+        )
       )}
     </div>
   );

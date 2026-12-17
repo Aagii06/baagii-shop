@@ -1,9 +1,20 @@
-const { attrs, attrValues, categoryAttrs, sequelize, op } = require("../../models");
+const {
+  attrs,
+  attrValues,
+  categoryAttrs,
+  sequelize,
+  op,
+} = require("../../models");
 const { saveLog } = require("../../utils/logHelper");
 const { ok, fail, handle } = require("../../helper/helper");
 
 // Барааны сонголт (өнгө, хэмжээ, …) ба түүний утгууд. admin/src/lib/api/attrs.ts-ийн AttrRecord.
-const valuesInclude = { model: attrValues, as: "attrValues", required: false, where: { status: "active" } };
+const valuesInclude = {
+  model: attrValues,
+  as: "attrValues",
+  required: false,
+  where: { status: "active" },
+};
 
 const toRecord = (attr) => ({
   id: attr.id,
@@ -42,7 +53,10 @@ module.exports.list = handle("attrList", async (req, res) => {
 });
 
 module.exports.show = handle("attrShow", async (req, res) => {
-  const attr = await attrs.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" }, include: [valuesInclude] });
+  const attr = await attrs.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+    include: [valuesInclude],
+  });
   return ok(res, attr ? toRecord(attr) : null);
 });
 
@@ -57,7 +71,10 @@ const fields = (body) => ({
 
 // `attrValues`: id-тай нь засагдана, id-гүй нь шинээр үүснэ, жагсаалтад байхгүй болсон нь устна
 const syncValues = async (attrId, values, by, at, t) => {
-  const existing = await attrValues.findAll({ where: { attr_id: attrId, status: "active" }, transaction: t });
+  const existing = await attrValues.findAll({
+    where: { attr_id: attrId, status: "active" },
+    transaction: t,
+  });
   const kept = new Set();
   for (const [i, v] of (Array.isArray(values) ? values : []).entries()) {
     const name = String(v.name ?? "").trim();
@@ -74,13 +91,28 @@ const syncValues = async (attrId, values, by, at, t) => {
     const match = v.id != null && existing.find((e) => e.id === Number(v.id));
     if (match) {
       kept.add(match.id);
-      await match.update({ ...row, updated_by: by, updated_at: at }, { transaction: t });
+      await match.update(
+        { ...row, updated_by: by, updated_at: at },
+        { transaction: t },
+      );
     } else {
-      await attrValues.create({ ...row, attr_id: attrId, status: "active", created_by: by, created_at: at }, { transaction: t });
+      await attrValues.create(
+        {
+          ...row,
+          attr_id: attrId,
+          status: "active",
+          created_by: by,
+          created_at: at,
+        },
+        { transaction: t },
+      );
     }
   }
   for (const e of existing.filter((e) => !kept.has(e.id)))
-    await e.update({ status: "deleted", deleted_by: by, deleted_at: at }, { transaction: t });
+    await e.update(
+      { status: "deleted", deleted_by: by, deleted_at: at },
+      { transaction: t },
+    );
 };
 
 const save = (id) => async (req, res) => {
@@ -89,15 +121,38 @@ const save = (id) => async (req, res) => {
   try {
     let attr;
     if (id(req)) {
-      attr = await attrs.findOne({ where: { id: id(req), shop_id: req.shopId, status: "active" }, transaction: t });
+      attr = await attrs.findOne({
+        where: { id: id(req), shop_id: req.shopId, status: "active" },
+        transaction: t,
+      });
       if (!attr) throw "Сонголт олдсонгүй";
-      await attr.update({ ...fields(body), updated_by: by, updated_at: at }, { transaction: t });
+      await attr.update(
+        { ...fields(body), updated_by: by, updated_at: at },
+        { transaction: t },
+      );
     } else {
-      attr = await attrs.create({ ...fields(body), shop_id: req.shopId, status: "active", created_by: by, created_at: at }, { transaction: t });
+      attr = await attrs.create(
+        {
+          ...fields(body),
+          shop_id: req.shopId,
+          status: "active",
+          created_by: by,
+          created_at: at,
+        },
+        { transaction: t },
+      );
     }
     await syncValues(attr.id, values, by, at, t);
     await saveLog(
-      { shop_id: req.shopId, object_name: "attrs", object_id: attr.id, log_action: id(req) ? "updated" : "created", modify_data: JSON.stringify(req.body), created_by: by, created_at: at },
+      {
+        shop_id: req.shopId,
+        object_name: "attrs",
+        object_id: attr.id,
+        log_action: id(req) ? "updated" : "created",
+        modify_data: JSON.stringify(req.body),
+        created_by: by,
+        created_at: at,
+      },
       t,
     );
     await t.commit();
@@ -109,19 +164,43 @@ const save = (id) => async (req, res) => {
   }
 };
 
-module.exports.create = handle("attrCreate", save(() => null));
-module.exports.update = handle("attrUpdate", save((req) => req.params.id));
+module.exports.create = handle(
+  "attrCreate",
+  save(() => null),
+);
+module.exports.update = handle(
+  "attrUpdate",
+  save((req) => req.params.id),
+);
 
 // Категориудаас нь хасаад устгана (бараан дээр хадгалсан утгууд хэвээр)
 module.exports.destroy = handle("attrDestroy", async (req, res) => {
   const { by, at } = req.body;
-  const attr = await attrs.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" } });
+  const attr = await attrs.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+  });
   if (!attr) return fail(res, "Сонголт олдсонгүй");
   const t = await sequelize.transaction();
   try {
-    await attr.update({ status: "deleted", deleted_by: by, deleted_at: at }, { transaction: t });
-    await categoryAttrs.destroy({ where: { attr_id: attr.id }, transaction: t });
-    await saveLog({ shop_id: req.shopId, object_name: "attrs", object_id: attr.id, log_action: "deleted", created_by: by, created_at: at }, t);
+    await attr.update(
+      { status: "deleted", deleted_by: by, deleted_at: at },
+      { transaction: t },
+    );
+    await categoryAttrs.destroy({
+      where: { attr_id: attr.id },
+      transaction: t,
+    });
+    await saveLog(
+      {
+        shop_id: req.shopId,
+        object_name: "attrs",
+        object_id: attr.id,
+        log_action: "deleted",
+        created_by: by,
+        created_at: at,
+      },
+      t,
+    );
     await t.commit();
     return ok(res, null);
   } catch (error) {

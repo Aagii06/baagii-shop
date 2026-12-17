@@ -36,10 +36,15 @@ export default function CheckoutPage() {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const { subtotal, shipping, coupon: couponAmount, total } = calculatePricing(
-    cart,
-    { shippingFee: deliveryFee || undefined, couponAmount: couponValue }
-  );
+  const {
+    subtotal,
+    shipping,
+    coupon: couponAmount,
+    total,
+  } = calculatePricing(cart, {
+    shippingFee: deliveryFee || undefined,
+    couponAmount: couponValue,
+  });
 
   // GA4: checkout opened with a loaded cart — once per visit to this page
   const checkoutTracked = useRef(false);
@@ -47,8 +52,13 @@ export default function CheckoutPage() {
     if (checkoutTracked.current || cart.length === 0) return;
     checkoutTracked.current = true;
     trackBeginCheckout(
-      cart.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
-      total
+      cart.map((i) => ({
+        id: i.id,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+      })),
+      total,
     );
   }, [cart, total]);
 
@@ -64,13 +74,22 @@ export default function CheckoutPage() {
       createOrder(order);
       trackPurchase({
         ...order,
-        items: order.items.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
+        items: order.items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+        })),
       });
       clearCoupon();
       router.push(`/checkout/${order.id}/pay`);
       refreshCart();
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("cart.error.generic"));
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("cart.error.generic"),
+      );
       setIsSubmitting(false);
       refreshCart();
     }
@@ -130,7 +149,10 @@ export default function CheckoutPage() {
 
             <div className="space-y-3">
               {cart.map((item) => (
-                <div key={item.id} className="flex justify-between gap-3 text-sm">
+                <div
+                  key={item.id}
+                  className="flex justify-between gap-3 text-sm"
+                >
                   <span className="text-muted-foreground line-clamp-1">
                     {item.name}
                     <span className="text-xs"> × {item.quantity}</span>
@@ -154,7 +176,9 @@ export default function CheckoutPage() {
                   {t("cart.summary.shipping")}
                 </span>
                 <span className="font-medium">
-                  {shipping === 0 ? t("cart.summary.free") : formatMNT(shipping)}
+                  {shipping === 0
+                    ? t("cart.summary.free")
+                    : formatMNT(shipping)}
                 </span>
               </div>
               {couponAmount > 0 && (

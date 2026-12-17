@@ -38,11 +38,18 @@ export interface Analytics {
   origin?: { uvs: number; ub?: number; other: number };
   pages: { path: string; title: string; views: number; users: number }[];
   /** From the shop's view_item / add_to_cart / purchase events. */
-  items: { name: string; viewed: number; addedToCart: number; purchased: number }[];
+  items: {
+    name: string;
+    viewed: number;
+    addedToCart: number;
+    purchased: number;
+  }[];
 }
 
 export async function getAnalytics(range: SalesRange): Promise<Analytics> {
-  const res = await apiFetch<ApiItemResponse<Analytics>>(`/analytics?range=${range}`);
+  const res = await apiFetch<ApiItemResponse<Analytics>>(
+    `/analytics?range=${range}`,
+  );
   return res.data;
 }
 
@@ -62,10 +69,12 @@ export interface StoreVisits {
   previousVisitors: number;
 }
 
-export async function getStoreVisits(range: SalesRange): Promise<{ range: SalesRange; rows: StoreVisits[] }> {
-  const res = await apiFetch<ApiItemResponse<{ range: SalesRange; rows: StoreVisits[] }>>(
-    `/analytics/stores?range=${range}`
-  );
+export async function getStoreVisits(
+  range: SalesRange,
+): Promise<{ range: SalesRange; rows: StoreVisits[] }> {
+  const res = await apiFetch<
+    ApiItemResponse<{ range: SalesRange; rows: StoreVisits[] }>
+  >(`/analytics/stores?range=${range}`);
   return res.data;
 }
 
@@ -87,17 +96,36 @@ export interface StoreVisitDetail {
   /** Every day of the period, oldest first (YYYY-MM-DD). */
   series: { day: string; visitors: number; views: number }[];
   /** Busiest products first; counted only since products were tracked one by one. */
-  products: { id: number; name: string; image: string | null; visitors: number; views: number; ordered: number }[];
+  products: {
+    id: number;
+    name: string;
+    image: string | null;
+    visitors: number;
+    views: number;
+    ordered: number;
+  }[];
 }
 
-export async function getStoreVisitDetail(id: number, range: SalesRange): Promise<StoreVisitDetail> {
-  const res = await apiFetch<ApiItemResponse<StoreVisitDetail>>(`/analytics/stores/${id}?range=${range}`);
+export async function getStoreVisitDetail(
+  id: number,
+  range: SalesRange,
+): Promise<StoreVisitDetail> {
+  const res = await apiFetch<ApiItemResponse<StoreVisitDetail>>(
+    `/analytics/stores/${id}?range=${range}`,
+  );
   return res.data;
 }
 
-export const VISIT_RANGES: SalesRange[] = ["today", "yesterday", "week", "month"];
+export const VISIT_RANGES: SalesRange[] = [
+  "today",
+  "yesterday",
+  "week",
+  "month",
+];
 
 /** A range from the URL (?range=), "today" when missing or unknown. */
 export function readVisitRange(value: string | null): SalesRange {
-  return VISIT_RANGES.includes(value as SalesRange) ? (value as SalesRange) : "today";
+  return VISIT_RANGES.includes(value as SalesRange)
+    ? (value as SalesRange)
+    : "today";
 }

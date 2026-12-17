@@ -11,17 +11,36 @@ import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { deleteStore, getStores, TIER_BADGE, type Store } from "@/lib/api/stores";
+import {
+  deleteStore,
+  getStores,
+  TIER_BADGE,
+  type Store,
+} from "@/lib/api/stores";
 import { useApi } from "@/lib/useApi";
 import { formatPhone, formatQty } from "@/lib/utils";
-import { HandCoins, Pencil, Plus, Store as StoreIcon, Trash2 } from "lucide-react";
+import {
+  HandCoins,
+  Pencil,
+  Plus,
+  Store as StoreIcon,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 
-function StoreRow({ store, onChanged }: { store: Store; onChanged: () => void }) {
+function StoreRow({
+  store,
+  onChanged,
+}: {
+  store: Store;
+  onChanged: () => void;
+}) {
   const { t } = useLanguage();
   const { run } = useToast();
   const confirm = useConfirm();
-  const contact = [store.phone && formatPhone(store.phone), store.email].filter(Boolean).join(" · ");
+  const contact = [store.phone && formatPhone(store.phone), store.email]
+    .filter(Boolean)
+    .join(" · ");
 
   const [deleting, setDeleting] = useState(false);
   async function onDelete() {
@@ -43,30 +62,58 @@ function StoreRow({ store, onChanged }: { store: Store; onChanged: () => void })
   return (
     <li className="flex items-center gap-3 px-4 py-3.5">
       {/* The row opens the store's edit page; the buttons are its other actions. */}
-      <Link href={`/stores/edit?id=${store.id}`} className="flex min-w-0 grow items-center gap-3">
-        <StoreLogo id={store.logo} name={store.name} size={48} className="rounded-xl" />
+      <Link
+        href={`/stores/edit?id=${store.id}`}
+        className="flex min-w-0 grow items-center gap-3"
+      >
+        <StoreLogo
+          id={store.logo}
+          name={store.name}
+          size={48}
+          className="rounded-xl"
+        />
         <span className="min-w-0 grow">
           <span className="flex items-center gap-2">
             <span className="truncate text-[15px] font-bold">{store.name}</span>
             {store.tier && store.tier !== "normal" && (
-              <Badge className={`shrink-0 px-2 py-0.5 ${TIER_BADGE[store.tier]}`}>{t(`st.tier.${store.tier}`)}</Badge>
+              <Badge
+                className={`shrink-0 px-2 py-0.5 ${TIER_BADGE[store.tier]}`}
+              >
+                {t(`st.tier.${store.tier}`)}
+              </Badge>
             )}
             <Badge className="shrink-0 px-2 py-0.5 font-mono">
               {formatQty(store.productsCnt ?? 0)}
               <span className="sr-only">{t("st.productsSr")}</span>
             </Badge>
           </span>
-          {contact && <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{contact}</span>}
-          {store.address && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{store.address}</span>}
+          {contact && (
+            <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">
+              {contact}
+            </span>
+          )}
+          {store.address && (
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {store.address}
+            </span>
+          )}
         </span>
       </Link>
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/store-sales/detail?id=${store.id}&from=stores`} aria-label={t("st.settleAria", { name: store.name })} title={t("nav.settlements")}>
+        <Link
+          href={`/store-sales/detail?id=${store.id}&from=stores`}
+          aria-label={t("st.settleAria", { name: store.name })}
+          title={t("nav.settlements")}
+        >
           <HandCoins />
         </Link>
       </Button>
       <Button asChild variant="outline" size="icon-sm" className="shrink-0">
-        <Link href={`/stores/edit?id=${store.id}`} aria-label={t("st.editAria", { name: store.name })} title={t("common.edit")}>
+        <Link
+          href={`/stores/edit?id=${store.id}`}
+          aria-label={t("st.editAria", { name: store.name })}
+          title={t("common.edit")}
+        >
           <Pencil />
         </Link>
       </Button>
@@ -76,7 +123,8 @@ function StoreRow({ store, onChanged }: { store: Store; onChanged: () => void })
         className="shrink-0"
         aria-label={t("st.deleteAria", { name: store.name })}
         title={t("common.delete")}
-        loading={deleting} onClick={onDelete}
+        loading={deleting}
+        onClick={onDelete}
       >
         <Trash2 />
       </Button>
@@ -111,7 +159,11 @@ export default function StoresPage() {
         <AttrListSkeleton />
       ) : data.length === 0 ? (
         <div className="pt-4">
-          <EmptyState icon={StoreIcon} title={t("st.empty")} description={t("st.emptyHint")} />
+          <EmptyState
+            icon={StoreIcon}
+            title={t("st.empty")}
+            description={t("st.emptyHint")}
+          />
         </div>
       ) : (
         <ul className="-mx-4 divide-y divide-border border-b border-border bg-white">

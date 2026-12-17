@@ -28,9 +28,7 @@ export default function Cart() {
   }
 
   if (cart.length === 0) {
-    return (
-      <EmptyCart />
-    );
+    return <EmptyCart />;
   }
 
   return (

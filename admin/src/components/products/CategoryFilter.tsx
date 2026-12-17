@@ -15,7 +15,10 @@ type Flat = Category & { depth: number };
 const SEARCH_FROM = 12;
 
 /** A category and every one below it. */
-const subtreeIds = (category: Category): number[] => [category.id, ...category.children.flatMap(subtreeIds)];
+const subtreeIds = (category: Category): number[] => [
+  category.id,
+  ...category.children.flatMap(subtreeIds),
+];
 
 /**
  * Filters by any number of categories, picked in a bottom sheet that shows
@@ -39,8 +42,18 @@ export default function CategoryFilter({
 
   // Only the topmost ticked categories are named; their children go without saying.
   const picked = new Set(value);
-  const names = flat.filter((c) => picked.has(c.id) && !(c.parentId != null && picked.has(c.parentId))).map((c) => c.name);
-  const label = names.length === 0 ? t("products.allCategories") : names.length <= 2 ? names.join(", ") : t("cf.count", { count: names.length });
+  const names = flat
+    .filter(
+      (c) =>
+        picked.has(c.id) && !(c.parentId != null && picked.has(c.parentId)),
+    )
+    .map((c) => c.name);
+  const label =
+    names.length === 0
+      ? t("products.allCategories")
+      : names.length <= 2
+        ? names.join(", ")
+        : t("cf.count", { count: names.length });
 
   return (
     <div className="relative min-w-0">
@@ -54,7 +67,7 @@ export default function CategoryFilter({
         className={cn(
           "flex h-12 w-full items-center rounded-full border border-input bg-white px-5 pr-12 text-left text-[15px] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
           names.length === 0 && "text-muted-foreground",
-          names.length > 0 && "border-primary/50 font-semibold"
+          names.length > 0 && "border-primary/50 font-semibold",
         )}
       >
         <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -104,7 +117,8 @@ function TreeSheet({
   const [expanded, setExpanded] = useState(() => {
     const open = new Set<number>();
     for (const id of value) {
-      for (let p = byId.get(id)?.parentId; p != null; p = byId.get(p)?.parentId) open.add(p);
+      for (let p = byId.get(id)?.parentId; p != null; p = byId.get(p)?.parentId)
+        open.add(p);
     }
     return open;
   });
@@ -142,7 +156,11 @@ function TreeSheet({
       else next.delete(id);
     }
     // A parent is ticked exactly when all its children are.
-    for (let p = c.parentId != null ? byId.get(c.parentId) : undefined; p; p = p.parentId != null ? byId.get(p.parentId) : undefined) {
+    for (
+      let p = c.parentId != null ? byId.get(c.parentId) : undefined;
+      p;
+      p = p.parentId != null ? byId.get(p.parentId) : undefined
+    ) {
       if (p.children.every((child) => next.has(child.id))) next.add(p.id);
       else next.delete(p.id);
     }
@@ -155,13 +173,23 @@ function TreeSheet({
     // Folded: only rows whose every parent is open.
     if (!needle)
       return flat.filter((c) => {
-        for (let p: number | null | undefined = c.parentId; p != null; p = byId.get(p)?.parentId) if (!expanded.has(p)) return false;
+        for (
+          let p: number | null | undefined = c.parentId;
+          p != null;
+          p = byId.get(p)?.parentId
+        )
+          if (!expanded.has(p)) return false;
         return true;
       });
     const keep = new Set<number>();
     for (const c of flat) {
       if (!c.name.toLowerCase().includes(needle)) continue;
-      for (let p: Flat | undefined = c; p; p = p.parentId != null ? byId.get(p.parentId) : undefined) keep.add(p.id);
+      for (
+        let p: Flat | undefined = c;
+        p;
+        p = p.parentId != null ? byId.get(p.parentId) : undefined
+      )
+        keep.add(p.id);
     }
     return flat.filter((c) => keep.has(c.id));
   }, [flat, needle, byId, expanded]);
@@ -200,7 +228,12 @@ function TreeSheet({
           )}
         </div>
 
-        <ul role="tree" aria-labelledby={titleId} aria-multiselectable className="mt-2 min-h-0 flex-1 overflow-y-auto">
+        <ul
+          role="tree"
+          aria-labelledby={titleId}
+          aria-multiselectable
+          className="mt-2 min-h-0 flex-1 overflow-y-auto"
+        >
           {rows.length ? (
             rows.map((c) => {
               const state = stateOf(c);
@@ -212,7 +245,13 @@ function TreeSheet({
                     type="button"
                     role="treeitem"
                     aria-level={c.depth + 1}
-                    aria-checked={state === "all" ? true : state === "some" ? "mixed" : false}
+                    aria-checked={
+                      state === "all"
+                        ? true
+                        : state === "some"
+                          ? "mixed"
+                          : false
+                    }
                     aria-selected={state === "all"}
                     aria-expanded={parent ? open : undefined}
                     onClick={() => toggle(c)}
@@ -221,51 +260,82 @@ function TreeSheet({
                       "flex w-full items-center gap-3 border-b border-border py-3.5 text-left text-[15px] hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",
                       parent && !needle ? "pr-14" : "pr-5",
                       c.depth === 0 && "font-bold",
-                      state === "all" && "text-primary"
+                      state === "all" && "text-primary",
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
                         "grid size-5 shrink-0 place-items-center rounded-md border-2",
-                        state === "none" ? "border-input bg-white" : "border-primary bg-primary text-primary-foreground"
+                        state === "none"
+                          ? "border-input bg-white"
+                          : "border-primary bg-primary text-primary-foreground",
                       )}
                     >
-                      {state === "all" && <Check className="size-3.5" strokeWidth={3.5} />}
-                      {state === "some" && <Minus className="size-3.5" strokeWidth={3.5} />}
+                      {state === "all" && (
+                        <Check className="size-3.5" strokeWidth={3.5} />
+                      )}
+                      {state === "some" && (
+                        <Minus className="size-3.5" strokeWidth={3.5} />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                    {parent && <span className="shrink-0 font-mono text-xs text-muted-foreground">{c.children.length}</span>}
+                    {parent && (
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        {c.children.length}
+                      </span>
+                    )}
                   </button>
                   {/* Folds the parent's children; its own row button ticks it. */}
                   {parent && !needle && (
                     <button
                       type="button"
-                      aria-label={open ? t("cf.collapse", { name: c.name }) : t("cf.expand", { name: c.name })}
+                      aria-label={
+                        open
+                          ? t("cf.collapse", { name: c.name })
+                          : t("cf.expand", { name: c.name })
+                      }
                       onClick={() => toggleOpen(c.id)}
                       className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted"
                     >
-                      <ChevronRight className={cn("size-5 transition-transform", open && "rotate-90")} />
+                      <ChevronRight
+                        className={cn(
+                          "size-5 transition-transform",
+                          open && "rotate-90",
+                        )}
+                      />
                     </button>
                   )}
                 </li>
               );
             })
           ) : (
-            <li className="py-10 text-center text-sm text-muted-foreground">{t("common.noResults")}</li>
+            <li className="py-10 text-center text-sm text-muted-foreground">
+              {t("common.noResults")}
+            </li>
           )}
         </ul>
 
         <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-border px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          <Button type="button" variant="outline" disabled={picked.size === 0} onClick={() => setPicked(new Set())}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={picked.size === 0}
+            onClick={() => setPicked(new Set())}
+          >
             {t("cf.clear")}
           </Button>
-          <Button type="button" onClick={() => onDone(flat.filter((c) => picked.has(c.id)).map((c) => c.id))}>
+          <Button
+            type="button"
+            onClick={() =>
+              onDone(flat.filter((c) => picked.has(c.id)).map((c) => c.id))
+            }
+          >
             {t("common.done")}
           </Button>
         </div>
       </div>
     </dialog>,
-    document.body
+    document.body,
   );
 }

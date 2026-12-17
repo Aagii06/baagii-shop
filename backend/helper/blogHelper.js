@@ -3,9 +3,41 @@ const { toIso } = require("./helper");
 
 // Монгол кирилл → латин (вэбийн холбоос /blog/{slug})
 const LATIN = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "i", к: "k", л: "l",
-  м: "m", н: "n", о: "o", ө: "u", п: "p", р: "r", с: "s", т: "t", у: "u", ү: "u", ф: "f", х: "h", ц: "ts",
-  ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  д: "d",
+  е: "e",
+  ё: "yo",
+  ж: "j",
+  з: "z",
+  и: "i",
+  й: "i",
+  к: "k",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "o",
+  ө: "u",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ү: "u",
+  ф: "f",
+  х: "h",
+  ц: "ts",
+  ч: "ch",
+  ш: "sh",
+  щ: "sh",
+  ъ: "",
+  ы: "y",
+  ь: "",
+  э: "e",
+  ю: "yu",
+  я: "ya",
 };
 
 const slugify = (title) =>
@@ -21,7 +53,13 @@ module.exports.uniqueSlug = async (shopId, title, t) => {
   const base = slugify(title);
   for (let i = 1; ; i++) {
     const slug = i === 1 ? base : `${base}-${i}`;
-    if (!(await blogs.count({ where: { shop_id: shopId, slug, status: { [op.ne]: "deleted" } }, transaction: t }))) return slug;
+    if (
+      !(await blogs.count({
+        where: { shop_id: shopId, slug, status: { [op.ne]: "deleted" } },
+        transaction: t,
+      }))
+    )
+      return slug;
   }
 };
 

@@ -18,11 +18,11 @@ export const VALID_COUPONS: Record<string, number> = {
 
 export function calculatePricing(
   items: PricedItem[],
-  options?: { shippingFee?: number; couponAmount?: number }
+  options?: { shippingFee?: number; couponAmount?: number },
 ) {
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
   const shippingFee = options?.shippingFee ?? SHIPPING_FEE;
   const couponAmount = options?.couponAmount ?? 0;

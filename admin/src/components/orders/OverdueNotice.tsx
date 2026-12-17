@@ -41,18 +41,32 @@ export default function OverdueNotice({
     if (!ok) return;
     setCancelling(true);
     try {
-      if (await run(() => cancelOrder(order.id), t("orders.cancelled"))) onCancelled();
+      if (await run(() => cancelOrder(order.id), t("orders.cancelled")))
+        onCancelled();
     } finally {
       setCancelling(false);
     }
   }
 
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl bg-warning-soft p-3 text-warning", className)}>
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-2xl bg-warning-soft p-3 text-warning",
+        className,
+      )}
+    >
       <AlertTriangle className="size-5 shrink-0" />
-      <p className="min-w-0 grow text-sm font-semibold">{t("orders.overdue")}</p>
+      <p className="min-w-0 grow text-sm font-semibold">
+        {t("orders.overdue")}
+      </p>
       {role === "admin" && (
-        <Button variant="danger" size="sm" className="shrink-0" loading={cancelling} onClick={onCancel}>
+        <Button
+          variant="danger"
+          size="sm"
+          className="shrink-0"
+          loading={cancelling}
+          onClick={onCancel}
+        >
           {t("orders.cancel")}
         </Button>
       )}

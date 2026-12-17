@@ -5,7 +5,13 @@ require("../config/env");
 const fs = require("fs");
 const path = require("path");
 const db = require("../models");
-const { folderPath, findFile, makeVariants, variantName, VARIANTS } = require("../helper/fileHelper");
+const {
+  folderPath,
+  findFile,
+  makeVariants,
+  variantName,
+  VARIANTS,
+} = require("../helper/fileHelper");
 
 const move = async (folder, fileName) => {
   const dir = folderPath(folder);
@@ -20,7 +26,8 @@ const move = async (folder, fileName) => {
   for (const variant of Object.keys(VARIANTS)) {
     const name = variantName(variant, fileName);
     const old = findFile(name);
-    if (old && path.dirname(old) !== dir) await fs.promises.rename(old, path.join(dir, name));
+    if (old && path.dirname(old) !== dir)
+      await fs.promises.rename(old, path.join(dir, name));
   }
   await makeVariants(folder, fileName);
   return "ok";
@@ -28,8 +35,16 @@ const move = async (folder, fileName) => {
 
 (async () => {
   for (const folder of ["stores", "users"]) {
-    const [rows] = await db.sequelize.query(`SELECT id, logo FROM ${folder} WHERE logo IS NOT NULL AND logo <> ''`);
-    for (const row of rows) console.log(folder, row.id, row.logo, await move(folder, path.basename(row.logo)));
+    const [rows] = await db.sequelize.query(
+      `SELECT id, logo FROM ${folder} WHERE logo IS NOT NULL AND logo <> ''`,
+    );
+    for (const row of rows)
+      console.log(
+        folder,
+        row.id,
+        row.logo,
+        await move(folder, path.basename(row.logo)),
+      );
   }
   await db.sequelize.close();
 })().catch((error) => {

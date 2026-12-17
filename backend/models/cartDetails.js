@@ -4,7 +4,10 @@ module.exports = (sequelize, DataTypes) => {
   class cartDetails extends Sequelize.Model {
     static associate({ carts, productVariants }) {
       this.belongsTo(carts, { as: "cart", foreignKey: "cart_id" });
-      this.belongsTo(productVariants, { as: "variant", foreignKey: "variant_id" });
+      this.belongsTo(productVariants, {
+        as: "variant",
+        foreignKey: "variant_id",
+      });
     }
   }
 
@@ -17,7 +20,12 @@ module.exports = (sequelize, DataTypes) => {
       created_at: { type: DataTypes.STRING },
       updated_at: { type: DataTypes.STRING },
     },
-    { sequelize, tableName: "cartDetails", modelName: "cartDetails", timestamps: false },
+    {
+      sequelize,
+      tableName: "cartDetails",
+      modelName: "cartDetails",
+      timestamps: false,
+    },
   );
 
   return cartDetails;

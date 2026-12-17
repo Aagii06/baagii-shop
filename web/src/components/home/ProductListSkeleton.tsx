@@ -28,7 +28,11 @@ export function ProductCardSkeleton() {
   );
 }
 
-export default function ProductListSkeleton({ count = 10 }: { count?: number }) {
+export default function ProductListSkeleton({
+  count = 10,
+}: {
+  count?: number;
+}) {
   return (
     <div
       aria-busy="true"

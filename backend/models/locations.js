@@ -14,7 +14,12 @@ module.exports = (sequelize, DataTypes) => {
       name: { type: DataTypes.STRING },
       sort_order: { type: DataTypes.INTEGER, defaultValue: 0 },
     },
-    { sequelize, tableName: "locations", modelName: "locations", timestamps: false },
+    {
+      sequelize,
+      tableName: "locations",
+      modelName: "locations",
+      timestamps: false,
+    },
   );
 
   return locations;

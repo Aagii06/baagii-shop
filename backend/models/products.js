@@ -6,7 +6,10 @@ module.exports = (sequelize, DataTypes) => {
     static associate({ categories, productVariants, stores }) {
       this.belongsTo(categories, { as: "category", foreignKey: "category_id" });
       this.belongsTo(stores, { as: "store", foreignKey: "store_id" });
-      this.hasMany(productVariants, { as: "variants", foreignKey: "product_id" });
+      this.hasMany(productVariants, {
+        as: "variants",
+        foreignKey: "product_id",
+      });
     }
   }
 
@@ -34,7 +37,12 @@ module.exports = (sequelize, DataTypes) => {
       is_active: { type: DataTypes.BOOLEAN, defaultValue: true },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "products", modelName: "products", timestamps: false },
+    {
+      sequelize,
+      tableName: "products",
+      modelName: "products",
+      timestamps: false,
+    },
   );
 
   products.softDelete = true;

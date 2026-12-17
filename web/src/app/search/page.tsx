@@ -10,11 +10,7 @@ import MobileFilterDrawer from "@/components/search/MobileFilterDrawer";
 import SortTabs, { type SortOption } from "@/components/search/SortTabs";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useCategories } from "@/lib/categories/CategoriesProvider";
-import {
-  findCategory,
-  findCategoryById,
-  subtreeIds,
-} from "@/lib/categories";
+import { findCategory, findCategoryById, subtreeIds } from "@/lib/categories";
 import { getProducts } from "@/lib/api/products";
 import { getStores, goldFirst, storeHref, type Store } from "@/lib/api/stores";
 import { byNewest } from "@/lib/utils";
@@ -35,7 +31,7 @@ const DEFAULT_PRICE_BOUNDS: [number, number] = [0, 10_000_000];
 // subcategories expands to itself plus every category beneath it.
 function resolveCategoryIds(
   list: ReturnType<typeof useCategories>["categories"],
-  key: string | null
+  key: string | null,
 ): number[] {
   const cat = findCategory(list, key);
   return cat ? subtreeIds(cat) : [];
@@ -74,7 +70,7 @@ function SearchContent() {
   });
   const [saleOnly, setSaleOnly] = useState(initialSale);
   const [sort, setSort] = useState<SortOption>(
-    initialSort === "new" ? "new" : "discount"
+    initialSort === "new" ? "new" : "discount",
   );
   const [page, setPage] = useState(1);
 
@@ -104,7 +100,7 @@ function SearchContent() {
       Array.from(new Set(filters.categories))
         .sort((a, b) => a - b)
         .join(","),
-    [filters.categories]
+    [filters.categories],
   );
 
   const resolvedInitialKey = resolveCategoryIds(categories, initialCategory)
@@ -114,7 +110,9 @@ function SearchContent() {
   useEffect(() => {
     setFilters((prev) => ({
       ...prev,
-      categories: resolvedInitialKey ? resolvedInitialKey.split(",").map(Number) : [],
+      categories: resolvedInitialKey
+        ? resolvedInitialKey.split(",").map(Number)
+        : [],
       brands: initialStore ? [initialStore] : [],
     }));
     setSaleOnly(initialSale);
@@ -138,8 +136,8 @@ function SearchContent() {
         ? getProducts({ search: query || undefined })
         : Promise.all(
             ids.map((id) =>
-              getProducts({ categoryId: id, search: query || undefined })
-            )
+              getProducts({ categoryId: id, search: query || undefined }),
+            ),
           ).then((lists) => {
             const seen = new Set<number>();
             return lists.flat().filter((p) => {
@@ -197,15 +195,17 @@ function SearchContent() {
 
     if (saleOnly) {
       result = result.filter(
-        (p) => p.originalPrice && p.originalPrice > p.price
+        (p) => p.originalPrice && p.originalPrice > p.price,
       );
     }
     if (filters.brands.length > 0) {
-      result = result.filter((p) => p.brand && filters.brands.includes(p.brand));
+      result = result.filter(
+        (p) => p.brand && filters.brands.includes(p.brand),
+      );
     }
     result = result.filter(
       (p) =>
-        p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
+        p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1],
     );
 
     // The picked sort wins; gold stores' products lead only where it leaves
@@ -218,7 +218,7 @@ function SearchContent() {
       case "rating":
         return goldFirst(
           result.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
-          allStores
+          allStores,
         );
       default: {
         const onSale = result
@@ -249,7 +249,7 @@ function SearchContent() {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) setPage((p) => p + 1);
       },
-      { rootMargin: "400px 0px" }
+      { rootMargin: "400px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -291,7 +291,7 @@ function SearchContent() {
           {
             key: "price",
             label: `${filters.priceRange[0].toLocaleString(
-              "mn-MN"
+              "mn-MN",
             )}-${filters.priceRange[1].toLocaleString("mn-MN")}₮`,
             onRemove: () =>
               setFilters((f) => ({ ...f, priceRange: priceBounds })),
@@ -309,20 +309,27 @@ function SearchContent() {
       router.push(storeHref(id, `/search${window.location.search}`));
       return;
     }
-    setFilters({ categories: [], brands: store ? [store] : [], priceRange: priceBounds });
-    setSaleOnly(false);
-    router.push(store ? `/search?store=${encodeURIComponent(store)}` : "/search", {
-      scroll: false,
+    setFilters({
+      categories: [],
+      brands: store ? [store] : [],
+      priceRange: priceBounds,
     });
+    setSaleOnly(false);
+    router.push(
+      store ? `/search?store=${encodeURIComponent(store)}` : "/search",
+      {
+        scroll: false,
+      },
+    );
   };
 
   const breadcrumbLabel = query
     ? `«${query}»`
     : activeCategory
-    ? activeCategory.name
-    : saleOnly
-    ? t("search.breadcrumb.sale")
-    : t("search.breadcrumb.allProducts");
+      ? activeCategory.name
+      : saleOnly
+        ? t("search.breadcrumb.sale")
+        : t("search.breadcrumb.allProducts");
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -388,11 +395,16 @@ function SearchContent() {
             <ProductList products={visible} />
           )}
 
-          {!loading && autoLoad && <div ref={sentinelRef} aria-hidden className="h-px" />}
+          {!loading && autoLoad && (
+            <div ref={sentinelRef} aria-hidden className="h-px" />
+          )}
           {!loading && hasMore && !autoLoad && (
             <div className="flex flex-col items-center gap-2 pt-4">
               <p className="text-sm text-muted-foreground">
-                {t("search.shown", { shown: visible.length, total: filtered.length })}
+                {t("search.shown", {
+                  shown: visible.length,
+                  total: filtered.length,
+                })}
               </p>
               <Button
                 variant="outline"

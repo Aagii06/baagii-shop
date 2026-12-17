@@ -13,7 +13,11 @@ module.exports.list = handle("customerList", async (req, res) => {
   });
   const counts = await orders.findAll({
     where: { shop_id: req.shopId, customer_id: rows.map((r) => r.id) },
-    attributes: ["customer_id", [sequelize.fn("COUNT", sequelize.col("id")), "cnt"], [sequelize.fn("MAX", sequelize.col("created_at")), "last"]],
+    attributes: [
+      "customer_id",
+      [sequelize.fn("COUNT", sequelize.col("id")), "cnt"],
+      [sequelize.fn("MAX", sequelize.col("created_at")), "last"],
+    ],
     group: ["customer_id"],
     raw: true,
   });
@@ -34,15 +38,34 @@ module.exports.list = handle("customerList", async (req, res) => {
 // дахин оруулж баталгаажуулна.
 module.exports.destroy = handle("customerDestroy", async (req, res) => {
   const { by, at, password } = req.body;
-  const admin = await users.findOne({ where: { id: by, shop_id: req.shopId, status: "active" } });
-  const matches = admin?.password && (await bcrypt.compare(String(password ?? ""), admin.password));
+  const admin = await users.findOne({
+    where: { id: by, shop_id: req.shopId, status: "active" },
+  });
+  const matches =
+    admin?.password &&
+    (await bcrypt.compare(String(password ?? ""), admin.password));
   if (!matches) return fail(res, "Нууц үг буруу байна");
 
-  const customer = await customers.findOne({ where: { id: req.params.id, shop_id: req.shopId, status: "active" } });
+  const customer = await customers.findOne({
+    where: { id: req.params.id, shop_id: req.shopId, status: "active" },
+  });
   if (!customer) return fail(res, "Худалдан авагч олдсонгүй");
-  const orderCount = await orders.count({ where: { shop_id: req.shopId, customer_id: customer.id } });
-  if (orderCount > 0) return fail(res, `Энэ худалдан авагч ${orderCount} захиалгатай тул устгах боломжгүй`);
+  const orderCount = await orders.count({
+    where: { shop_id: req.shopId, customer_id: customer.id },
+  });
+  if (orderCount > 0)
+    return fail(
+      res,
+      `Энэ худалдан авагч ${orderCount} захиалгатай тул устгах боломжгүй`,
+    );
   await customer.update({ status: "deleted", deleted_by: by, deleted_at: at });
-  await saveLog({ shop_id: req.shopId, object_name: "customers", object_id: customer.id, log_action: "deleted", created_by: by, created_at: at });
+  await saveLog({
+    shop_id: req.shopId,
+    object_name: "customers",
+    object_id: customer.id,
+    log_action: "deleted",
+    created_by: by,
+    created_at: at,
+  });
   return ok(res, null);
 });

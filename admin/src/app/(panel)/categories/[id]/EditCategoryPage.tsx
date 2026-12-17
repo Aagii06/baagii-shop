@@ -2,7 +2,11 @@
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import CategoryForm from "@/components/categories/CategoryForm";
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { getAttrs } from "@/lib/api/attrs";
 import { flattenCategories, getCategoryTree } from "@/lib/api/categories";
@@ -24,7 +28,12 @@ export default function EditCategoryPage() {
 
   if (data && category) {
     return (
-      <CategoryForm key={category.id} category={category} catalogue={data.catalogue} categories={data.categories} />
+      <CategoryForm
+        key={category.id}
+        category={category}
+        catalogue={data.catalogue}
+        categories={data.categories}
+      />
     );
   }
 

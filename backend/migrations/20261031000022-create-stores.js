@@ -28,13 +28,18 @@ module.exports = {
     );
     await queryInterface.addIndex("stores", ["shop_id"]);
     for (const table of ["users", "products"]) {
-      await queryInterface.addColumn(table, "store_id", { type: Sequelize.INTEGER, allowNull: true, after: "shop_id" });
+      await queryInterface.addColumn(table, "store_id", {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        after: "shop_id",
+      });
       await queryInterface.addIndex(table, ["store_id"]);
     }
   },
 
   async down(queryInterface) {
-    for (const table of ["users", "products"]) await queryInterface.removeColumn(table, "store_id");
+    for (const table of ["users", "products"])
+      await queryInterface.removeColumn(table, "store_id");
     await queryInterface.dropTable("stores");
   },
 };

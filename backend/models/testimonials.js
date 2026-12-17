@@ -20,7 +20,12 @@ module.exports = (sequelize, DataTypes) => {
       is_active: { type: DataTypes.BOOLEAN, defaultValue: true },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "testimonials", modelName: "testimonials", timestamps: false },
+    {
+      sequelize,
+      tableName: "testimonials",
+      modelName: "testimonials",
+      timestamps: false,
+    },
   );
 
   testimonials.softDelete = true;

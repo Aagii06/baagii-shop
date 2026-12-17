@@ -23,14 +23,24 @@ export function LoadingState({
   const { t } = useLanguage();
   const bone = "block rounded-md bg-muted";
   return (
-    <div role="status" aria-busy="true" className={cn("animate-pulse pt-2", className)}>
+    <div
+      role="status"
+      aria-busy="true"
+      className={cn("animate-pulse pt-2", className)}
+    >
       <span className="sr-only">{t("common.loading")}</span>
       {variant === "form" ? (
         <div className="space-y-5">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="space-y-2">
               <span className={cn(bone, "h-4 w-28")} />
-              <span className={cn(bone, i === 2 ? "h-24" : "h-11", "w-full rounded-xl")} />
+              <span
+                className={cn(
+                  bone,
+                  i === 2 ? "h-24" : "h-11",
+                  "w-full rounded-xl",
+                )}
+              />
             </div>
           ))}
           <span className={cn(bone, "h-12 w-full rounded-full")} />
@@ -43,7 +53,10 @@ export function LoadingState({
             <span className={cn(bone, "mt-2 h-4 w-1/2")} />
           </div>
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-2xl border border-border p-4">
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-2xl border border-border p-4"
+            >
               <span className={cn(bone, "size-12 shrink-0 rounded-xl")} />
               <span className="min-w-0 grow space-y-2">
                 <span className={cn(bone, "h-4 w-3/5")} />
@@ -81,8 +94,18 @@ export function FullScreenLoader() {
       className="flex min-h-screen w-full items-center justify-center bg-background"
     >
       <div className="relative grid size-28 place-items-center">
-        <svg className="absolute inset-0 size-full animate-spin [animation-duration:1.1s]" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="46" fill="none" strokeWidth="4" className="stroke-muted" />
+        <svg
+          className="absolute inset-0 size-full animate-spin [animation-duration:1.1s]"
+          viewBox="0 0 100 100"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            strokeWidth="4"
+            className="stroke-muted"
+          />
           <circle
             cx="50"
             cy="50"
@@ -95,7 +118,14 @@ export function FullScreenLoader() {
           />
         </svg>
         <span className="relative size-20 overflow-hidden rounded-full bg-white shadow-sm">
-          <Image src={logo} alt="" fill sizes="80px" className="object-contain" priority />
+          <Image
+            src={logo}
+            alt=""
+            fill
+            sizes="80px"
+            className="object-contain"
+            priority
+          />
         </span>
       </div>
     </div>

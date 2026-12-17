@@ -6,7 +6,10 @@ module.exports = (sequelize, DataTypes) => {
     static associate({ categories, categoryAttrs, products }) {
       this.belongsTo(categories, { as: "parent", foreignKey: "parent_id" });
       this.hasMany(categories, { as: "children", foreignKey: "parent_id" });
-      this.hasMany(categoryAttrs, { as: "categoryAttrs", foreignKey: "category_id" });
+      this.hasMany(categoryAttrs, {
+        as: "categoryAttrs",
+        foreignKey: "category_id",
+      });
       this.hasMany(products, { as: "products", foreignKey: "category_id" });
     }
   }
@@ -25,7 +28,12 @@ module.exports = (sequelize, DataTypes) => {
       order_number: { type: DataTypes.INTEGER, defaultValue: 0 },
       ...auditFields(DataTypes),
     },
-    { sequelize, tableName: "categories", modelName: "categories", timestamps: false },
+    {
+      sequelize,
+      tableName: "categories",
+      modelName: "categories",
+      timestamps: false,
+    },
   );
 
   categories.softDelete = true;

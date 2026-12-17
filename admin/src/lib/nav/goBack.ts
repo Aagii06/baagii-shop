@@ -12,7 +12,9 @@ let depth = 0;
 
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
-  window.history.pushState = function pushState(...args: Parameters<History["pushState"]>) {
+  window.history.pushState = function pushState(
+    ...args: Parameters<History["pushState"]>
+  ) {
     depth++;
     return push(...args);
   };
@@ -32,6 +34,6 @@ export function useGoBack() {
       if (depth > 0) router.back();
       else router.replace(fallback);
     },
-    [router]
+    [router],
   );
 }

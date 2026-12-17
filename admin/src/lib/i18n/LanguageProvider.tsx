@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  Fragment,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   defaultLocale,
   dictionaries,
@@ -22,7 +30,11 @@ const STORAGE_KEY = "uvs_admin_locale";
 
 // There's no language switcher in the panel yet, so it stays on the default
 // (Mongolian). A locale saved under STORAGE_KEY — or `setLocale` — switches it.
-export default function LanguageProvider({ children }: { children: React.ReactNode }) {
+export default function LanguageProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [locale, setLocaleState] = useState<Locale>(defaultLocale);
   setCurrentLocale(locale);
 
@@ -49,9 +61,15 @@ export default function LanguageProvider({ children }: { children: React.ReactNo
     }
   }, []);
 
-  const t = useCallback((key: string, vars?: TranslateVars) => translate(locale, key, vars), [locale]);
+  const t = useCallback(
+    (key: string, vars?: TranslateVars) => translate(locale, key, vars),
+    [locale],
+  );
 
-  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  const value = useMemo(
+    () => ({ locale, setLocale, t }),
+    [locale, setLocale, t],
+  );
 
   return (
     <LanguageContext.Provider value={value}>
@@ -62,6 +80,7 @@ export default function LanguageProvider({ children }: { children: React.ReactNo
 
 export function useLanguage() {
   const ctx = useContext(LanguageContext);
-  if (!ctx) throw new Error("useLanguage must be used inside <LanguageProvider>");
+  if (!ctx)
+    throw new Error("useLanguage must be used inside <LanguageProvider>");
   return ctx;
 }

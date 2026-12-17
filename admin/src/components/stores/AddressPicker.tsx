@@ -3,7 +3,12 @@
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import Select from "@/components/common/Select";
 import { Textarea } from "@/components/ui/textarea";
-import { getCities, getDistricts, getSubDistricts, type Area } from "@/lib/api/locations";
+import {
+  getCities,
+  getDistricts,
+  getSubDistricts,
+  type Area,
+} from "@/lib/api/locations";
 import { useEffect, useRef, useState } from "react";
 
 /** Between the parts of a saved address: "Улаанбаатар, Баянзүрх, 1-р хороо, 5-р байр 12 тоот". */
@@ -18,7 +23,14 @@ interface Picked {
   subDistricts: Area[];
 }
 
-const EMPTY: Picked = { cityId: null, districtId: null, subDistrictId: null, detail: "", districts: [], subDistricts: [] };
+const EMPTY: Picked = {
+  cityId: null,
+  districtId: null,
+  subDistrictId: null,
+  detail: "",
+  districts: [],
+  subDistricts: [],
+};
 
 /**
  * Reads a saved address back into the selects. One that doesn't start with
@@ -31,7 +43,13 @@ async function parse(value: string, cities: Area[]): Promise<Picked> {
   if (!city) return { ...EMPTY, detail: value };
   const districts = await getDistricts(city.id);
   const district = districts.find((d) => d.name === parts[1]);
-  if (!district) return { ...EMPTY, cityId: city.id, districts, detail: parts.slice(1).join(SEP) };
+  if (!district)
+    return {
+      ...EMPTY,
+      cityId: city.id,
+      districts,
+      detail: parts.slice(1).join(SEP),
+    };
   const subDistricts = await getSubDistricts(district.id);
   const sub = subDistricts.find((s) => s.name === parts[2]);
   return {
@@ -103,13 +121,17 @@ export default function AddressPicker({
     onChangeRef.current = onChange;
   });
 
-  const { cityId, districtId, subDistrictId, detail, districts, subDistricts } = picked;
-  const name = (list: Area[], id: number | null) => list.find((a) => a.id === id)?.name;
+  const { cityId, districtId, subDistrictId, detail, districts, subDistricts } =
+    picked;
+  const name = (list: Area[], id: number | null) =>
+    list.find((a) => a.id === id)?.name;
   const cityName = name(cities, cityId);
   const districtName = name(districts, districtId);
   const subName = name(subDistricts, subDistrictId);
   // The city alone is enough; the parts below it are optional.
-  const line = cityName ? [cityName, districtName, subName, detail.trim()].filter(Boolean).join(SEP) : "";
+  const line = cityName
+    ? [cityName, districtName, subName, detail.trim()].filter(Boolean).join(SEP)
+    : "";
 
   useEffect(() => {
     getCities().then(setCities, () => setCities([]));
@@ -125,8 +147,13 @@ export default function AddressPicker({
     if (value === sent.current) return;
     sent.current = value;
     let live = true;
-    (value ? getCities().then((all) => parse(value, all)) : Promise.resolve(EMPTY))
-      .then((next) => live && setPicked(next), () => live && setPicked({ ...EMPTY, detail: value }));
+    (value
+      ? getCities().then((all) => parse(value, all))
+      : Promise.resolve(EMPTY)
+    ).then(
+      (next) => live && setPicked(next),
+      () => live && setPicked({ ...EMPTY, detail: value }),
+    );
     return () => {
       live = false;
     };
@@ -141,17 +168,29 @@ export default function AddressPicker({
   }
 
   async function pickDistrict(id: number | null) {
-    setPicked((p) => ({ ...p, districtId: id, subDistrictId: null, subDistricts: [] }));
+    setPicked((p) => ({
+      ...p,
+      districtId: id,
+      subDistrictId: null,
+      subDistricts: [],
+    }));
     if (id) {
       const list = await getSubDistricts(id).catch(() => []);
-      setPicked((p) => (p.districtId === id ? { ...p, subDistricts: list } : p));
+      setPicked((p) =>
+        p.districtId === id ? { ...p, subDistricts: list } : p,
+      );
     }
   }
 
   return (
     <div role="group" aria-label={aria["aria-label"]} className="space-y-2">
       <div className="space-y-2">
-        <AreaSelect label={t("st.city")} areas={cities} value={cityId} onChange={pickCity} />
+        <AreaSelect
+          label={t("st.city")}
+          areas={cities}
+          value={cityId}
+          onChange={pickCity}
+        />
         <AreaSelect
           label={t("st.district")}
           areas={districts}

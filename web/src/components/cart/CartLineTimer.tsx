@@ -35,7 +35,7 @@ export default function CartLineTimer({ expiresAt }: { expiresAt: number }) {
     <p
       className={cn(
         "mt-1 inline-flex items-center gap-1 text-xs font-medium",
-        left < WARN_MS ? "text-destructive" : "text-muted-foreground"
+        left < WARN_MS ? "text-destructive" : "text-muted-foreground",
       )}
       title={t("cart.timer.hint")}
     >

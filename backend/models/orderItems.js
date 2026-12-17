@@ -27,7 +27,12 @@ module.exports = (sequelize, DataTypes) => {
       // Дэлгүүрт мөнгийг нь шилжүүлсэн ширхэг (api/storeReport settle)
       settled_qty: { type: DataTypes.INTEGER, defaultValue: 0 },
     },
-    { sequelize, tableName: "orderItems", modelName: "orderItems", timestamps: false },
+    {
+      sequelize,
+      tableName: "orderItems",
+      modelName: "orderItems",
+      timestamps: false,
+    },
   );
 
   return orderItems;

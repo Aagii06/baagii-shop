@@ -47,7 +47,9 @@ export default function ProductCard({
   const pathname = usePathname();
 
   const toggleSaved = useSavedStore((s) => s.toggle);
-  const isSaved = useSavedStore((s) => s.items.some((p) => p.id === product.id));
+  const isSaved = useSavedStore((s) =>
+    s.items.some((p) => p.id === product.id),
+  );
 
   const handleToggleSaved = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -59,7 +61,7 @@ export default function ProductCard({
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(
           ((product.originalPrice - product.price) / product.originalPrice) *
-            100
+            100,
         )
       : 0;
 
@@ -96,9 +98,7 @@ export default function ProductCard({
           <Heart
             className={cn(
               "h-4 w-4 transition-colors",
-              isSaved
-                ? "fill-destructive text-destructive"
-                : "text-primary"
+              isSaved ? "fill-destructive text-destructive" : "text-primary",
             )}
           />
         </button>
@@ -122,7 +122,10 @@ export default function ProductCard({
                 {product.rating.toFixed(1)}
               </span>
               <span>
-                · {t("product.sold", { count: product.soldCount ?? product.reviewCount ?? 0 })}
+                ·{" "}
+                {t("product.sold", {
+                  count: product.soldCount ?? product.reviewCount ?? 0,
+                })}
               </span>
             </div>
           )}
@@ -150,7 +153,11 @@ export default function ProductCard({
 
         {product.brand && !hideStore && (
           <Link
-            href={product.storeId ? storeHref(product.storeId, pathname) : `/search?store=${encodeURIComponent(product.brand)}`}
+            href={
+              product.storeId
+                ? storeHref(product.storeId, pathname)
+                : `/search?store=${encodeURIComponent(product.brand)}`
+            }
             title={product.brand}
             className="group/store mx-3 mb-3 flex items-center gap-2 rounded-full border border-border bg-muted/40 py-1 pl-1 pr-2.5 transition-colors hover:border-primary/40 hover:bg-accent sm:mx-4 sm:mb-4"
           >

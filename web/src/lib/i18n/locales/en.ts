@@ -48,7 +48,8 @@ export const en: Dict = {
   "seller.title": "Become a seller",
   "seller.backToProfile": "Back to profile",
   "seller.backHome": "Back to home",
-  "seller.desc": "Leave your store's details and confirm your phone. Once approved, your store opens.",
+  "seller.desc":
+    "Leave your store's details and confirm your phone. Once approved, your store opens.",
   "seller.submit": "Send request",
   "seller.doneTitle": "Request sent",
   "seller.doneDesc": "We will contact you shortly.",
@@ -108,7 +109,8 @@ export const en: Dict = {
   "home.hero.electronics.kicker": "Electronics",
   "home.hero.electronics.light": "Smart",
   "home.hero.electronics.bold": "tech",
-  "home.hero.electronics.text": "Phones, headphones, smartwatches and accessories.",
+  "home.hero.electronics.text":
+    "Phones, headphones, smartwatches and accessories.",
   "home.hero.beauty.kicker": "Beauty",
   "home.hero.beauty.light": "Treat",
   "home.hero.beauty.bold": "yourself",
@@ -322,9 +324,11 @@ export const en: Dict = {
   "checkout.payment.notFound.title": "Order not found",
   "checkout.payment.notFound.cta": "Go to orders",
   "checkout.payment.cancelled.title": "Order cancelled",
-  "checkout.payment.cancelled.desc": "Order {id} was cancelled as it went unpaid.",
+  "checkout.payment.cancelled.desc":
+    "Order {id} was cancelled as it went unpaid.",
   "checkout.payment.returned.title": "Order returned",
-  "checkout.payment.returned.desc": "Order {id} was returned, so no payment is needed.",
+  "checkout.payment.returned.desc":
+    "Order {id} was returned, so no payment is needed.",
   "checkout.payment.alreadyPaid.title": "Order already paid",
   "checkout.payment.alreadyPaid.desc": "Order {id} has already been confirmed.",
   "checkout.payment.alreadyPaid.cta": "View order",
@@ -416,11 +420,14 @@ export const en: Dict = {
   "orders.detailPage.placedAt": "Placed on {date}",
   "orders.detailPage.unpaidNotice": "This order's payment is still pending.",
   "orders.detailPage.payNow": "Pay now",
-  "orders.deadline.warning": "If you don’t pay within {hours} hours, the order is cancelled automatically and its items released.",
-  "orders.deadline.expired": "The payment time is up, so the order will be cancelled shortly.",
+  "orders.deadline.warning":
+    "If you don’t pay within {hours} hours, the order is cancelled automatically and its items released.",
+  "orders.deadline.expired":
+    "The payment time is up, so the order will be cancelled shortly.",
   "orders.cancel.button": "Cancel order",
   "orders.cancel.title": "Cancel order {id}?",
-  "orders.cancel.desc": "The order is unpaid, so it will be cancelled and its items released. This can’t be undone.",
+  "orders.cancel.desc":
+    "The order is unpaid, so it will be cancelled and its items released. This can’t be undone.",
   "orders.cancel.confirm": "Yes, cancel",
   "orders.cancel.keep": "No",
   "orders.cancel.error": "Couldn’t cancel. Please try again",
@@ -439,7 +446,8 @@ export const en: Dict = {
   "profile.phone.label": "Phone number",
   "profile.phone.hint": "Your phone number can't be changed.",
   "profile.email.label": "Email",
-  "profile.email.invalid": "That email address doesn’t look right. Please check it",
+  "profile.email.invalid":
+    "That email address doesn’t look right. Please check it",
   "profile.email.dialogTitle": "Confirm your email",
   "profile.close": "Close",
   "profile.email.empty": "Not set",
@@ -448,7 +456,8 @@ export const en: Dict = {
   "profile.email.resend": "Resend",
   "profile.email.codeSent": "Enter the 6-digit code we sent to {email}.",
   "profile.email.codePlaceholder": "6-digit code",
-  "profile.email.hint": "Tap “Get code” and confirm with the code sent to your email.",
+  "profile.email.hint":
+    "Tap “Get code” and confirm with the code sent to your email.",
   "profile.email.error": "Something went wrong. Please try again",
   "profile.save": "Save changes",
   "profile.saved": "Saved",
@@ -502,7 +511,8 @@ export const en: Dict = {
   "contact.faq.badge": "FAQ",
   "contact.faq.title": "Answers that help",
   "contact.faq.q1": "What are the delivery terms?",
-  "contact.faq.a1": "We deliver orders within Uvs province. Standard delivery takes 1-2 days.",
+  "contact.faq.a1":
+    "We deliver orders within Uvs province. Standard delivery takes 1-2 days.",
   "contact.faq.q2": "How do I track my order?",
   "contact.faq.a2":
     "Once confirmed, you can track your order's progress in real time under 'My orders'.",
@@ -515,13 +525,16 @@ export const en: Dict = {
   "contact.cta.desc": "Our support team is ready to help.",
   "contact.cta.call": "Call now",
   "contact.cta.chat": "Chat with us",
-  "checkout.payment.noMethods": "Online payment isn't available right now. Please contact the shop.",
+  "checkout.payment.noMethods":
+    "Online payment isn't available right now. Please contact the shop.",
   "checkout.payment.bank.done": "I've transferred {amount}",
-  "checkout.payment.qpay.note": "A QR code comes next. Scan it with your bank app or pay straight from your phone.",
+  "checkout.payment.qpay.note":
+    "A QR code comes next. Scan it with your bank app or pay straight from your phone.",
   "checkout.payment.qpay.title": "Pay with QPay",
   "checkout.payment.qpay.back": "Back",
   "checkout.payment.qpay.qrAlt": "QPay QR code",
-  "checkout.payment.qpay.scan": "Scan the QR code with your bank app. You'll move on automatically once it's paid.",
+  "checkout.payment.qpay.scan":
+    "Scan the QR code with your bank app. You'll move on automatically once it's paid.",
   "checkout.payment.qpay.apps": "Pay in a bank app",
   "checkout.payment.qpay.check": "Check payment",
   "checkout.payment.qpay.notYet": "The payment hasn't arrived yet.",

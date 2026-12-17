@@ -1,6 +1,10 @@
 "use client";
 
-import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/common/States";
 import StoreLogo from "@/components/common/StoreLogo";
 import OrderBlock from "@/components/stores/OrderBlock";
 import DetailHeader from "@/components/layout/DetailHeader";
@@ -25,7 +29,10 @@ function SettlementPage() {
   const storeId = Number(params.get("store"));
   const id = Number(params.get("id"));
   const backHref = `/store-sales/detail?id=${storeId}&period=${readPeriod(params.get("period"))}${params.get("from") === "stores" ? "&from=stores" : ""}`;
-  const { data, error, loading, reload } = useApi(() => getStoreAccount(storeId), String(storeId));
+  const { data, error, loading, reload } = useApi(
+    () => getStoreAccount(storeId),
+    String(storeId),
+  );
   const settlement = data?.settlements.find((s) => s.id === id);
 
   if (!data || !settlement)
@@ -51,7 +58,12 @@ function SettlementPage() {
         title={t("ss.settlementTitle")}
         subtitle={
           <span className="flex min-w-0 items-center gap-1.5">
-            <StoreLogo id={data.logo} name={data.storeName} size={18} className="rounded" />
+            <StoreLogo
+              id={data.logo}
+              name={data.storeName}
+              size={18}
+              className="rounded"
+            />
             <span className="truncate">{data.storeName}</span>
           </span>
         }
@@ -61,21 +73,34 @@ function SettlementPage() {
         <dl className="space-y-2 text-sm">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-muted-foreground">{t("ss.paidAt")}</dt>
-            <dd className="font-semibold">{formatWhen(settlement.createdAt)}</dd>
+            <dd className="font-semibold">
+              {formatWhen(settlement.createdAt)}
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-3">
             <dt className="text-muted-foreground">{t("ss.ordersLabel")}</dt>
-            <dd className="font-semibold">{t("ss.historyLine", { orders: settlement.orders, qty: settlement.qty })}</dd>
+            <dd className="font-semibold">
+              {t("ss.historyLine", {
+                orders: settlement.orders,
+                qty: settlement.qty,
+              })}
+            </dd>
           </div>
           {settlement.note && (
             <div className="flex items-start justify-between gap-3">
-              <dt className="shrink-0 text-muted-foreground">{t("ss.noteLabel")}</dt>
-              <dd className="text-right font-semibold wrap-break-word">{settlement.note}</dd>
+              <dt className="shrink-0 text-muted-foreground">
+                {t("ss.noteLabel")}
+              </dt>
+              <dd className="text-right font-semibold wrap-break-word">
+                {settlement.note}
+              </dd>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
             <dt className="font-bold">{t("ss.paidAmount")}</dt>
-            <dd className="font-mono text-xl font-extrabold text-primary-ink">{formatMNT(settlement.amount)}</dd>
+            <dd className="font-mono text-xl font-extrabold text-primary-ink">
+              {formatMNT(settlement.amount)}
+            </dd>
           </div>
         </dl>
       </Card>

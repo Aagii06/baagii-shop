@@ -5,7 +5,10 @@ const { fail } = require("../helper/helper");
 // харин СҮҮЛИЙН утгыг nginx ($proxy_add_x_forwarded_for) өөрөө нэмдэг тул түүнийг авна.
 const clientIp = (req) =>
   String(req.headers["x-real-ip"] ?? "").trim() ||
-  String(req.headers["x-forwarded-for"] ?? "").split(",").pop().trim() ||
+  String(req.headers["x-forwarded-for"] ?? "")
+    .split(",")
+    .pop()
+    .trim() ||
   req.socket?.remoteAddress ||
   "";
 module.exports.clientIp = clientIp;
@@ -20,7 +23,9 @@ const rateLimit = ({ windowMs, max, message }) => {
     times.push(Date.now());
     hits.set(ip, times);
     // Хуучирсан IP-үүдийг цэвэрлэнэ
-    if (hits.size > 5000) for (const [key, list] of hits) if (!list.some((time) => time > since)) hits.delete(key);
+    if (hits.size > 5000)
+      for (const [key, list] of hits)
+        if (!list.some((time) => time > since)) hits.delete(key);
     next();
   };
 };

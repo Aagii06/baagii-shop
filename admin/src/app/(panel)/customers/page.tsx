@@ -7,7 +7,11 @@ import DetailHeader from "@/components/layout/DetailHeader";
 import { useToast } from "@/components/common/Toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { deleteCustomer, getCustomers, type Customer } from "@/lib/api/customers";
+import {
+  deleteCustomer,
+  getCustomers,
+  type Customer,
+} from "@/lib/api/customers";
 import { useApi } from "@/lib/useApi";
 import { formatDate, formatPhone } from "@/lib/utils";
 import { Trash2, UserRound } from "lucide-react";
@@ -23,7 +27,8 @@ const PASSWORD_TTL_MS = 15 * 60 * 1000;
 let rememberedPassword: { value: string; until: number } | null = null;
 
 function getRememberedPassword() {
-  if (rememberedPassword && rememberedPassword.until > Date.now()) return rememberedPassword.value;
+  if (rememberedPassword && rememberedPassword.until > Date.now())
+    return rememberedPassword.value;
   rememberedPassword = null;
   return "";
 }
@@ -108,7 +113,10 @@ function DeleteCustomerDialog({
       className="inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto w-full max-w-md rounded-t-3xl bg-white p-0 text-foreground shadow-soft outline-none transition duration-200 ease-out backdrop:bg-black/40 starting:open:translate-y-8 starting:open:opacity-0"
     >
       {customer && (
-        <form onSubmit={submit} className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+        <form
+          onSubmit={submit}
+          className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+        >
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-destructive/10 text-destructive">
             <Trash2 className="size-5" />
@@ -123,31 +131,43 @@ function DeleteCustomerDialog({
           </p>
           {!remembered && (
             <>
-            <label className="mt-5 block text-sm font-semibold" htmlFor={`${titleId}-pw`}>
-              {t("cu.adminPassword")}
-            </label>
-            <Input
-              id={`${titleId}-pw`}
-              type="password"
-              autoComplete="current-password"
-              className="mt-1.5"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError("");
-              }}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? errorId : undefined}
-            />
+              <label
+                className="mt-5 block text-sm font-semibold"
+                htmlFor={`${titleId}-pw`}
+              >
+                {t("cu.adminPassword")}
+              </label>
+              <Input
+                id={`${titleId}-pw`}
+                type="password"
+                autoComplete="current-password"
+                className="mt-1.5"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError("");
+                }}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? errorId : undefined}
+              />
             </>
           )}
           {error && (
-            <p id={errorId} role="alert" className="mt-1.5 text-xs font-semibold text-destructive">
+            <p
+              id={errorId}
+              role="alert"
+              className="mt-1.5 text-xs font-semibold text-destructive"
+            >
               {error}
             </p>
           )}
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <Button type="button" variant="outline" onClick={close} disabled={busy}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={close}
+              disabled={busy}
+            >
               {t("common.cancel")}
             </Button>
             <Button type="submit" variant="destructive" loading={busy}>
@@ -160,7 +180,13 @@ function DeleteCustomerDialog({
   );
 }
 
-function CustomerRow({ customer, onDelete }: { customer: Customer; onDelete: () => void }) {
+function CustomerRow({
+  customer,
+  onDelete,
+}: {
+  customer: Customer;
+  onDelete: () => void;
+}) {
   const { t } = useLanguage();
 
   return (
@@ -168,23 +194,33 @@ function CustomerRow({ customer, onDelete }: { customer: Customer; onDelete: () 
     // From `sm` up it's one line, as before.
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3.5 sm:flex-nowrap">
       <span className="min-w-0 grow">
-        <span className="block truncate text-[15px] font-bold">{customer.name || t("cu.guest")}</span>
+        <span className="block truncate text-[15px] font-bold">
+          {customer.name || t("cu.guest")}
+        </span>
         {/* Phone and date on their own lines, so the date isn't cut off. */}
-        <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{formatPhone(customer.phone)}</span>
+        <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">
+          {formatPhone(customer.phone)}
+        </span>
         <span className="block whitespace-nowrap text-xs text-muted-foreground">
           {t("cu.since", { date: formatDate(customer.createdAt) })}
         </span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-sm font-bold">{t("cu.orders", { count: customer.orderCount })}</span>
+        <span className="block text-sm font-bold">
+          {t("cu.orders", { count: customer.orderCount })}
+        </span>
         {customer.lastOrderAt && (
-          <span className="block text-xs text-muted-foreground">{formatDate(customer.lastOrderAt)}</span>
+          <span className="block text-xs text-muted-foreground">
+            {formatDate(customer.lastOrderAt)}
+          </span>
         )}
       </span>
       <span className="flex basis-full items-center gap-2 sm:basis-auto">
         <Link
           href={`/orders?phone=${customer.phone}`}
-          aria-label={t("cu.viewOrdersAria", { name: customer.name || formatPhone(customer.phone) })}
+          aria-label={t("cu.viewOrdersAria", {
+            name: customer.name || formatPhone(customer.phone),
+          })}
           className="grow rounded-full bg-primary/10 px-2.5 py-2 text-center text-xs font-semibold text-primary-ink transition-colors hover:bg-primary/20 sm:grow-0 sm:py-1"
         >
           {t("cu.viewOrders")}
@@ -195,8 +231,12 @@ function CustomerRow({ customer, onDelete }: { customer: Customer; onDelete: () 
           size="icon-sm"
           className="shrink-0"
           disabled={customer.orderCount > 0}
-          aria-label={t("cu.deleteAria", { name: customer.name || formatPhone(customer.phone) })}
-          title={customer.orderCount > 0 ? t("cu.hasOrders") : t("common.delete")}
+          aria-label={t("cu.deleteAria", {
+            name: customer.name || formatPhone(customer.phone),
+          })}
+          title={
+            customer.orderCount > 0 ? t("cu.hasOrders") : t("common.delete")
+          }
           onClick={onDelete}
         >
           <Trash2 />
@@ -215,7 +255,10 @@ export default function CustomersPage() {
   const digits = q.replace(/\D/g, "");
   const rows =
     data?.filter(
-      (c) => !q || (c.name ?? "").toLowerCase().includes(q) || (digits !== "" && c.phone.includes(digits))
+      (c) =>
+        !q ||
+        (c.name ?? "").toLowerCase().includes(q) ||
+        (digits !== "" && c.phone.includes(digits)),
     ) ?? [];
 
   return (
@@ -239,18 +282,30 @@ export default function CustomersPage() {
         <AttrListSkeleton />
       ) : rows.length === 0 ? (
         <div className="pt-4">
-          <EmptyState icon={UserRound} title={q ? t("common.noResults") : t("cu.empty")} />
+          <EmptyState
+            icon={UserRound}
+            title={q ? t("common.noResults") : t("cu.empty")}
+          />
         </div>
       ) : (
         <ul className="-mx-4 divide-y divide-border border-b border-border bg-white">
           {rows.map((customer) => (
-            <CustomerRow key={customer.id} customer={customer} onDelete={() => setDeleting(customer)} />
+            <CustomerRow
+              key={customer.id}
+              customer={customer}
+              onDelete={() => setDeleting(customer)}
+            />
           ))}
         </ul>
       )}
 
       {/* Keyed so the password field starts empty for each customer. */}
-      <DeleteCustomerDialog key={deleting?.id ?? 0} customer={deleting} onClose={() => setDeleting(null)} onDeleted={reload} />
+      <DeleteCustomerDialog
+        key={deleting?.id ?? 0}
+        customer={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </>
   );
 }

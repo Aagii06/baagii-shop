@@ -28,7 +28,7 @@ export interface AddressType {
 
 export async function getAddressTypes(): Promise<AddressType[]> {
   const res = await apiFetch<ApiListResponse<AddressType>>(
-    "/customerAddress/addressTypes"
+    "/customerAddress/addressTypes",
   );
   return res.data.rows;
 }
@@ -44,23 +44,23 @@ export async function getAddressTypes(): Promise<AddressType[]> {
 
 export async function getCities(): Promise<AddressArea[]> {
   const res = await apiFetch<ApiListResponse<AddressArea>>(
-    "/customerAddress/cities"
+    "/customerAddress/cities",
   );
   return res.data.rows;
 }
 
 export async function getDistricts(cityId: number): Promise<AddressArea[]> {
   const res = await apiFetch<ApiListResponse<AddressArea>>(
-    `/customerAddress/districts?cityId=${cityId}`
+    `/customerAddress/districts?cityId=${cityId}`,
   );
   return res.data.rows;
 }
 
 export async function getSubDistricts(
-  districtId: number
+  districtId: number,
 ): Promise<AddressArea[]> {
   const res = await apiFetch<ApiListResponse<AddressArea>>(
-    `/customerAddress/subDistricts?districtId=${districtId}`
+    `/customerAddress/subDistricts?districtId=${districtId}`,
   );
   return res.data.rows;
 }
