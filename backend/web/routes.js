@@ -7,6 +7,8 @@ Router.use("/auth", require("./auth/router"));
 Router.use("/category", require("./category/router"));
 Router.use("/store", require("./store/router"));
 Router.use("/post", require("./post/router"));
+// Хайлтын үг бүртгэх, "Түгээмэл хайлт"
+Router.use("/search", require("./search/router"));
 Router.use("/customerAddress", require("./customerAddress/router"));
 Router.use("/blog", require("./blog/router"));
 Router.use("/testimonial", require("./testimonial/router"));

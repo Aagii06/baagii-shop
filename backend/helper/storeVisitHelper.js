@@ -225,3 +225,9 @@ module.exports.storeVisitDetail = async (shopId, storeId, range) => {
     products: productRows,
   };
 };
+
+// Хайлтын лог (searchLogHelper.js) ижил зочин, хугацааг ашиглана
+module.exports.BOT = BOT;
+module.exports.visitorOf = visitorOf;
+module.exports.visitDay = today;
+module.exports.visitSpan = span;

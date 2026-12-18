@@ -5,6 +5,7 @@ const {
   storeVisitDetail,
   STORE_VISIT_RANGES,
 } = require("../../helper/storeVisitHelper");
+const { searchStats } = require("../../helper/searchLogHelper");
 const { users } = require("../../models");
 const { roles } = require("../../config/constants");
 
@@ -55,3 +56,9 @@ module.exports.storeVisitDetail = handle(
     return ok(res, data);
   },
 );
+
+// GET /analytics/search?range=… — их хайсан үгс, илэрц олдоогүй хайлт (ADMIN)
+module.exports.search = handle("analyticsSearch", async (req, res) => {
+  const range = STORE_VISIT_RANGES[req.query.range] ? req.query.range : "today";
+  return ok(res, await searchStats(req.shopId, range));
+});

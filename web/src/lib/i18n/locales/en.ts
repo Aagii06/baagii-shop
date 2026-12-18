@@ -159,6 +159,7 @@ export const en: Dict = {
   "search.breadcrumb.allProducts": "All products",
   "search.breadcrumb.sale": "Sale",
   "search.resultsCount": "{count} products found",
+  "search.popular": "Popular searches",
   "search.loadMore": "Show more",
   "search.shown": "Showing {shown} of {total}",
   "search.page": "Page {page} of {total}",

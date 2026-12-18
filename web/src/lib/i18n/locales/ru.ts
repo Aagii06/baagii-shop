@@ -158,6 +158,7 @@ export const ru: Dict = {
   "search.breadcrumb.allProducts": "Все товары",
   "search.breadcrumb.sale": "Скидки",
   "search.resultsCount": "Найдено товаров: {count}",
+  "search.popular": "Популярные запросы",
   "search.loadMore": "Показать ещё",
   "search.shown": "Показано {shown} из {total}",
   "search.page": "Страница {page} из {total}",
