@@ -326,6 +326,49 @@ class StoreVisits {
   );
 }
 
+/// Хайлтын нэг үг (backend `/analytics/search`, вэб ба апп).
+class SearchTerm {
+  final String query;
+  /// Хайсан ялгаатай зочин, нийт хайсан удаа, сүүлд хайхад олдсон бараа.
+  final int searchers, searches, results;
+  SearchTerm({required this.query, required this.searchers, required this.searches, required this.results});
+
+  factory SearchTerm.fromJson(Map<String, dynamic> j) => SearchTerm(
+    query: (j['query'] ?? '').toString(),
+    searchers: toInt(j['searchers']),
+    searches: toInt(j['searches']),
+    results: toInt(j['results']),
+  );
+}
+
+/// Хугацааны хайлт: нийт ба өмнөх хугацааны тоо, их хайсан ([top]) ба илэрц олдоогүй ([zero]) үгс.
+class SearchStats {
+  final int searches, searchers, previousSearches;
+  final List<SearchTerm> top, zero;
+  SearchStats({
+    required this.searches,
+    required this.searchers,
+    required this.previousSearches,
+    required this.top,
+    required this.zero,
+  });
+
+  factory SearchStats.fromJson(Map<String, dynamic> j) {
+    List<SearchTerm> list(Object? v) => [
+      for (final r in (v as List?) ?? const []) SearchTerm.fromJson(r as Map<String, dynamic>),
+    ];
+    final cur = (j['current'] as Map?) ?? const {};
+    final prev = (j['previous'] as Map?) ?? const {};
+    return SearchStats(
+      searches: toInt(cur['searches']),
+      searchers: toInt(cur['searchers']),
+      previousSearches: toInt(prev['searches']),
+      top: list(j['top']),
+      zero: list(j['zero']),
+    );
+  }
+}
+
 /// Нэг дэлгүүрийн хандалтын дэлгэрэнгүй (GET /analytics/stores/:id).
 class StoreVisitDetail {
   final String range;

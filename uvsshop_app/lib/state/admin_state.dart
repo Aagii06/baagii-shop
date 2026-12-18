@@ -140,6 +140,12 @@ class AdminState extends ChangeNotifier {
     return [for (final r in rows) StoreVisits.fromJson(r as Map<String, dynamic>)];
   }
 
+  /// Вэб/апп-ын хайлтын үгс (ADMIN): их хайсан, илэрц олдоогүй.
+  Future<SearchStats> searchStats(String range) async {
+    final res = await guard(() => api.get('/analytics/search?range=$range'));
+    return SearchStats.fromJson(res['data'] as Map<String, dynamic>);
+  }
+
   Future<StoreVisitDetail> storeVisitDetail(int storeId, String range) async {
     final res = await guard(() => api.get('/analytics/stores/$storeId?range=$range'));
     return StoreVisitDetail.fromJson(res['data'] as Map<String, dynamic>);

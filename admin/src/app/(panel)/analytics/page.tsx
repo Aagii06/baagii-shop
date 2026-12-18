@@ -7,6 +7,7 @@ import {
   ListCardSkeleton,
 } from "@/components/dashboard/DashboardSkeleton";
 import StoreVisitsCard from "@/components/dashboard/StoreVisitsCard";
+import SearchTermsCard from "@/components/analytics/SearchTermsCard";
 import StatTile from "@/components/analytics/StatTile";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Card } from "@/components/ui/card";
@@ -268,6 +269,7 @@ function AnalyticsBody({ data }: { data: Analytics }) {
         }))}
       />
       <StoreVisitsCard range={data.range} />
+      <SearchTermsCard range={data.range} />
       <RankCard
         title={t("ga.devices")}
         unit={t("ga.unit.users")}

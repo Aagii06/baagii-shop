@@ -41,6 +41,10 @@ class _SearchPageState extends State<SearchPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   Timer? _debounce;
+  // Бичиж байх үеийн дундын үгийг ("цү", "цүнх") тоолохгүйн тулд хайлт 2 секунд тогтсоны дараа бүртгэнэ.
+  Timer? _logTimer;
+  String _loggedQuery = '';
+  List<String> _popular = const [];
   ShopNav? _nav;
 
   List<Product> _products = [];
@@ -61,6 +65,9 @@ class _SearchPageState extends State<SearchPage> {
     context.read<ShopState>().getStores().then((s) {
       if (mounted) setState(() => _allStores = s);
     }).catchError((_) {});
+    context.read<ShopState>().getPopularSearches().then((p) {
+      if (mounted) setState(() => _popular = p);
+    });
     _fetch();
   }
 
@@ -81,6 +88,7 @@ class _SearchPageState extends State<SearchPage> {
     _search.dispose();
     _scroll.dispose();
     _debounce?.cancel();
+    _logTimer?.cancel();
     super.dispose();
   }
 
@@ -127,6 +135,7 @@ class _SearchPageState extends State<SearchPage> {
     try {
       final rows = await context.read<ShopState>().getAllProducts(categoryIds: ids, search: _search.text.trim());
       if (!mounted || request != _request) return;
+      _scheduleLog(rows.length);
       setState(() {
         _products = rows;
         _page = 1;
@@ -137,6 +146,29 @@ class _SearchPageState extends State<SearchPage> {
     } finally {
       if (mounted && request == _request) setState(() => _loading = false);
     }
+  }
+
+  void _scheduleLog(int results) {
+    _logTimer?.cancel();
+    final query = _search.text.trim();
+    if (query.isEmpty || query == _loggedQuery) return;
+    _logTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted || _search.text.trim() != query) return;
+      _loggedQuery = query;
+      context.read<ShopState>().logSearch(query, results);
+    });
+  }
+
+  /// "Түгээмэл хайлт"-ын үгээр хайна (web-ийн /search?q=).
+  void _searchFor(String term) {
+    FocusScope.of(context).unfocus();
+    _search.text = term;
+    setState(() {
+      _saleOnly = false;
+      _filters = const SearchFilters();
+      _page = 1;
+    });
+    _fetch();
   }
 
   RangeValues get _bounds {
@@ -199,6 +231,33 @@ class _SearchPageState extends State<SearchPage> {
     _fetch();
   }
 
+  Widget _popularChips() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.trending_up, size: 15, color: Colors.grey.shade600),
+            const SizedBox(width: 6),
+            Text(tr('Түгээмэл хайлт'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final term in _popular)
+              Material(
+                color: Colors.white,
+                shape: StadiumBorder(side: BorderSide(color: Colors.grey.shade300)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => _searchFor(term),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: Text(term, style: const TextStyle(fontSize: 14)),
+                  ),
+                ),
+              ),
+          ]),
+        ],
+      );
+
   int get _activeFilterCount =>
       _filters.categories.length + _filters.stores.length + (_filters.price != null ? 1 : 0);
 
@@ -233,6 +292,7 @@ class _SearchPageState extends State<SearchPage> {
           textInputAction: TextInputAction.search,
           onChanged: (_) {
             setState(() {});
+            _logTimer?.cancel();
             _debounce?.cancel();
             _debounce = Timer(const Duration(milliseconds: 500), _fetch);
           },
@@ -263,6 +323,12 @@ class _SearchPageState extends State<SearchPage> {
           await _fetch();
         },
         child: CustomScrollView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
+          // Юу ч сонгоогүй үед (доод цэсний "Хайх") — web-ийн PopularSearches
+          if (_popular.isNotEmpty && _search.text.trim().isEmpty && !_saleOnly && _filters.categories.isEmpty && _filters.stores.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverToBoxAdapter(child: _popularChips()),
+            ),
           if (storeNames.isNotEmpty)
             SliverToBoxAdapter(
               // Өндрийг тогтоохгүй — карт агуулгаасаа (үсгийн хэмжээ томорсон ч) өөрөө өндөрсөнө.

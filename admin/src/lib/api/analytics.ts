@@ -129,3 +129,32 @@ export function readVisitRange(value: string | null): SalesRange {
     ? (value as SalesRange)
     : "today";
 }
+
+// What shoppers typed into search (web and app), counted by the backend. Admins only.
+// `top` found products; `zero` found nothing the last time, i.e. products the shop may be missing.
+//   GET /analytics/search?range=today|yesterday|week|month
+
+export interface SearchTerm {
+  query: string;
+  /** Distinct visitors who searched it. */
+  searchers: number;
+  /** Times it was searched in all. */
+  searches: number;
+  /** Products found the last time it was searched. */
+  results: number;
+}
+
+export interface SearchStats {
+  range: SalesRange;
+  current: { searchers: number; searches: number };
+  previous: { searchers: number; searches: number };
+  top: SearchTerm[];
+  zero: SearchTerm[];
+}
+
+export async function getSearchStats(range: SalesRange): Promise<SearchStats> {
+  const res = await apiFetch<ApiItemResponse<SearchStats>>(
+    `/analytics/search?range=${range}`,
+  );
+  return res.data;
+}

@@ -366,6 +366,24 @@ class ShopState extends ChangeNotifier {
     return [for (final l in lists) ...l].where((p) => seen.add(p.id)).toList();
   }
 
+  /// Хайсан үгийг backend-ийн хайлтын статистикт (`searchLogs`) нэг удаа бүртгэнэ — алдааг үл тооно.
+  void logSearch(String query, int results) {
+    api.post('/search', body: {'q': query, 'results': results}).catchError((_) => null);
+  }
+
+  List<String>? _popularSearches;
+
+  /// "Түгээмэл хайлт": сүүлийн 30 хоногт их хайсан, бараа олддог үгс (апп нээгдэхэд нэг удаа).
+  Future<List<String>> getPopularSearches() async {
+    if (_popularSearches != null) return _popularSearches!;
+    try {
+      final res = await _publicApi.get('/search/popular', auth: false);
+      return _popularSearches = [for (final t in (res['data'] as List?) ?? const []) t.toString()];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   List<Store>? _stores;
 
   Future<List<Store>> getStores({bool refresh = false}) async {
