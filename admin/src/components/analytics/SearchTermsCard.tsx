@@ -154,9 +154,7 @@ export default function SearchTermsCard({ range }: { range: SalesRange }) {
               {expanded
                 ? t("sv.less")
                 : t("sq.more", { n: rows.length - COLLAPSED })}
-              <ChevronDown
-                className={cn("size-4", expanded && "rotate-180")}
-              />
+              <ChevronDown className={cn("size-4", expanded && "rotate-180")} />
             </button>
           )}
         </>

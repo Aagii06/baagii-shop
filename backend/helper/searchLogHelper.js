@@ -1,10 +1,5 @@
 const { sequelize } = require("../models");
-const {
-  BOT,
-  visitorOf,
-  visitDay,
-  visitSpan,
-} = require("./storeVisitHelper");
+const { BOT, visitorOf, visitDay, visitSpan } = require("./storeVisitHelper");
 
 // Вэб/апп-ын хайлтын үгс (searchLogs хүснэгт). Зочныг дэлгүүрийн хандалттай (storeVisits) ижлээр тодорхойлно:
 // нэг зочин нэг өдөр нэг үгийг хэд ч хайсан нэг мөр (searchers-д 1), searches нь нийт хайсан тоо.

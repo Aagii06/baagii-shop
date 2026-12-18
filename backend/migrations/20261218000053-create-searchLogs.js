@@ -15,7 +15,11 @@ module.exports = {
         day: { type: Sequelize.STRING(10), allowNull: false },
         visitor: { type: Sequelize.STRING(32), allowNull: false },
         results: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
-        searches: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 1 },
+        searches: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
