@@ -7,11 +7,13 @@ import FilterSidebar, {
   type SearchFilters,
 } from "@/components/search/FilterSidebar";
 import MobileFilterDrawer from "@/components/search/MobileFilterDrawer";
+import PopularSearches from "@/components/search/PopularSearches";
 import SortTabs, { type SortOption } from "@/components/search/SortTabs";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useCategories } from "@/lib/categories/CategoriesProvider";
 import { findCategory, findCategoryById, subtreeIds } from "@/lib/categories";
 import { getProducts } from "@/lib/api/products";
+import { logSearch } from "@/lib/api/search";
 import { getStores, goldFirst, storeHref, type Store } from "@/lib/api/stores";
 import { byNewest } from "@/lib/utils";
 import type { Product } from "@/types/product";
@@ -73,6 +75,9 @@ function SearchContent() {
     initialSort === "new" ? "new" : "discount",
   );
   const [page, setPage] = useState(1);
+
+  // The last query reported to the search stats, so filter changes don't count it again.
+  const loggedQuery = useRef("");
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,6 +155,10 @@ function SearchContent() {
     request
       .then((result) => {
         if (cancelled) return;
+        if (query.trim() && loggedQuery.current !== query) {
+          loggedQuery.current = query;
+          logSearch(query, result.length);
+        }
         setProducts(result);
         setPage(1);
         setFilters((prev) => ({
@@ -331,8 +340,20 @@ function SearchContent() {
         ? t("search.breadcrumb.sale")
         : t("search.breadcrumb.allProducts");
 
+  // Nothing picked yet (e.g. the bottom bar's "Хайх"): offer the popular searches.
+  const showPopular =
+    !query && !initialCategory && !initialSale && !initialStore;
+
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {showPopular && (
+        <PopularSearches
+          className="mb-6"
+          onPick={(term) =>
+            router.push(`/search?q=${encodeURIComponent(term)}`)
+          }
+        />
+      )}
       <div className="mb-6">
         <StoreTiles
           counts={counts}

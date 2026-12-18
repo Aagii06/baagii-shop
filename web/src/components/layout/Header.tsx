@@ -25,6 +25,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { categoryHref, categoryKey } from "@/lib/categories";
 import LanguageSwitcher from "./LanguageSwitcher";
+import PopularSearches from "@/components/search/PopularSearches";
 import {
   Select,
   SelectContent,
@@ -165,6 +166,8 @@ export default function Header() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCategory, setSearchCategory] = useState("");
+  // The search input is focused: an empty one shows the popular searches under it.
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -217,9 +220,9 @@ export default function Header() {
     setIsMobileOpen((prev) => !prev);
   }, []);
 
-  const goToSearch = (category: string) => {
+  const goToSearch = (category: string, text = searchQuery) => {
     const params = new URLSearchParams();
-    if (searchQuery) params.set("q", searchQuery);
+    if (text) params.set("q", text);
     if (category) params.set("category", category);
     const query = params.toString();
     router.push(query ? `/search?${query}` : "/search");
@@ -237,18 +240,28 @@ export default function Header() {
     goToSearch(category);
   };
 
+  const pickPopularSearch = (term: string) => {
+    setSearchQuery(term);
+    setSearchFocused(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    goToSearch(searchCategory, term);
+  };
+
   const searchCategoryLabel =
     topCategories.find((category) => categoryKey(category) === searchCategory)
       ?.name ?? t("header.tabs.all");
 
   const searchForm = (
-    <form onSubmit={handleSearchSubmit} className="flex w-full">
+    <form onSubmit={handleSearchSubmit} className="relative flex w-full">
       <div className="flex w-full overflow-hidden rounded-lg border-2 border-primary bg-white">
         <input
           type="search"
           placeholder={t("header.search.placeholder")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setSearchFocused(false)}
+          onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base md:text-sm focus:outline-none"
           aria-label={t("header.search.aria")}
         />
@@ -295,6 +308,12 @@ export default function Header() {
           {t("header.search.button")}
         </button>
       </div>
+      {searchFocused && !searchQuery.trim() && (
+        <PopularSearches
+          onPick={pickPopularSearch}
+          className="absolute inset-x-0 top-full z-50 mt-1.5 rounded-lg border border-border bg-white p-3 shadow-lg"
+        />
+      )}
     </form>
   );
 
