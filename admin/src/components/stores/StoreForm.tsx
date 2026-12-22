@@ -10,6 +10,9 @@ import BankAccounts, {
   draftOf,
 } from "@/components/stores/BankAccounts";
 import ContactList from "@/components/stores/ContactList";
+import FacebookField, {
+  facebookProblem,
+} from "@/components/stores/FacebookField";
 import { useToast } from "@/components/common/Toast";
 import DetailHeader from "@/components/layout/DetailHeader";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { imageSizeError, uploadFile } from "@/lib/api/files";
 import Select from "@/components/common/Select";
 import {
+  cleanFacebook,
   createStore,
   MAX_STORE_CONTACTS,
   STORE_TIERS,
@@ -55,6 +59,7 @@ export default function StoreForm({ store }: { store: Store | null }) {
   // A saved file id, or a `blob:` preview of `logoFile` until it's uploaded.
   const [logo, setLogo] = useState<string | null>(store?.logo ?? null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [facebook, setFacebook] = useState(store?.facebook ?? "");
   const [tier, setTier] = useState<StoreTier>(store?.tier ?? "normal");
   const [banks, setBanks] = useState(() => (store?.banks ?? []).map(draftOf));
   const [nameTouched, setNameTouched] = useState(false);
@@ -68,6 +73,7 @@ export default function StoreForm({ store }: { store: Store | null }) {
     emails,
     addresses,
     logo,
+    facebook,
     tier,
     banks: banksInput(banks),
   });
@@ -108,6 +114,7 @@ export default function StoreForm({ store }: { store: Store | null }) {
     if (!name.trim()) return nameRef.current?.focus();
     if (phoneProblem) return;
     if (banksProblem) return;
+    if (facebookProblem(facebook, t)) return;
 
     setSaving(true);
     const saved = await run(
@@ -118,6 +125,7 @@ export default function StoreForm({ store }: { store: Store | null }) {
           emails,
           addresses,
           logo: logoFile ? await uploadFile(logoFile, "stores") : logo,
+          facebook: cleanFacebook(facebook) ?? null,
           tier,
           banks: banksInput(banks),
         };
@@ -273,6 +281,12 @@ export default function StoreForm({ store }: { store: Store | null }) {
               aria-label={props["aria-label"]}
             />
           )}
+        />
+
+        <FacebookField
+          value={facebook}
+          onChange={setFacebook}
+          showError={submitted || undefined}
         />
 
         <BankAccounts

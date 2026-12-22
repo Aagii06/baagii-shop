@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import Thumb from "@/components/common/Thumb";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { SHOP_URL } from "@/lib/api/config";
+import OwnFacebookCard from "@/components/stores/OwnFacebookCard";
 import {
   ChartLine,
   ChevronRight,
@@ -165,6 +166,11 @@ export default function ProfilePage() {
             </Link>
           </span>
         </section>
+
+        {/* A shopper sets their own store's Facebook link; an admin uses the store form. */}
+        {role === "shopper" && user?.store && (
+          <OwnFacebookCard storeId={user.store.id} />
+        )}
 
         {role === "admin" && (
           <Card className="overflow-hidden">
