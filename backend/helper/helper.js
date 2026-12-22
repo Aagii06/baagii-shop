@@ -28,6 +28,27 @@ module.exports.phoneDigits = (value) =>
 module.exports.isPhone = (value) =>
   /^\d{8}$/.test(module.exports.phoneDigits(value));
 
+// Facebook холбоос: хуулж тавьсан утгыг https://... хэлбэрт оруулна. Хоосон бол null,
+// facebook.com / fb.com / fb.me биш эсвэл буруу бол undefined.
+const FACEBOOK_HOSTS = /^(?:[a-z0-9-]+\.)?(?:facebook\.com|fb\.com|fb\.me)$/i;
+module.exports.cleanFacebook = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (raw.length > 255) return undefined;
+  let url;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return undefined;
+  }
+  if (!FACEBOOK_HOSTS.test(url.hostname)) return undefined;
+  // Хаяг дээр хуудас заагаагүй (зөвхөн facebook.com) бол хүлээж авахгүй
+  if (url.pathname.replace(/\/+$/, "") === "" && !url.search) return undefined;
+  url.protocol = "https:";
+  url.hash = "";
+  return url.toString();
+};
+
 // Бүх хариу { success, message, data } хэлбэртэй, HTTP 200
 module.exports.ok = (res, data = null, message = "Амжилттай") =>
   res.status(200).json({ success: true, message, data });

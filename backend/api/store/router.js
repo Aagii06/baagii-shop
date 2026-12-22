@@ -3,7 +3,7 @@ const { body } = require("express-validator");
 const { isAdmin } = require("../../middleware/auth");
 const { byAndAt } = require("../../middleware/timeStamp");
 const { validate } = require("../../utils/validationHelper");
-const { isPhone } = require("../../helper/helper");
+const { isPhone, cleanFacebook } = require("../../helper/helper");
 const controller = require("./controller");
 const { storeTiers } = require("../../config/constants");
 
@@ -41,6 +41,10 @@ const saveValidation = validate([
     .customSanitizer((v) => String(v).replace(/\s+/g, ""))
     .matches(/^(MN\d{18}|\d{6,20})$/i)
     .withMessage("Дансны дугаар буруу байна"),
+  body("facebook")
+    .optional({ nullable: true, checkFalsy: true })
+    .custom((v) => cleanFacebook(v) !== undefined)
+    .withMessage("Facebook хуудасны холбоос буруу байна"),
   body("addresses.*")
     .trim()
     .notEmpty()
@@ -49,6 +53,9 @@ const saveValidation = validate([
 ]);
 
 // Жагсаалт / дэлгэрэнгүйг SHOPPER өөрийнхөөрөө харна; бүртгэх, засах, устгах нь зөвхөн ADMIN
+// Борлуулагч өөрийн дэлгүүрийн Facebook холбоосыг өөрөө хадгална (/:id-ээс өмнө)
+router.put("/own/facebook", byAndAt, controller.saveOwnFacebook);
+
 router
   .route("/")
   .get(controller.list)

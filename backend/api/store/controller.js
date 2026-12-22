@@ -12,7 +12,13 @@ const {
   banksByStore,
 } = require("../../helper/storeHelper");
 const { saveLog } = require("../../utils/logHelper");
-const { ok, fail, handle, phoneDigits } = require("../../helper/helper");
+const {
+  ok,
+  fail,
+  handle,
+  phoneDigits,
+  cleanFacebook,
+} = require("../../helper/helper");
 const { storeTiers } = require("../../config/constants");
 
 // Борлуулагч дэлгүүрүүд, нэрээр. SHOPPER зөвхөн өөрийнхөө дэлгүүрийг харна.
@@ -83,6 +89,10 @@ const fields = (body) => {
     address: addresses[0] ?? null,
     addresses: JSON.stringify(addresses),
     logo: body.logo || null,
+    // facebook ирээгүй бол (хуучин клиент) өмнөхөө хадгална; шалгалтыг router хийнэ
+    ...(body.facebook !== undefined && {
+      facebook: cleanFacebook(body.facebook) ?? null,
+    }),
     // Түвшин ирээгүй бол (хуучин клиент) өмнөхөө хадгална
     ...(storeTiers.includes(body.tier) && { tier: body.tier }),
   };
@@ -183,6 +193,31 @@ module.exports.update = handle("storeUpdate", async (req, res) => {
     object_id: row.id,
     log_action: "updated",
     modify_data: JSON.stringify(body),
+    created_by: by,
+    created_at: at,
+  });
+  return ok(res, await withBanks(req.shopId, row));
+});
+
+// Борлуулагч өөрийн дэлгүүрийн Facebook холбоосыг хадгална (хоосон бол арилгана).
+// ADMIN-д өөрийн дэлгүүр байхгүй — тэр нь дэлгүүрийн маягтаар засна.
+module.exports.saveOwnFacebook = handle("storeOwnFacebook", async (req, res) => {
+  const { by, at } = req.body;
+  const own = await ownStoreId(req);
+  if (own === undefined)
+    return fail(res, "Дэлгүүрийн маягтаас засна уу");
+  const row = await findStore(req.shopId, own);
+  if (!row) return fail(res, "Танд холбогдсон дэлгүүр алга");
+  const facebook = cleanFacebook(req.body.facebook);
+  if (facebook === undefined)
+    return fail(res, "Facebook хуудасны холбоос буруу байна");
+  await row.update({ facebook, updated_by: by, updated_at: at });
+  await saveLog({
+    shop_id: req.shopId,
+    object_name: "stores",
+    object_id: row.id,
+    log_action: "updated",
+    modify_data: JSON.stringify({ facebook }),
     created_by: by,
     created_at: at,
   });

@@ -8,6 +8,7 @@ import { apiFetch, type ApiItemResponse, type ApiListResponse } from "./client";
 //   POST   /store       StoreInput        (admin)
 //   PUT    /store/{id}  StoreInput        (admin)
 //   DELETE /store/{id}                    (admin; refused while it has products or shoppers)
+//   PUT    /store/own/facebook { facebook } (shopper: their own store's Facebook page)
 
 /** Phones, emails and addresses a store can have, each. */
 export const MAX_STORE_CONTACTS = 5;
@@ -64,6 +65,8 @@ export interface Store {
   addresses: string[];
   /** Logo file id. */
   logo: string | null;
+  /** Facebook page link (https://facebook.com/…), shown on the shop's store page. */
+  facebook: string | null;
   tier: StoreTier;
   /** Where the shop pays the store's settlements (copied by hand into a bank app); the first is the main one. */
   banks: StoreBank[];
@@ -79,6 +82,7 @@ export interface StoreInput {
   emails: string[];
   addresses: string[];
   logo: string | null;
+  facebook: string | null;
   tier: StoreTier;
   banks: StoreBank[];
 }
@@ -112,6 +116,35 @@ export async function updateStore(
   input: StoreInput,
 ): Promise<void> {
   await apiFetch(`/store/${id}`, { method: "PUT", body: input });
+}
+
+/** A shopper saves their own store's Facebook link; `null` removes it. */
+export async function saveOwnFacebook(facebook: string | null): Promise<void> {
+  await apiFetch("/store/own/facebook", { method: "PUT", body: { facebook } });
+}
+
+const FACEBOOK_HOSTS = /^(?:[a-z0-9-]+\.)?(?:facebook\.com|fb\.com|fb\.me)$/i;
+
+/**
+ * A pasted Facebook link as https://…, like the backend's `cleanFacebook`:
+ * `null` when empty, `undefined` when it isn't a facebook.com / fb.com / fb.me
+ * page (a bare facebook.com is refused too).
+ */
+export function cleanFacebook(value: string): string | null | undefined {
+  const raw = value.trim();
+  if (!raw) return null;
+  if (raw.length > 255) return undefined;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return undefined;
+  }
+  if (!FACEBOOK_HOSTS.test(url.hostname)) return undefined;
+  if (url.pathname.replace(/\/+$/, "") === "" && !url.search) return undefined;
+  url.protocol = "https:";
+  url.hash = "";
+  return url.toString();
 }
 
 export async function deleteStore(id: number): Promise<void> {

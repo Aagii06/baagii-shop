@@ -40,6 +40,7 @@ module.exports.toStore = (row, productsCnt = undefined, banks = []) => ({
   address: row.address,
   addresses: stores.listOf(row, "addresses", "address"),
   logo: row.logo,
+  facebook: row.facebook || null,
   tier: row.tier || "normal",
   banks,
   ...(productsCnt !== undefined && { productsCnt }),

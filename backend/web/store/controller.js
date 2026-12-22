@@ -46,7 +46,7 @@ module.exports.list = handle("storeList", async (req, res) => {
 });
 
 // Нэг дэлгүүр (дэлгүүрийн хуудас — web /store?id=): холбоо барих мэдээлэлтэй.
-// Буцаах: { id, name, logo, tier, productCount, phones, emails, addresses }
+// Буцаах: { id, name, logo, tier, productCount, phones, emails, addresses, facebook }
 module.exports.show = handle("storeShow", async (req, res) => {
   const id = Number(req.params.id);
   const row = Number.isInteger(id)
@@ -74,5 +74,6 @@ module.exports.show = handle("storeShow", async (req, res) => {
     phones: stores.listOf(row, "phones", "phone"),
     emails: stores.listOf(row, "emails", "email"),
     addresses: stores.listOf(row, "addresses", "address"),
+    facebook: row.facebook || null,
   });
 });
