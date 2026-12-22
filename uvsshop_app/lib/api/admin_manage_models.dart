@@ -62,6 +62,8 @@ class Store {
   final List<String> emails;
   final List<String> addresses;
   final String? logo;
+  /// Facebook хуудас (https://facebook.com/...)
+  final String? facebook;
   final String tier;
 
   /// Тооцоо шилжүүлэх данснууд, эхнийх нь үндсэн (админ хуулж аваад банкны апп-аар шилжүүлнэ).
@@ -76,6 +78,7 @@ class Store {
     required this.emails,
     required this.addresses,
     this.logo,
+    this.facebook,
     required this.tier,
     this.banks = const [],
     required this.productsCnt,
@@ -100,6 +103,7 @@ class Store {
       emails: list('emails', 'email'),
       addresses: list('addresses', 'address'),
       logo: _str(j['logo']),
+      facebook: _str(j['facebook']),
       tier: storeTiers.contains(j['tier']) ? j['tier'] as String : 'normal',
       banks: StoreBank.listOf(j['banks']),
       productsCnt: toInt(j['productsCnt']),

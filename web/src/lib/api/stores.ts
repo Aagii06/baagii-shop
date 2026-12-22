@@ -42,6 +42,8 @@ export interface StoreDetail extends Store {
   phones: string[];
   emails: string[];
   addresses: string[];
+  /** The store's Facebook page (https://facebook.com/…), set by its seller. */
+  facebook?: string | null;
 }
 
 /**

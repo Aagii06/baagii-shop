@@ -357,6 +357,9 @@ class AdminState extends ChangeNotifier {
   Future<void> saveStore(int? id, Map<String, dynamic> input) =>
       guard(() => id == null ? api.post('/store', body: input) : api.put('/store/$id', body: input));
   Future<void> deleteStore(int id) => guard(() => api.delete('/store/$id'));
+  /// Борлуулагч өөрийн дэлгүүрийн Facebook холбоосыг хадгална (null бол арилгана)
+  Future<void> saveOwnFacebook(String? facebook) =>
+      guard(() => api.put('/store/own/facebook', body: {'facebook': facebook}));
 
   // ---------- байршил ----------
 

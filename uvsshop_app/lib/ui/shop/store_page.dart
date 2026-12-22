@@ -223,7 +223,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = store;
     final badge = s == null ? null : _tierBadge[s.tier];
-    final hasContacts = s != null && (s.phones.isNotEmpty || s.emails.isNotEmpty || s.addresses.isNotEmpty);
+    final hasContacts =
+        s != null && (s.phones.isNotEmpty || s.emails.isNotEmpty || s.addresses.isNotEmpty || s.facebook != null);
     Widget chip(IconData icon, String text, {VoidCallback? onTap}) => Material(
           color: Colors.white.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(20),
@@ -312,6 +313,24 @@ class _Header extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.75), fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 1)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
+                if (s.facebook != null)
+                  Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => _launch(context, Uri.parse(s.facebook!)),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.facebook, size: 16, color: Color(0xFF1877F2)),
+                          SizedBox(width: 6),
+                          Text('Facebook',
+                              style: TextStyle(color: Color(0xFF1877F2), fontWeight: FontWeight.w700, fontSize: 13.5)),
+                        ]),
+                      ),
+                    ),
+                  ),
                 for (final p in s.phones)
                   chip(Icons.phone_outlined, _formatPhone(p), onTap: () => _launch(context, Uri(scheme: 'tel', path: p))),
                 for (final e in s.emails)

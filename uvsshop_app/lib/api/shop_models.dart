@@ -490,8 +490,10 @@ class Store {
   final List<String> phones;
   final List<String> emails;
   final List<String> addresses;
+  /// Facebook хуудас (https://facebook.com/...) — борлуулагч өөрөө тохируулна
+  final String? facebook;
   Store(this.id, this.name, this.logo, this.tier, this.productCount,
-      {this.phones = const [], this.emails = const [], this.addresses = const []});
+      {this.phones = const [], this.emails = const [], this.addresses = const [], this.facebook});
 
   static List<String> _list(dynamic v) => ((v as List?) ?? []).map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
 
@@ -504,5 +506,6 @@ class Store {
         phones: _list(j['phones']),
         emails: _list(j['emails']),
         addresses: _list(j['addresses']),
+        facebook: (j['facebook']?.toString() ?? '').startsWith('https://') ? j['facebook'].toString() : null,
       );
 }

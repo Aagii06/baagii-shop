@@ -22,6 +22,7 @@ import type { Product } from "@/types/product";
 import {
   ArrowLeft,
   Crown,
+  Facebook,
   Mail,
   MapPin,
   Phone,
@@ -170,6 +171,11 @@ export default function StorePage() {
     </Link>
   );
 
+  // Зөвхөн https:// холбоос (backend шалгаж хадгалдаг ч хамгаалалт болгож)
+  const facebook = store?.facebook?.startsWith("https://")
+    ? store.facebook
+    : null;
+
   if (!loading && !store) {
     return (
       <div className="container mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -240,12 +246,26 @@ export default function StorePage() {
 
             {(store.phones.length > 0 ||
               store.emails.length > 0 ||
-              store.addresses.length > 0) && (
+              store.addresses.length > 0 ||
+              facebook) && (
               <div className="relative mt-5 border-t border-white/20 pt-4">
                 <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-white/70">
                   {t("store.contact")}
                 </p>
                 <ul className="flex flex-wrap gap-2">
+                  {facebook && (
+                    <li>
+                      <a
+                        href={facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[#1877F2] shadow-sm transition hover:bg-white/90 active:scale-95"
+                      >
+                        <Facebook className="size-3.5 fill-current" />
+                        Facebook
+                      </a>
+                    </li>
+                  )}
                   {store.phones.map((phone) => (
                     <li key={`p-${phone}`}>
                       <a

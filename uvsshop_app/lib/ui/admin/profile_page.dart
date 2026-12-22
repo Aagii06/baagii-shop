@@ -14,6 +14,7 @@ import 'partner_requests_page.dart';
 import 'password_page.dart';
 import 'profile_edit_page.dart';
 import 'settings_page.dart';
+import 'own_facebook_panel.dart';
 import 'stores_page.dart';
 import 'users_page.dart';
 import 'package:uvsshop_app/i18n.dart';
@@ -184,6 +185,11 @@ class AdminProfilePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                // Борлуулагч өөрийн дэлгүүрийн Facebook холбоосыг энд тохируулна
+                if (!isAdmin && u?.storeId != null) ...[
+                  OwnFacebookPanel(storeId: u!.storeId!),
+                  const SizedBox(height: 12),
+                ],
                 if (isAdmin) ...[
                   Panel(
                     child: Column(
