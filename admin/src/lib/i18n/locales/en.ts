@@ -796,6 +796,7 @@ export const en: Dict = {
   "ga.origin": "Where from (location)",
   "ga.origin.uvs": "Uvs province",
   "ga.origin.ub": "Ulaanbaatar",
+  "ga.origin.ru": "Russia",
   "ga.origin.other": "Elsewhere",
   "ga.unit.sessions": "sessions",
   "ga.unit.views": "views",

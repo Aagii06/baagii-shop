@@ -229,6 +229,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           rows: [
             (label: tr('Увс аймаг'), sub: null, value: o.uvs, extra: null),
             (label: tr('Улаанбаатар'), sub: null, value: o.ub, extra: null),
+            (label: tr('Орос'), sub: null, value: o.ru, extra: null),
             (label: tr('Бусад газар'), sub: null, value: o.other, extra: null),
           ],
         ),

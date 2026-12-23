@@ -238,7 +238,7 @@ class AnalyticsData {
   final List<({String path, String title, int views})> pages;
   final List<({String name, int viewed, int addedToCart, int purchased})> items;
   /// Увсаас / бусад газраас (GA-ийн IP-ээр тогтоосон байршил); хуучин backend бол null.
-  final ({int uvs, int ub, int other})? origin;
+  final ({int uvs, int ub, int ru, int other})? origin;
   AnalyticsData({
     required this.unit,
     required this.current,
@@ -276,6 +276,7 @@ class AnalyticsData {
             ? (
                 uvs: toInt((j['origin'] as Map)['uvs']),
                 ub: toInt((j['origin'] as Map)['ub']),
+                ru: toInt((j['origin'] as Map)['ru']),
                 other: toInt((j['origin'] as Map)['other']),
               )
             : null,

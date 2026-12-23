@@ -177,24 +177,25 @@ const mergePages = (rows) => {
   return [...byPath.values()].sort((a, b) => b.views - a.views).slice(0, 8);
 };
 
-// Увсаас / Улаанбаатараас / бусад газраас — GA-ийн IP-ээр тогтоосон бүс, хот. Монголын гар утасны сүлжээний IP ихэвчлэн
+// Увсаас / Улаанбаатараас / Оросоос / бусад газраас — GA-ийн IP-ээр тогтоосон бүс, хот. Монголын гар утасны сүлжээний IP ихэвчлэн
 // "Улаанбаатар" гэж гардаг тул Увсынх нь бодитоос бага гарч болно. Бүс/хот мөр бүрийн хэрэглэгчийг нэмдэг
 // тул нэг хүн 2 газраас орвол 2 тоологдоно.
 const UVS = /uvs|ulaangom|увс|улаангом/i;
 const UB = /ulaanbaatar|ulan ?bator|улаанбаатар/i;
 const readOrigin = (report) => {
-  const out = { uvs: 0, ub: 0, other: 0 };
-  for (const [region, city, users] of readRows(report, ([r, c], [u]) => [
-    r,
-    c,
-    u,
-  ]))
+  const out = { uvs: 0, ub: 0, ru: 0, other: 0 };
+  for (const [region, city, country, users] of readRows(
+    report,
+    ([r, c, k], [u]) => [r, c, k, u],
+  ))
     out[
       UVS.test(region) || UVS.test(city)
         ? "uvs"
         : UB.test(region) || UB.test(city)
           ? "ub"
-          : "other"
+          : country === "RU"
+            ? "ru"
+            : "other"
     ] += users;
   return out;
 };
@@ -259,7 +260,11 @@ module.exports.overview = async (shopId, range) => {
         top("city", "activeUsers", 6),
         {
           dateRanges: current,
-          dimensions: [{ name: "region" }, { name: "city" }],
+          dimensions: [
+            { name: "region" },
+            { name: "city" },
+            { name: "countryId" },
+          ],
           metrics: [{ name: "activeUsers" }],
           limit: 500,
         },

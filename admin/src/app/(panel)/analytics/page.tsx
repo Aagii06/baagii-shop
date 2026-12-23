@@ -241,6 +241,7 @@ function AnalyticsBody({ data }: { data: Analytics }) {
           rows={[
             { key: "uvs", label: t("ga.origin.uvs"), value: data.origin.uvs },
             { key: "ub", label: t("ga.origin.ub"), value: data.origin.ub ?? 0 },
+            { key: "ru", label: t("ga.origin.ru"), value: data.origin.ru ?? 0 },
             {
               key: "other",
               label: t("ga.origin.other"),
