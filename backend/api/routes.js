@@ -4,6 +4,8 @@ const Router = require("express").Router();
 
 // Нэвтрэх (login) нь токенгүй, бусад нь admin-ийн токен шаардана
 Router.use("/auth", require("./auth/router"));
+// Ерөнхий CRUD (/api/base/:target) — хүснэгт бүр ./base/config/ дотор тохируулагдана
+Router.use("/base", protect, require("./base/router"));
 Router.use("/attr", protect, require("./attr/router"));
 Router.use("/category", protect, require("./category/router"));
 Router.use("/product", protect, require("./product/router"));
