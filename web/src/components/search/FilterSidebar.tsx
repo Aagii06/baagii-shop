@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Minus } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useCategories } from "@/lib/categories/CategoriesProvider";
 import { categoryPath, subtreeIds, type Category } from "@/lib/categories";
@@ -187,6 +187,12 @@ export function FilterPanelContent({
           )}
         >
           <span className="min-w-0 flex-1 truncate">{category.name}</span>
+          {/* Whole group picked: a tick; only some of it: a dash. */}
+          {selectedCount === ids.length ? (
+            <Check className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+          ) : selectedCount > 0 ? (
+            <Minus className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+          ) : null}
           <ChevronDown
             className={cn(
               "shrink-0 text-foreground/70 transition-transform",

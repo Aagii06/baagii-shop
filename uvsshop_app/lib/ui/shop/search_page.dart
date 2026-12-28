@@ -556,7 +556,20 @@ class FilterSheet extends StatefulWidget {
 
 class FilterSheetState extends State<FilterSheet> {
   late SearchFilters _f = widget.initial;
-  final Set<int> _open = {};
+  // Groups holding a picked category start open, so one picked on the home
+  // page shows ticked instead of hidden in a closed group.
+  late final Set<int> _open = {
+    for (final c in _groups(widget.categories))
+      if (c.allIds.any(widget.initial.categories.contains)) c.id,
+  };
+
+  static Iterable<Category> _groups(List<Category> list) sync* {
+    for (final c in list) {
+      if (c.children.isEmpty) continue;
+      yield c;
+      yield* _groups(c.children);
+    }
+  }
 
   void _toggleCategory(int id) {
     final next = {..._f.categories};
@@ -588,12 +601,18 @@ class FilterSheetState extends State<FilterSheet> {
         ),
       );
 
+  /// The group's own "Бүгд" is picked, or every child is, all the way down.
+  bool _allPicked(Category c) =>
+      _f.categories.contains(c.id) ||
+      (c.children.isNotEmpty && c.children.every(_allPicked));
+
   Widget _category(Category c, {int depth = 0}) {
     if (c.children.isEmpty) {
       return _pick(c.name, _f.categories.contains(c.id), () => _toggleCategory(c.id), sub: depth > 0);
     }
     final open = _open.contains(c.id);
     final anyPicked = c.allIds.any(_f.categories.contains);
+    final allPicked = _allPicked(c);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       InkWell(
         onTap: () => setState(() => open ? _open.remove(c.id) : _open.add(c.id)),
@@ -607,6 +626,11 @@ class FilterSheetState extends State<FilterSheet> {
                       color: anyPicked ? brandColor : Colors.black87,
                       fontWeight: anyPicked ? FontWeight.w600 : FontWeight.normal)),
             ),
+            // Whole group picked: a tick; only some of it: a dash.
+            if (anyPicked) ...[
+              Icon(allPicked ? Icons.check : Icons.remove, size: 18, color: brandColor),
+              const SizedBox(width: 6),
+            ],
             AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 150), child: const Icon(Icons.expand_more)),
           ]),
         ),
