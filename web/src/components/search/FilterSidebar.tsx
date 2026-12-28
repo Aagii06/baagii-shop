@@ -135,6 +135,8 @@ export function FilterPanelContent({
   // already, it clears them instead.
   const toggleGroup = (category: Category) => {
     keepAncestorsOpen(category.id);
+    // Clearing "Бүгд" would otherwise close the group under the cursor.
+    setOpenCategories((prev) => ({ ...prev, [category.id]: true }));
     const ids = subtreeIds(category);
     const allSelected = ids.every((id) => filters.categories.includes(id));
     const next = allSelected
@@ -166,10 +168,9 @@ export function FilterPanelContent({
     const selectedCount = ids.filter((id) =>
       filters.categories.includes(id),
     ).length;
-    // A partial selection opens by default, to show which children are picked.
-    const isOpen =
-      openCategories[category.id] ??
-      (selectedCount > 0 && selectedCount < ids.length);
+    // Any selection opens by default, so a category picked elsewhere (the
+    // home page's category links) shows open with its rows ticked.
+    const isOpen = openCategories[category.id] ?? selectedCount > 0;
 
     return (
       <div key={category.id}>
