@@ -172,7 +172,7 @@ export function FilterPanelContent({
   // Every category row has a tick box in front, as in the admin panel: on a
   // group it ticks the whole group (a dash when only part of it is picked),
   // and the arrow on the right opens it.
-  const renderCategory = (category: Category, depth = 0) => {
+  const renderCategory = (category: Category, depth = 0, parentAll = false) => {
     const parent = category.children.length > 0;
     const ids = subtreeIds(category);
     const selectedCount = ids.filter((id) =>
@@ -184,13 +184,13 @@ export function FilterPanelContent({
         : selectedCount === ids.length
           ? "all"
           : "some";
-    // Opens on its own to show what is picked: a top-level group with any
-    // pick, a deeper one only when part of it is picked (a fully ticked one
-    // says enough closed).
+    // Opens on its own to show what is picked: a partly picked group, and the
+    // topmost fully ticked one (a category opened from the home page shows its
+    // children); groups inside a fully ticked one say enough closed.
     const isOpen =
       parent &&
       (openCategories[category.id] ??
-        (state === "some" || (depth === 0 && state === "all")));
+        (state === "some" || (state === "all" && !parentAll)));
 
     return (
       <div key={category.id}>
@@ -236,7 +236,9 @@ export function FilterPanelContent({
 
         {isOpen && (
           <div className="mb-1 ml-2.5 border-l-2 border-border pl-4">
-            {category.children.map((child) => renderCategory(child, depth + 1))}
+            {category.children.map((child) =>
+              renderCategory(child, depth + 1, state === "all"),
+            )}
           </div>
         )}
       </div>
