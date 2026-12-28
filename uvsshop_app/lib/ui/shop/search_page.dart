@@ -555,27 +555,78 @@ class FilterSheet extends StatefulWidget {
 }
 
 class FilterSheetState extends State<FilterSheet> {
-  late SearchFilters _f = widget.initial;
+  // A picked group holds its whole subtree here, so every row's tick box can
+  // read off the set directly; [_compact] folds it back on the way out.
+  late SearchFilters _f = widget.initial.copyWith(categories: {
+    for (final id in widget.initial.categories)
+      ...(Category.findById(widget.categories, id)?.allIds ?? {id}),
+  });
   // Groups holding a picked category start open, so one picked on the home
   // page shows ticked instead of hidden in a closed group.
+  // A top-level group with any pick, a deeper one only when part of it is
+  // picked (a fully ticked one says enough closed).
   late final Set<int> _open = {
-    for (final c in _groups(widget.categories))
-      if (c.allIds.any(widget.initial.categories.contains)) c.id,
+    for (final (c, depth) in _groups(widget.categories, 0))
+      if (c.allIds.any(_f.categories.contains) && (depth == 0 || !_f.categories.contains(c.id))) c.id,
   };
 
-  static Iterable<Category> _groups(List<Category> list) sync* {
+  static Iterable<(Category, int)> _groups(List<Category> list, int depth) sync* {
     for (final c in list) {
       if (c.children.isEmpty) continue;
-      yield c;
-      yield* _groups(c.children);
+      yield (c, depth);
+      yield* _groups(c.children, depth + 1);
     }
   }
 
-  void _toggleCategory(int id) {
+  /// Ticks or unticks [c] with everything under it, then re-derives each
+  /// group: ticked exactly when all of its children are.
+  void _toggleCategory(Category c) {
     final next = {..._f.categories};
-    next.contains(id) ? next.remove(id) : next.add(id);
+    final on = !next.contains(c.id);
+    on ? next.addAll(c.allIds) : next.removeAll(c.allIds);
+    bool fix(Category g) {
+      if (g.children.isEmpty) return next.contains(g.id);
+      final all = g.children.map(fix).toList().every((x) => x);
+      all ? next.add(g.id) : next.remove(g.id);
+      return all;
+    }
+
+    widget.categories.forEach(fix);
     setState(() => _f = _f.copyWith(categories: next));
   }
+
+  /// Only the top-most ticked ids: a ticked group stands for its subtree.
+  Set<int> _compact(Set<int> ids) {
+    final out = <int>{};
+    void walk(Category c) {
+      if (ids.contains(c.id)) {
+        out.add(c.id);
+      } else {
+        c.children.forEach(walk);
+      }
+    }
+
+    widget.categories.forEach(walk);
+    // Ids no longer in the tree are kept as they were.
+    final known = {for (final c in widget.categories) ...c.allIds};
+    return {...out, ...ids.where((id) => !known.contains(id))};
+  }
+
+  /// The admin panel's tick box: empty, ticked, or a dash for part of a group.
+  Widget _tickBox(bool all, bool some) => Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: all || some ? brandColor : Colors.white,
+          border: Border.all(color: all || some ? brandColor : borderColor, width: 2),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: all
+            ? const Icon(Icons.check, size: 14, color: Colors.white)
+            : some
+                ? const Icon(Icons.remove, size: 14, color: Colors.white)
+                : null,
+      );
 
   void _toggleStore(String s) {
     final next = {..._f.stores};
@@ -601,47 +652,53 @@ class FilterSheetState extends State<FilterSheet> {
         ),
       );
 
-  /// The group's own "Бүгд" is picked, or every child is, all the way down.
-  bool _allPicked(Category c) =>
-      _f.categories.contains(c.id) ||
-      (c.children.isNotEmpty && c.children.every(_allPicked));
-
+  // Every row has a tick box in front, as in the admin panel: on a group it
+  // ticks the whole group, and the arrow on the right opens it.
   Widget _category(Category c, {int depth = 0}) {
-    if (c.children.isEmpty) {
-      return _pick(c.name, _f.categories.contains(c.id), () => _toggleCategory(c.id), sub: depth > 0);
-    }
-    final open = _open.contains(c.id);
-    final anyPicked = c.allIds.any(_f.categories.contains);
-    final allPicked = _allPicked(c);
+    final sub = depth > 0;
+    final all = _f.categories.contains(c.id);
+    final some = !all && c.allIds.any(_f.categories.contains);
+    final parent = c.children.isNotEmpty;
+    final open = parent && _open.contains(c.id);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      InkWell(
-        onTap: () => setState(() => open ? _open.remove(c.id) : _open.add(c.id)),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: depth > 0 ? 8 : 11),
-          child: Row(children: [
-            Expanded(
-              child: Text(c.name,
-                  style: TextStyle(
-                      fontSize: depth > 0 ? 14 : 15,
-                      color: anyPicked ? brandColor : Colors.black87,
-                      fontWeight: anyPicked ? FontWeight.w600 : FontWeight.normal)),
+      Row(children: [
+        Expanded(
+          child: InkWell(
+            onTap: () => setState(() {
+              if (parent) _open.add(c.id);
+              _toggleCategory(c);
+            }),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: sub ? 8 : 11),
+              child: Row(children: [
+                _tickBox(all, some),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(c.name,
+                      style: TextStyle(
+                          fontSize: sub ? 14 : 15,
+                          color: all || some ? brandColor : Colors.black87,
+                          fontWeight: all || some ? FontWeight.w600 : FontWeight.normal)),
+                ),
+              ]),
             ),
-            // Whole group picked: a tick; only some of it: a dash.
-            if (anyPicked) ...[
-              Icon(allPicked ? Icons.check : Icons.remove, size: 18, color: brandColor),
-              const SizedBox(width: 6),
-            ],
-            AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 150), child: const Icon(Icons.expand_more)),
-          ]),
+          ),
         ),
-      ),
+        if (parent)
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: open ? tr('Хураах') : tr('Дэлгэх'),
+            onPressed: () => setState(() => open ? _open.remove(c.id) : _open.add(c.id)),
+            icon: AnimatedRotation(
+                turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 150), child: const Icon(Icons.expand_more)),
+          ),
+      ]),
       if (open)
         Container(
-          margin: const EdgeInsets.only(left: 4, bottom: 8),
+          margin: const EdgeInsets.only(left: 9, bottom: 8),
           padding: const EdgeInsets.only(left: 16),
           decoration: const BoxDecoration(border: Border(left: BorderSide(color: borderColor, width: 2))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _pick(tr('Бүгд'), _f.categories.contains(c.id), () => _toggleCategory(c.id), sub: true),
             for (final child in c.children) _category(child, depth: depth + 1),
           ]),
         ),
@@ -684,7 +741,23 @@ class FilterSheetState extends State<FilterSheet> {
               const Divider(height: 24),
             ],
             Text(tr('Ангилал'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            _pick(tr('Бүх бараа'), _f.categories.isEmpty, () => setState(() => _f = _f.copyWith(categories: {}))),
+            InkWell(
+              onTap: () => setState(() => _f = _f.copyWith(categories: {})),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(children: [
+                  _tickBox(_f.categories.isEmpty, false),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(tr('Бүх бараа'),
+                        style: TextStyle(
+                            fontSize: 15,
+                            color: _f.categories.isEmpty ? brandColor : Colors.black87,
+                            fontWeight: _f.categories.isEmpty ? FontWeight.w600 : FontWeight.normal)),
+                  ),
+                ]),
+              ),
+            ),
             for (final c in widget.categories) _category(c),
             if (widget.stores.isNotEmpty) ...[
               const Divider(height: 24),
@@ -701,7 +774,7 @@ class FilterSheetState extends State<FilterSheet> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: () => Navigator.pop(context, _f),
+              onPressed: () => Navigator.pop(context, _f.copyWith(categories: _compact(_f.categories))),
               child: Text(tr('Илэрц харах')),
             ),
           ),

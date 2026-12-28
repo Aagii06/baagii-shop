@@ -78,6 +78,24 @@ function PickRow({
   );
 }
 
+/** The admin panel's tick box: empty, ticked, or a dash for part of a group. */
+function TickBox({ state }: { state: "none" | "some" | "all" }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-5 shrink-0 place-items-center rounded-md border-2",
+        state === "none"
+          ? "border-input bg-white"
+          : "border-primary bg-primary text-primary-foreground",
+      )}
+    >
+      {state === "all" && <Check className="size-3.5" strokeWidth={3.5} />}
+      {state === "some" && <Minus className="size-3.5" strokeWidth={3.5} />}
+    </span>
+  );
+}
+
 /**
  * The category tree cut down to `keep` (ids that have products) and their
  * parents, so a store's page lists only the categories it sells in.
@@ -135,8 +153,11 @@ export function FilterPanelContent({
   // already, it clears them instead.
   const toggleGroup = (category: Category) => {
     keepAncestorsOpen(category.id);
-    // Clearing "Бүгд" would otherwise close the group under the cursor.
-    setOpenCategories((prev) => ({ ...prev, [category.id]: true }));
+    // Unticking would otherwise close the group under the cursor.
+    setOpenCategories((prev) => ({
+      ...prev,
+      [category.id]: prev[category.id] ?? true,
+    }));
     const ids = subtreeIds(category);
     const allSelected = ids.every((id) => filters.categories.includes(id));
     const next = allSelected
@@ -148,68 +169,73 @@ export function FilterPanelContent({
   const toggleOpen = (id: number, isOpen: boolean) =>
     setOpenCategories((prev) => ({ ...prev, [id]: !isOpen }));
 
-  // A category with subcategories opens on tap; its first row ("Бүгд")
-  // picks the whole group, the rest pick one subcategory each.
+  // Every category row has a tick box in front, as in the admin panel: on a
+  // group it ticks the whole group (a dash when only part of it is picked),
+  // and the arrow on the right opens it.
   const renderCategory = (category: Category, depth = 0) => {
-    const sub = depth > 0;
-    if (category.children.length === 0) {
-      return (
-        <PickRow
-          key={category.id}
-          label={category.name}
-          picked={filters.categories.includes(category.id)}
-          onClick={() => toggleCategory(category.id)}
-          sub={sub}
-        />
-      );
-    }
-
+    const parent = category.children.length > 0;
     const ids = subtreeIds(category);
     const selectedCount = ids.filter((id) =>
       filters.categories.includes(id),
     ).length;
-    // Any selection opens by default, so a category picked elsewhere (the
-    // home page's category links) shows open with its rows ticked.
-    const isOpen = openCategories[category.id] ?? selectedCount > 0;
+    const state =
+      selectedCount === 0
+        ? "none"
+        : selectedCount === ids.length
+          ? "all"
+          : "some";
+    // Opens on its own to show what is picked: a top-level group with any
+    // pick, a deeper one only when part of it is picked (a fully ticked one
+    // says enough closed).
+    const isOpen =
+      parent &&
+      (openCategories[category.id] ??
+        (state === "some" || (depth === 0 && state === "all")));
 
     return (
       <div key={category.id}>
-        <button
-          type="button"
-          onClick={() => toggleOpen(category.id, isOpen)}
-          aria-expanded={isOpen}
-          className={cn(
-            "flex w-full cursor-pointer items-center gap-2 text-left transition-colors hover:text-primary",
-            sub ? "py-2 text-sm" : "py-3 text-[15px]",
-            selectedCount > 0
-              ? "font-semibold text-primary"
-              : "text-foreground",
-          )}
-        >
-          <span className="min-w-0 flex-1 truncate">{category.name}</span>
-          {/* Whole group picked: a tick; only some of it: a dash. */}
-          {selectedCount === ids.length ? (
-            <Check className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-          ) : selectedCount > 0 ? (
-            <Minus className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-          ) : null}
-          <ChevronDown
+        <div className="flex items-center">
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={
+              state === "all" ? true : state === "some" ? "mixed" : false
+            }
+            onClick={() =>
+              parent ? toggleGroup(category) : toggleCategory(category.id)
+            }
             className={cn(
-              "shrink-0 text-foreground/70 transition-transform",
-              sub ? "h-4 w-4" : "h-5 w-5",
-              isOpen && "rotate-180",
+              "flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left transition-colors hover:text-primary",
+              depth > 0 ? "py-2 text-sm" : "py-3 text-[15px]",
+              state !== "none"
+                ? "font-semibold text-primary"
+                : "text-foreground",
             )}
-          />
-        </button>
+          >
+            <TickBox state={state} />
+            <span className="min-w-0 flex-1 truncate">{category.name}</span>
+          </button>
+          {parent && (
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-label={category.name}
+              onClick={() => toggleOpen(category.id, isOpen)}
+              className="-mr-2 grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/70 hover:bg-muted"
+            >
+              <ChevronDown
+                className={cn(
+                  "transition-transform",
+                  depth > 0 ? "h-4 w-4" : "h-5 w-5",
+                  isOpen && "rotate-180",
+                )}
+              />
+            </button>
+          )}
+        </div>
 
         {isOpen && (
-          <div className="mb-2 ml-1 border-l-2 border-border pl-4">
-            <PickRow
-              label={t("search.filters.allOf")}
-              picked={selectedCount === ids.length}
-              onClick={() => toggleGroup(category)}
-              sub
-            />
+          <div className="mb-1 ml-2.5 border-l-2 border-border pl-4">
             {category.children.map((child) => renderCategory(child, depth + 1))}
           </div>
         )}
@@ -237,11 +263,23 @@ export function FilterPanelContent({
           {t("search.filters.category")}
         </h3>
         {/* No category picked = every product; picking this clears them. */}
-        <PickRow
-          label={t("search.breadcrumb.allProducts")}
-          picked={filters.categories.length === 0}
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={filters.categories.length === 0}
           onClick={() => onChange({ ...filters, categories: [] })}
-        />
+          className={cn(
+            "flex w-full cursor-pointer items-center gap-3 py-3 text-left text-[15px] transition-colors hover:text-primary",
+            filters.categories.length === 0
+              ? "font-semibold text-primary"
+              : "text-foreground",
+          )}
+        >
+          <TickBox state={filters.categories.length === 0 ? "all" : "none"} />
+          <span className="min-w-0 flex-1 truncate">
+            {t("search.breadcrumb.allProducts")}
+          </span>
+        </button>
         {counts.loading || categoriesLoading ? (
           <div aria-hidden className="space-y-1 py-1">
             {["70%", "55%", "80%", "60%", "72%"].map((width, i) => (
