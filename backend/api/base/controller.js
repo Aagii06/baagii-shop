@@ -18,12 +18,36 @@ const SYSTEM_COLUMNS = [
 
 const has = (model, column) => Boolean(model.rawAttributes[column]);
 
-// shop_id-тай хүснэгт зөвхөн энэ дэлгүүрийнх, status-тай хүснэгт устгаагүй мөр
-const scope = (req, model) => {
+// shop_id-гүй хүүхэд хүснэгт (productVariants гэх мэт): эцэг мөр нь энэ дэлгүүрийнх.
+// shopId нь resolveShop-оос ирсэн тоо тул literal-д шууд орно.
+const parentIn = (req, parent) =>
+  sequelize.literal(
+    `(SELECT id FROM \`${parent.model.getTableName()}\` WHERE shop_id = ${Number(req.shopId)})`,
+  );
+
+// shop_id-тай хүснэгт зөвхөн энэ дэлгүүрийнх (эсвэл config.parent-аар), status-тай
+// хүснэгт устгаагүй мөр, мөн config.scope(req)-ийн нэмэлт нөхцөл
+const scope = (req, config) => {
+  const { model, parent } = config;
   const where = [];
   if (has(model, "shop_id")) where.push({ shop_id: req.shopId });
+  else if (parent)
+    where.push({ [parent.column]: { [op.in]: parentIn(req, parent) } });
   if (has(model, "status")) where.push({ status: { [op.ne]: "deleted" } });
+  if (config.scope) where.push(...[].concat(config.scope(req)));
   return where;
+};
+
+// Бичихдээ эцэг мөр нь энэ дэлгүүрийнх эсэхийг шалгана
+const checkParent = async (req, config, data, creating) => {
+  const { parent } = config;
+  if (!parent || has(config.model, "shop_id")) return;
+  const id = data[parent.column];
+  if (id === undefined && !creating) return;
+  const found = await parent.model.count({
+    where: { id: id ?? null, shop_id: req.shopId },
+  });
+  if (!found) throw "Холбогдох мөр олдсонгүй";
 };
 
 // Фронт camelCase (sortOrder) илгээж болно → snake_case (sort_order)
@@ -98,7 +122,7 @@ const findRow = (req, config, id, options = {}) =>
     ...options,
     where: {
       [op.and]: [
-        ...scope(req, config.model),
+        ...scope(req, config),
         { [config.model.primaryKeyAttribute]: id },
       ],
     },
@@ -126,7 +150,7 @@ module.exports.list = handle("baseList", async (req, res) => {
     return fail(res, "Энэ баганаар шүүх боломжгүй");
   const { rows, count } = await config.model.findAndCountAll({
     ...queryOptions(config, select),
-    where: { [op.and]: [...(where ?? []), ...scope(req, config.model)] },
+    where: { [op.and]: [...(where ?? []), ...scope(req, config)] },
     limit,
     offset,
     order: order ?? [],
@@ -151,6 +175,7 @@ module.exports.create = handle("baseCreate", async (req, res) => {
   const { model } = config;
   const { by, at, ...body } = req.body;
   const data = pickBody(config, body);
+  await checkParent(req, config, data, true);
   if (has(model, "shop_id")) data.shop_id = req.shopId;
   if (has(model, "status")) data.status = "active";
   if (has(model, "created_by")) data.created_by = by;
@@ -173,6 +198,7 @@ module.exports.update = handle("baseUpdate", async (req, res) => {
   if (!row) return fail(res, "Мэдээлэл олдсонгүй");
 
   const data = pickBody(config, body);
+  await checkParent(req, config, data, false);
   if (has(model, "updated_by")) data.updated_by = by;
   if (has(model, "updated_at")) data.updated_at = at;
 
@@ -195,7 +221,7 @@ module.exports.destroy = handle("baseDestroy", async (req, res) => {
 
   const rows = await model.findAll({
     where: {
-      [op.and]: [...scope(req, model), { [model.primaryKeyAttribute]: ids }],
+      [op.and]: [...scope(req, config), { [model.primaryKeyAttribute]: ids }],
     },
   });
   const blocked = config.blockDeleteStatuses ?? [];
