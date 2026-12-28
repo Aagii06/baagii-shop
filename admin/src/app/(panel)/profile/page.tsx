@@ -17,6 +17,7 @@ import {
   MessageSquareText,
   NotebookPen,
   Pencil,
+  Quote,
   Settings,
   Store,
   UserRound,
@@ -73,6 +74,13 @@ const MENU: {
     descKey: "profile.notesDesc",
     icon: NotebookPen,
     tone: "bg-indigo-100 text-indigo-600 ring-indigo-200",
+  },
+  {
+    href: "/testimonials",
+    labelKey: "profile.testimonials",
+    descKey: "profile.testimonialsDesc",
+    icon: Quote,
+    tone: "bg-amber-100 text-amber-600 ring-amber-200",
   },
   {
     href: "/feedbacks",
